@@ -1,0 +1,148 @@
+{
+  "packId": "android-06",
+  "course": {
+    "id": "android-native",
+    "title": "Lập trình Android native với Kotlin và Jetpack Compose",
+    "chapter": 6
+  },
+  "subject": "Android",
+  "title": "Chương 6 · Khả năng của nền tảng",
+  "description": "Chọn quyền vừa đủ, lên lịch công việc nền và xây UI dễ tiếp cận.",
+  "lessons": [
+    {
+      "id": "android-06-l01",
+      "title": "Quyền, Photo Picker và Activity Result",
+      "summary": "Chọn một ảnh với quyền phạm vi nhỏ và xử lý khi người dùng hủy.",
+      "minutes": 50,
+      "bodyMarkdown": "## Xin đúng khả năng vào đúng thời điểm\n\nQuyền runtime cần lời giải thích trong luồng thao tác cụ thể. Nhiều nhu cầu đọc do người dùng chọn có giao diện hệ thống sẵn. Để chọn một ảnh minh họa phiên học, dùng Photo Picker. Trình chọn trả URI thay vì đường dẫn file. Với nhu cầu đọc tiếp sau khởi động lại, nghiên cứu thời hạn quyền URI và lấy quyền bền khi phương thức cấp hỗ trợ.\n\n```kotlin\nimport android.net.Uri\nimport androidx.activity.compose.rememberLauncherForActivityResult\nimport androidx.activity.result.PickVisualMediaRequest\nimport androidx.activity.result.contract.ActivityResultContracts\nimport androidx.compose.material3.Button\nimport androidx.compose.material3.Text\nimport androidx.compose.runtime.Composable\n\n@Composable\nfun PickStudyPhoto(onChosen: (Uri) -> Unit) {\n    val picker = rememberLauncherForActivityResult(\n        contract = ActivityResultContracts.PickVisualMedia()\n    ) { uri ->\n        if (uri != null) onChosen(uri)\n    }\n\n    Button(\n        onClick = {\n            picker.launch(\n                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)\n            )\n        }\n    ) {\n        Text(\"Chọn ảnh minh họa\")\n    }\n}\n```\n\nGiữ launcher đăng ký ổn định trong composition, chỉ launch từ sự kiện. Dùng ContentResolver để đọc URI và giới hạn kích thước nếu nhập vào bộ nhớ. Tắt hoặc hủy picker không làm mất ảnh đang chọn cũ. Sử dụng preview riêng cho một URI đã chọn thay vì xin quyền toàn bộ thư viện.\n\n### Thực hành\n\nĐặt button vào lab, chọn ảnh rồi mở lại và bấm hủy. Xác minh URI đã chọn lần đầu vẫn còn. Thử trên emulator có API khác nhau. Lập bảng cho nhu cầu chụp ảnh, chọn ảnh, hiển thị thông báo. Với từng nhu cầu, xác định launcher hoặc quyền cần theo đích.\n\n[Photo Picker](https://developer.android.com/training/data-storage/shared/photopicker) · [Request permissions](https://developer.android.com/training/permissions/requesting)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Photo Picker trả gì khi người dùng chọn ảnh?",
+          "options": [
+            "URI",
+            "Đường dẫn thiết bị luôn tuyệt đối và đọc được bằng File",
+            "Một APK",
+            "Một ViewModel"
+          ],
+          "answerIndex": 0,
+          "explanation": "URI cấp truy cập phù hợp qua ContentResolver."
+        },
+        {
+          "id": "q2",
+          "question": "Khi kết quả picker là null, xử lý phù hợp?",
+          "options": [
+            "Xóa ảnh cũ bắt buộc",
+            "Giữ lựa chọn cũ và coi thao tác đã hủy",
+            "Xin toàn bộ quyền ảnh ngay",
+            "Làm ứng dụng dừng đột ngột"
+          ],
+          "answerIndex": 1,
+          "explanation": "Null thường biểu thị chưa chọn ảnh sau khi đóng picker."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Tại sao chọn Photo Picker?",
+          "back": "Người dùng chia sẻ đúng ảnh đã chọn mà app không cần đọc tất cả ảnh."
+        },
+        {
+          "id": "fc2",
+          "front": "Khi nào launch Activity Result contract?",
+          "back": "Trong sự kiện phù hợp, ví dụ bấm nút mở trình chọn."
+        }
+      ]
+    },
+    {
+      "id": "android-06-l02",
+      "title": "WorkManager cho tác vụ có thể trì hoãn",
+      "summary": "Lên lịch đồng bộ bền vững và tránh xếp công việc trùng.",
+      "minutes": 50,
+      "bodyMarkdown": "## Chọn công cụ theo vòng đời\n\nCoroutine gắn màn hình hợp cho tải dữ liệu tương tác. WorkManager phù hợp công việc có thể trì hoãn và cần một kế hoạch tiếp tục sau khi rời ứng dụng, như gửi các thay đổi từ outbox khi có mạng. Nó không bảo đảm đúng một thời điểm lịch theo giây. Không dùng vòng lặp sống mãi trong Activity để đồng bộ.\n\nSau khi khai báo WorkManager và tạo `RefreshWorker` là `CoroutineWorker`, dùng mẫu lên lịch này.\n\n```kotlin\nimport android.content.Context\nimport androidx.work.Constraints\nimport androidx.work.ExistingWorkPolicy\nimport androidx.work.NetworkType\nimport androidx.work.OneTimeWorkRequestBuilder\nimport androidx.work.WorkManager\n\nfun scheduleRefresh(context: Context) {\n    val request = OneTimeWorkRequestBuilder<RefreshWorker>()\n        .setConstraints(\n            Constraints.Builder()\n                .setRequiredNetworkType(NetworkType.CONNECTED)\n                .build()\n        )\n        .build()\n\n    WorkManager.getInstance(context).enqueueUniqueWork(\n        \"refresh-study-sessions\",\n        ExistingWorkPolicy.KEEP,\n        request,\n    )\n}\n```\n\nTrong worker, lý tưởng gọi repository. Trả `Result.success()` khi xong, `Result.retry()` cho lỗi tạm thời có thể thử lại an toàn, và `Result.failure()` cho lỗi vĩnh viễn. Không đổi cancellation thành retry. Khi worker gửi dữ liệu, xử lý việc chạy lặp theo ID nghiệp vụ vì kết quả có thể bị gián đoạn sau khi gửi.\n\n### Thực hành\n\nTạo worker lab chỉ ghi log, trả success. Xếp cùng tên hai lần nhanh khi chưa có mạng rồi bật mạng. Quan sát một yêu cầu pending được giữ với KEEP. Bổ sung fake worker gặp lỗi tạm thời và xác minh có trạng thái retry thay vì vòng lặp vô hạn trong doWork.\n\n[WorkManager](https://developer.android.com/develop/background-work/background-tasks/persistent) · [Manage unique work](https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/manage-work)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Với cùng tên unique work đang chạy, KEEP thường làm gì?",
+          "options": [
+            "Giữ việc hiện tại thay vì thay bằng yêu cầu mới",
+            "Xóa mọi dữ liệu app",
+            "Luôn xếp hai việc",
+            "Chuyển sang Activity mới"
+          ],
+          "answerIndex": 0,
+          "explanation": "KEEP ngăn tạo thêm công việc khi unique work hiện tại chưa kết thúc."
+        },
+        {
+          "id": "q2",
+          "question": "WorkManager có bảo đảm đúng giây đã chọn không?",
+          "options": [
+            "Có mọi trường hợp",
+            "Không, dùng cho tác vụ có thể trì hoãn",
+            "Chỉ khi app dùng Compose",
+            "Chỉ khi chỉ có Wi-Fi"
+          ],
+          "answerIndex": 1,
+          "explanation": "Lịch chạy còn phụ thuộc hệ điều hành và constraints."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Result.retry dành cho loại lỗi nào?",
+          "back": "Lỗi tạm thời mà lặp lại thao tác là hợp lý và an toàn."
+        },
+        {
+          "id": "fc2",
+          "front": "NetworkType.CONNECTED ảnh hưởng thế nào?",
+          "back": "Worker được lên lịch khi hệ thống thấy có kết nối phù hợp."
+        }
+      ]
+    },
+    {
+      "id": "android-06-l03",
+      "title": "Adaptive UI, trợ năng và bản địa hóa",
+      "summary": "Điều chỉnh theo cửa sổ, tăng khả năng đọc và tách văn bản theo locale.",
+      "minutes": 55,
+      "bodyMarkdown": "## Thiết kế theo không gian có thật\n\nMàn rộng có thể hiển thị danh sách và chi tiết cùng lúc. Màn hẹp hiển thị từng route. Với ví dụ nhỏ, dùng BoxWithConstraints để thử ngưỡng nội dung. Với layout sản phẩm, cân nhắc Material 3 Adaptive và window size classes.\n\n```kotlin\n@Composable\nfun AdaptiveSessionPane(\n    list: @Composable () -> Unit,\n    details: @Composable () -> Unit,\n) {\n    BoxWithConstraints(Modifier.fillMaxSize()) {\n        if (maxWidth >= 720.dp) {\n            Row {\n                Box(Modifier.weight(1f)) { list() }\n                Box(Modifier.weight(1f)) { details() }\n            }\n        } else {\n            list()\n        }\n    }\n}\n```\n\nImport Compose layout, Modifier và dp như chương 3. Đặt ID đang chọn ở cha. Ở cửa sổ hẹp, triển khai nút mở chi tiết qua navigation. Đừng dùng loại thiết bị để suy ra bề rộng hiện tại vì Android hỗ trợ đổi kích thước, chia màn và thiết bị gập.\n\nĐưa chuỗi vào `res/values/strings.xml` mặc định và `res/values-vi/strings.xml` cho tiếng Việt theo locale. Đọc bằng `stringResource(R.string.session_title)`. Dùng plurals cho số lượng cần quy tắc ngôn ngữ. Đặt content description cho icon hành động, icon trang trí dùng null khi nút đã có tên. Kiểm tra TalkBack, kích thước chữ lớn, tương phản và thao tác bàn phím khi phù hợp.\n\n### Thực hành\n\nThử bố cục hẹp, tablet và split-screen. Tăng font rồi thử lại filter và form. Đổi locale hệ thống và đối chiếu chuỗi ở màn chính. Bật TalkBack, duyệt danh sách và kiểm tra thao tác Hoàn thành có nhãn nhận biết phiên học.\n\n[Adaptive apps](https://developer.android.com/develop/ui/compose/layouts/adaptive) · [Compose accessibility](https://developer.android.com/develop/ui/compose/accessibility)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Vì sao dựa vào bề rộng cửa sổ thay vì chỉ loại thiết bị?",
+          "options": [
+            "Một thiết bị có nhiều kích thước cửa sổ dùng được",
+            "Để mọi tablet luôn hẹp",
+            "Để tránh Layout Inspector",
+            "Để bỏ hỗ trợ chữ lớn"
+          ],
+          "answerIndex": 0,
+          "explanation": "Chia màn và đổi kích thước làm thay đổi không gian UI thực có."
+        },
+        {
+          "id": "q2",
+          "question": "Icon trang trí nằm trong nút đã có nhãn nên xử lý description thế nào?",
+          "options": [
+            "null khi icon không thêm thông tin",
+            "Lặp lại cùng nhãn nhiều lần",
+            "Đặt tên tệp ảnh",
+            "Đọc ra mọi mã màu"
+          ],
+          "answerIndex": 0,
+          "explanation": "Nhãn phù hợp cho control tránh lặp tiếng đọc."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "stringResource đọc chuỗi từ đâu?",
+          "back": "Từ Android resources theo cấu hình locale hiện tại."
+        },
+        {
+          "id": "fc2",
+          "front": "Window size class giúp gì?",
+          "back": "Đưa bề rộng/chiều cao cửa sổ về các nhóm để chọn bố cục phù hợp."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "packId": "flutter-10",
+  "course": {
+    "id": "flutter",
+    "title": "Flutter từ cơ bản đến thực chiến",
+    "chapter": 10
+  },
+  "subject": "Flutter từ cơ bản đến thực chiến",
+  "title": "Chương 10 · Đồ án Study Tasks",
+  "description": "Lắp ứng dụng quản lý việc học có bộ lọc, lưu cục bộ và bộ kiểm thử nghiệm thu.",
+  "lessons": [
+    {
+      "id": "flutter-10-l01",
+      "title": "Đồ án 1 · Đặc tả và lưu trữ",
+      "summary": "Xác định hành vi cần có và cài mô hình cùng repository cục bộ.",
+      "minutes": 60,
+      "bodyMarkdown": "## Sản phẩm cần hoàn thành\n\nStudy Tasks giúp người học ghi và đánh dấu việc học. Bản cơ sở gồm:\n\n| Hành vi | Điều kiện đạt |\n| --- | --- |\n| Mở ứng dụng | Hiện trạng thái tải, danh sách đã lưu, rỗng hoặc lỗi đọc. |\n| Thêm việc | Form từ chối tên trống, trim nội dung, giữ bản nháp khi ghi lỗi. |\n| Hoàn thành | Bấm checkbox, cập nhật cửa hàng rồi làm mới danh sách. |\n| Lọc | Có Tất cả, Đang mở, Đã xong. Lọc chỉ tác động đến lượt hiển thị. |\n| Xóa | Có xác nhận. Hủy thì dữ liệu giữ nguyên. |\n| Mở lại | Dữ liệu đọc lại từ kho cục bộ trên cùng trình duyệt hoặc thiết bị. |\n\nĐồ án cơ sở chạy một phiên sử dụng tại một thời điểm. Nhiều tab cùng ghi, đồng bộ nhiều thiết bị và dữ liệu khối lượng lớn là bài nâng cấp. Bài dùng key-value cho danh sách nhỏ. Đọc chapter 7 để thay repository bằng SQLite khi cần giao dịch và truy vấn.\n\n## Tạo dự án\n\n```sh\nflutter create study_tasks\ncd study_tasks\nflutter pub add shared_preferences\n```\n\nLưu mã dưới vào `lib/task_store.dart`. Nó có model bất biến, interface và hai triển khai. Preferences đọc/ghi một snapshot JSON. MemoryTaskStore tạo cùng hợp đồng để test có thể chạy không cần plugin. Khóa phiên bản cho phép thiết kế migration khi schema đổi.\n\n```dart\nimport 'dart:convert';\n\nimport 'package:shared_preferences/shared_preferences.dart';\n\nclass StudyTask {\n  const StudyTask({required this.id, required this.title, this.done = false});\n\n  final int id;\n  final String title;\n  final bool done;\n\n  StudyTask toggle() => StudyTask(id: id, title: title, done: !done);\n\n  factory StudyTask.fromJson(Object? json) {\n    if (json case {\n      'id': int id,\n      'title': String title,\n      'done': bool done,\n    } when id > 0 && title.trim().isNotEmpty) {\n      return StudyTask(id: id, title: title, done: done);\n    }\n    throw const FormatException('Dữ liệu việc học không hợp lệ.');\n  }\n\n  Map<String, Object?> toJson() => {'id': id, 'title': title, 'done': done};\n}\n\nabstract interface class TaskStore {\n  Future<List<StudyTask>> read();\n  Future<void> write(List<StudyTask> tasks);\n}\n\nclass PreferencesTaskStore implements TaskStore {\n  PreferencesTaskStore(this._prefs);\n\n  final SharedPreferencesAsync _prefs;\n  static const _key = 'study_tasks.v1';\n\n  @override\n  Future<List<StudyTask>> read() async {\n    final raw = await _prefs.getString(_key);\n    if (raw == null) return const [];\n    final Object? decoded = jsonDecode(raw);\n    if (decoded is! List) throw const FormatException('Cần một danh sách.');\n    final tasks = decoded.map(StudyTask.fromJson).toList(growable: false);\n    if (tasks.map((task) => task.id).toSet().length != tasks.length) {\n      throw const FormatException('ID việc học bị trùng.');\n    }\n    return tasks;\n  }\n\n  @override\n  Future<void> write(List<StudyTask> tasks) {\n    final body = jsonEncode(tasks.map((task) => task.toJson()).toList());\n    return _prefs.setString(_key, body);\n  }\n}\n\nclass MemoryTaskStore implements TaskStore {\n  List<StudyTask> _tasks = const [];\n\n  @override\n  Future<List<StudyTask>> read() async => _tasks;\n\n  @override\n  Future<void> write(List<StudyTask> tasks) async {\n    _tasks = List.unmodifiable(tasks);\n  }\n}\n```\n\n### Thực hành\n\nĐiền mô hình dữ liệu cho ba việc, có một việc done. Tạo MemoryTaskStore, gọi write rồi read, viết expect so sánh dữ liệu và thử toggle. Thử `StudyTask.fromJson({'id': 1, 'title': '', 'done': false})`. Parser phải báo lỗi. Ghi vào ghi chú những điều kiện có thể dẫn đến khóa dữ liệu sai định dạng.\n\n### Tiêu chí qua bài\n\nBạn giải thích được sự khác nhau giữa chưa có key và key chứa dữ liệu hỏng. Kho chỉ trả danh sách rỗng khi chưa có key hoặc snapshot hợp lệ thực sự rỗng. UI ở bài sau không ghi đè dữ liệu nếu đọc chưa thành công.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Lợi ích của MemoryTaskStore là gì?",
+          "options": [
+            "Test mà không cần plugin thật hay dữ liệu cũ trên thiết bị",
+            "Tự đồng bộ nhiều máy",
+            "Ký release tự động",
+            "Thay thế WidgetTester"
+          ],
+          "answerIndex": 0,
+          "explanation": "Triển khai bộ nhớ giữ cùng interface và dữ liệu test được cô lập."
+        },
+        {
+          "id": "q2",
+          "question": "Khi đọc snapshot JSON hỏng thì kho nên làm gì trong đồ án?",
+          "options": [
+            "Báo lỗi, giữ bản gốc",
+            "Ghi đè thành danh sách trống",
+            "Tạo một ID bất kỳ",
+            "Tự thêm một việc"
+          ],
+          "answerIndex": 0,
+          "explanation": "Báo lỗi tránh ghi đè nhầm dữ liệu chưa đọc được."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "StudyTask dùng những trường nào?",
+          "back": "ID số nguyên ổn định, tên việc và trạng thái done."
+        },
+        {
+          "id": "fc2",
+          "front": "Tại sao lưu qua interface TaskStore?",
+          "back": "Có thể dùng Preferences thật và kho giả trong test mà UI không thay đổi."
+        }
+      ]
+    },
+    {
+      "id": "flutter-10-l02",
+      "title": "Đồ án 2 · Lắp giao diện và luồng ghi",
+      "summary": "Kết nối form, bộ lọc, thao tác hoàn thành và xác nhận xóa.",
+      "minutes": 90,
+      "bodyMarkdown": "## Trình tự lắp\n\n1. Giữ `lib/task_store.dart` của bài trước. Đặt đoạn dưới vào `lib/main.dart`.\n2. `TaskHome` sở hữu danh sách, bộ lọc và trạng thái ghi. Widget con nhận dữ liệu, gọi sự kiện. `TaskEditor` giữ bản nháp và chỉ đóng sau khi ghi thành công.\n3. `_save` tuần tự hóa thao tác trong một phiên bằng cờ busy. Snapshot hiển thị chỉ đổi khi write thành công. Route form giữ tên đã nhập nếu ghi lỗi.\n4. Giữ ID đã cấp khi toggle. Dùng `ValueKey` cho hàng và `tooltip` cho nút xóa. Các hàng ở đây không có State sở hữu dữ liệu nghiệp vụ, nên bộ lọc có thể dựng lại từ snapshot mỗi lần.\n\n```dart\nimport 'package:flutter/material.dart';\nimport 'package:shared_preferences/shared_preferences.dart';\n\nimport 'task_store.dart';\n\nconst taskTitleKey = ValueKey('task-title');\n\nvoid main() {\n  WidgetsFlutterBinding.ensureInitialized();\n  runApp(StudyTasksApp(store: PreferencesTaskStore(SharedPreferencesAsync())));\n}\n\nclass StudyTasksApp extends StatelessWidget {\n  const StudyTasksApp({super.key, required this.store});\n\n  final TaskStore store;\n\n  @override\n  Widget build(BuildContext context) {\n    return MaterialApp(\n      title: 'Study Tasks',\n      theme: ThemeData(colorSchemeSeed: Colors.teal),\n      home: TaskHome(store: store),\n    );\n  }\n}\n\nenum TaskFilter { all, open, done }\n\nclass TaskHome extends StatefulWidget {\n  const TaskHome({super.key, required this.store});\n\n  final TaskStore store;\n\n  @override\n  State<TaskHome> createState() => _TaskHomeState();\n}\n\nclass _TaskHomeState extends State<TaskHome> {\n  List<StudyTask>? _tasks;\n  bool _busy = true;\n  String? _error;\n  TaskFilter _filter = TaskFilter.all;\n\n  @override\n  void initState() {\n    super.initState();\n    _read();\n  }\n\n  Future<void> _read() async {\n    setState(() {\n      _busy = true;\n      _error = null;\n    });\n    try {\n      final tasks = await widget.store.read();\n      if (mounted) setState(() => _tasks = tasks);\n    } catch (_) {\n      if (mounted) setState(() => _error = 'Không đọc được dữ liệu việc học.');\n    } finally {\n      if (mounted) setState(() => _busy = false);\n    }\n  }\n\n  Future<bool> _save(List<StudyTask> next) async {\n    if (_busy || _tasks == null) return false;\n    setState(() {\n      _busy = true;\n      _error = null;\n    });\n    try {\n      await widget.store.write(next);\n      if (mounted) setState(() => _tasks = next);\n      return true;\n    } catch (_) {\n      if (mounted) setState(() => _error = 'Lưu thất bại. Hãy thử lại.');\n      return false;\n    } finally {\n      if (mounted) setState(() => _busy = false);\n    }\n  }\n\n  Future<void> _add() async {\n    final tasks = _tasks;\n    if (_busy || tasks == null) return;\n    final title = await Navigator.of(context).push<String>(\n      MaterialPageRoute(\n        builder: (_) => TaskEditor(\n          onSave: (title) {\n            final id = tasks.fold<int>(\n              1,\n              (next, task) => task.id >= next ? task.id + 1 : next,\n            );\n            return _save([...tasks, StudyTask(id: id, title: title)]);\n          },\n        ),\n      ),\n    );\n    if (!mounted || title == null) return;\n    setState(() => _filter = TaskFilter.all);\n  }\n\n  Future<void> _remove(StudyTask task) async {\n    if (_busy) return;\n    final confirmed = await showDialog<bool>(\n      context: context,\n      builder: (dialogContext) => AlertDialog(\n        title: const Text('Xóa việc học?'),\n        content: Text(task.title),\n        actions: [\n          TextButton(\n            onPressed: () => Navigator.pop(dialogContext, false),\n            child: const Text('Hủy'),\n          ),\n          FilledButton(\n            onPressed: () => Navigator.pop(dialogContext, true),\n            child: const Text('Xóa'),\n          ),\n        ],\n      ),\n    );\n    final tasks = _tasks;\n    if (!mounted || confirmed != true || tasks == null) return;\n    await _save(tasks.where((item) => item.id != task.id).toList());\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    final tasks = _tasks;\n    final visible =\n        tasks\n            ?.where(\n              (task) => switch (_filter) {\n                TaskFilter.all => true,\n                TaskFilter.open => !task.done,\n                TaskFilter.done => task.done,\n              },\n            )\n            .toList() ??\n        const <StudyTask>[];\n\n    return Scaffold(\n      appBar: AppBar(title: const Text('Việc học')),\n      floatingActionButton: tasks == null\n          ? null\n          : FloatingActionButton.extended(\n              onPressed: _busy ? null : _add,\n              icon: const Icon(Icons.add),\n              label: const Text('Thêm việc'),\n            ),\n      body: SafeArea(\n        child: Center(\n          child: ConstrainedBox(\n            constraints: const BoxConstraints(maxWidth: 760),\n            child: tasks == null\n                ? _busy\n                      ? const CircularProgressIndicator()\n                      : Column(\n                          mainAxisSize: MainAxisSize.min,\n                          children: [\n                            Text(_error ?? 'Không đọc được dữ liệu.'),\n                            FilledButton(\n                              onPressed: _read,\n                              child: const Text('Thử lại'),\n                            ),\n                          ],\n                        )\n                : Column(\n                    children: [\n                      if (_busy) const LinearProgressIndicator(),\n                      if (_error != null)\n                        Padding(\n                          padding: const EdgeInsets.all(8),\n                          child: Semantics(\n                            liveRegion: true,\n                            child: Text(_error!),\n                          ),\n                        ),\n                      Padding(\n                        padding: const EdgeInsets.all(12),\n                        child: Wrap(\n                          spacing: 8,\n                          children: [\n                            for (final (filter, label) in [\n                              (TaskFilter.all, 'Tất cả'),\n                              (TaskFilter.open, 'Đang mở'),\n                              (TaskFilter.done, 'Đã xong'),\n                            ])\n                              ChoiceChip(\n                                label: Text(label),\n                                selected: _filter == filter,\n                                onSelected: (_) =>\n                                    setState(() => _filter = filter),\n                              ),\n                          ],\n                        ),\n                      ),\n                      Expanded(\n                        child: visible.isEmpty\n                            ? const Center(\n                                child: Text('Không có việc trong mục này.'),\n                              )\n                            : ListView.builder(\n                                padding: const EdgeInsets.only(bottom: 84),\n                                itemCount: visible.length,\n                                itemBuilder: (context, index) {\n                                  final task = visible[index];\n                                  return ListTile(\n                                    key: ValueKey(task.id),\n                                    leading: Checkbox(\n                                      semanticLabel: task.title,\n                                      value: task.done,\n                                      onChanged: _busy\n                                          ? null\n                                          : (_) => _save([\n                                              for (final item in tasks)\n                                                if (item.id == task.id)\n                                                  item.toggle()\n                                                else\n                                                  item,\n                                            ]),\n                                    ),\n                                    title: Text(task.title),\n                                    trailing: IconButton(\n                                      tooltip: 'Xóa ${task.title}',\n                                      onPressed: _busy\n                                          ? null\n                                          : () => _remove(task),\n                                      icon: const Icon(Icons.delete_outline),\n                                    ),\n                                  );\n                                },\n                              ),\n                      ),\n                    ],\n                  ),\n          ),\n        ),\n      ),\n    );\n  }\n}\n\nclass TaskEditor extends StatefulWidget {\n  const TaskEditor({super.key, required this.onSave});\n\n  final Future<bool> Function(String title) onSave;\n\n  @override\n  State<TaskEditor> createState() => _TaskEditorState();\n}\n\nclass _TaskEditorState extends State<TaskEditor> {\n  final _formKey = GlobalKey<FormState>();\n  final _title = TextEditingController();\n  bool _saving = false;\n  bool _failed = false;\n\n  Future<void> _submit() async {\n    if (_saving || _formKey.currentState?.validate() != true) return;\n    setState(() {\n      _saving = true;\n      _failed = false;\n    });\n    final title = _title.text.trim();\n    final saved = await widget.onSave(title);\n    if (!mounted) return;\n    if (saved && ModalRoute.of(context)?.isCurrent == true) {\n      Navigator.of(context).pop(title);\n    } else {\n      setState(() {\n        _saving = false;\n        _failed = !saved;\n      });\n    }\n  }\n\n  @override\n  void dispose() {\n    _title.dispose();\n    super.dispose();\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    return Scaffold(\n      appBar: AppBar(title: const Text('Thêm việc')),\n      body: Form(\n        key: _formKey,\n        child: ListView(\n          padding: const EdgeInsets.all(16),\n          children: [\n            TextFormField(\n              key: taskTitleKey,\n              controller: _title,\n              readOnly: _saving,\n              decoration: const InputDecoration(labelText: 'Tên việc'),\n              validator: (text) =>\n                  (text ?? '').trim().isEmpty ? 'Nhập tên việc học.' : null,\n            ),\n            if (_failed)\n              Semantics(\n                liveRegion: true,\n                child: const Text('Lưu thất bại. Hãy thử lại.'),\n              ),\n            const SizedBox(height: 12),\n            FilledButton(\n              onPressed: _saving ? null : _submit,\n              child: Text(_saving ? 'Đang lưu…' : 'Lưu'),\n            ),\n          ],\n        ),\n      ),\n    );\n  }\n}\n```\n\n### Chạy và đối chiếu\n\n```sh\nflutter run -d chrome\n```\n\n- Mở app lần đầu và kiểm tra trạng thái rỗng.\n- Thêm “Ôn Dart” và “Làm widget test”. Đánh dấu việc đầu đã hoàn thành. Lọc Đang mở và Đã xong, mỗi bộ lọc phải hiện đúng một việc.\n- Đóng và mở lại ở cùng địa chỉ web. Hai việc và trạng thái vẫn có. Khi phát triển web để kiểm tra lưu qua các lần chạy, dùng cùng cổng với `flutter run -d chrome --web-port 8080` vì kho web phụ thuộc origin.\n- Xóa một việc, thử Hủy trước rồi Xóa thật. Kiểm tra cả tên trống và nút Back.\n\n### Nâng cấp tự chọn\n\nThêm sửa tiêu đề bằng cùng cơ chế ghi, giữ ID và trạng thái done. Nếu thêm tìm kiếm, phối hợp từ khóa với bộ lọc hiện tại rồi kiểm tra Unicode tiếng Việt. Nếu muốn chỉnh sửa qua nhiều thiết bị, xác định giao thức đồng bộ và xung đột trước khi thay kho.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "UI đổi danh sách chính thức khi nào?",
+          "options": [
+            "Sau khi store.write thành công",
+            "Trước khi form hợp lệ",
+            "Sau mọi lần build",
+            "Khi người dùng hủy xóa"
+          ],
+          "answerIndex": 0,
+          "explanation": "Bản cơ sở cập nhật snapshot hiển thị sau khi lưu thành công."
+        },
+        {
+          "id": "q2",
+          "question": "Điều gì quan trọng khi kiểm tra việc lưu qua hai lần chạy Flutter web?",
+          "options": [
+            "Giữ cùng origin, bao gồm cổng",
+            "Đổi cổng mỗi lần",
+            "Vô hiệu pub get",
+            "Thay tất cả ID"
+          ],
+          "answerIndex": 0,
+          "explanation": "Lưu trữ trình duyệt được phân vùng theo origin."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Cờ busy giúp gì trong đồ án?",
+          "back": "Ngăn thao tác ghi chồng lấn trong phiên đang mở."
+        },
+        {
+          "id": "fc2",
+          "front": "Bộ lọc có nên ghi đè toàn bộ kho bằng danh sách đã lọc?",
+          "back": "Không. Bộ lọc chỉ tính tập hiển thị từ snapshot gốc."
+        }
+      ]
+    },
+    {
+      "id": "flutter-10-l03",
+      "title": "Đồ án 3 · Nghiệm thu, kiểm thử và chấm điểm",
+      "summary": "Chạy test, build bản bàn giao và tự đánh giá theo rubric.",
+      "minutes": 65,
+      "bodyMarkdown": "## Kiểm thử tham chiếu\n\nThay bài test widget mặc định do `flutter create` tạo bằng `test/widget_test.dart` dưới đây. Nó xác nhận tên trống bị từ chối, tên được trim, bộ lọc đúng và dữ liệu đã lưu được đọc lại từ cùng kho giả. Kho giả xác nhận luồng UI–repository. Hãy kiểm tra persistence thật riêng trên đích bạn bàn giao.\n\n```dart\nimport 'package:flutter/material.dart';\nimport 'package:flutter_test/flutter_test.dart';\nimport 'package:study_tasks/main.dart';\nimport 'package:study_tasks/task_store.dart';\n\nvoid main() {\n  testWidgets('thêm, hoàn thành, lọc và mở lại', (tester) async {\n    final store = MemoryTaskStore();\n    await tester.pumpWidget(StudyTasksApp(store: store));\n    await tester.pumpAndSettle();\n\n    await tester.tap(find.text('Thêm việc'));\n    await tester.pumpAndSettle();\n    await tester.tap(find.text('Lưu'));\n    await tester.pumpAndSettle();\n    expect(find.text('Nhập tên việc học.'), findsOneWidget);\n\n    await tester.enterText(find.byKey(taskTitleKey), '  Ôn Dart  ');\n    await tester.tap(find.text('Lưu'));\n    await tester.pumpAndSettle();\n    expect(find.text('Ôn Dart'), findsOneWidget);\n\n    await tester.tap(find.byType(Checkbox));\n    await tester.pumpAndSettle();\n    await tester.tap(find.text('Đang mở'));\n    await tester.pumpAndSettle();\n    expect(find.text('Ôn Dart'), findsNothing);\n    expect((await store.read()).single.done, isTrue);\n\n    await tester.pumpWidget(const SizedBox.shrink());\n    await tester.pumpWidget(StudyTasksApp(store: store));\n    await tester.pumpAndSettle();\n    expect(find.text('Ôn Dart'), findsOneWidget);\n    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);\n  });\n}\n```\n\n```sh\ndart format lib test\nflutter analyze\nflutter test\nflutter build web\n```\n\nNếu nộp bản Android hoặc iOS, dùng lệnh build tương ứng ở chương 9. Nếu đã làm integration test ở chương 8, chạy với đích native của bạn và lưu kết quả. Nếu chưa cài đích native, dùng kiểm thử thủ công trên web cùng artifact đã build.\n\n## Rubric 100 điểm\n\n| Hạng mục | Điểm | Bằng chứng |\n| --- | ---: | --- |\n| Luồng nghiệp vụ | 30 | Thêm 2 việc, xác thực tên, toggle, lọc và xác nhận xóa. |\n| Dữ liệu và lỗi | 25 | Dữ liệu sống qua lần mở lại, lỗi đọc/ghi rõ ràng, có cách thử lại. |\n| UI và accessibility | 15 | Dùng được trên màn hẹp/rộng, thứ tự focus hợp lý, nhãn điều khiển rõ. |\n| Chất lượng kỹ thuật | 20 | Analyze sạch, test chạy, code phân lớp và cập nhật đúng vòng đời. |\n| Bàn giao | 10 | README ngắn, phiên bản SDK, lệnh chạy, artifact và đích đã xác minh. |\n\n### Kịch bản kiểm tra thêm\n\nDùng fake store ném lỗi trong write. Bấm Lưu. Form phải còn tên đã nhập, danh sách chưa có việc chưa lưu và app có thông báo. Chuyển fake sang thành công rồi thử lại. Với bản thật, thử tắt mạng sau khi mở ứng dụng. Xác minh việc mới vẫn lưu ở đích bạn chọn. Trên web, tải lại offline chỉ hoạt động nếu app shell được cung cấp qua cache phù hợp.\n\n### Hoàn thành khóa học\n\nNộp mã nguồn, kết quả kiểm thử và một bản build chạy được trên ít nhất một đích. Viết ba đoạn ngắn giải thích đường đi của một thao tác thêm việc, một lỗi đã sửa và một nâng cấp bạn muốn làm. So sánh với rubric và sửa phần có ảnh hưởng lớn nhất trước.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Widget test với MemoryTaskStore chứng minh điều gì?",
+          "options": [
+            "UI và luồng repository hoạt động với kho giả",
+            "Preferences vật lý chắc chắn đúng trên mọi máy",
+            "Bản iOS đã ký",
+            "Mọi tab ghi song song an toàn"
+          ],
+          "answerIndex": 0,
+          "explanation": "Cần kiểm tra kho thật riêng để xác nhận persistence theo nền tảng."
+        },
+        {
+          "id": "q2",
+          "question": "Bằng chứng phù hợp cho phần bàn giao là gì?",
+          "options": [
+            "Chỉ một tên app",
+            "README, kết quả kiểm tra và artifact chạy được",
+            "Chỉ ảnh icon",
+            "Chỉ ghi đã test"
+          ],
+          "answerIndex": 1,
+          "explanation": "Bằng chứng gồm cả cách chạy và bản đã kiểm tra cụ thể."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Acceptance test lưu dữ liệu nên tái hiện thế nào?",
+          "back": "Ghi một thay đổi, đóng và mở app ở cùng môi trường, rồi đối chiếu dữ liệu."
+        },
+        {
+          "id": "fc2",
+          "front": "Nếu save lỗi, form cần hành xử thế nào?",
+          "back": "Giữ bản nháp, báo lỗi và cho phép thử lại."
+        }
+      ]
+    }
+  ]
+}

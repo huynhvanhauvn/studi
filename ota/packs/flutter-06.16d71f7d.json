@@ -1,0 +1,148 @@
+{
+  "packId": "flutter-06",
+  "course": {
+    "id": "flutter",
+    "title": "Flutter từ cơ bản đến thực chiến",
+    "chapter": 6
+  },
+  "subject": "Flutter từ cơ bản đến thực chiến",
+  "title": "Chương 6 · Điều hướng và trải nghiệm đa nền tảng",
+  "description": "Truyền kết quả giữa màn hình, hỗ trợ URL trực tiếp và làm UI thích ứng.",
+  "lessons": [
+    {
+      "id": "flutter-06-l01",
+      "title": "Navigator và kết quả giữa màn hình",
+      "summary": "Mở màn hình thêm việc và nhận kết quả có kiểu.",
+      "minutes": 40,
+      "bodyMarkdown": "## Mỗi route là một màn hình hoặc lớp giao diện\n\n`Navigator.push<T>` đẩy route và trả `Future<T?>`. Route có thể `pop` với một giá trị. Khi người dùng quay lại bằng nút Back mà không gửi dữ liệu, kết quả thường là null.\n\nTrong `_TaskListState`, giả sử `_addTask` thêm việc mới và cập nhật state, còn `TaskForm` là widget từ chương 5.\n\n```dart\nFuture<void> _openAddTask() async {\n  final title = await Navigator.of(context).push<String>(\n    MaterialPageRoute<String>(\n      builder: (routeContext) => Scaffold(\n        appBar: AppBar(title: const Text('Thêm việc')),\n        body: Padding(\n          padding: const EdgeInsets.all(16),\n          child: TaskForm(\n            onSubmit: (title) => Navigator.of(routeContext).pop(title),\n          ),\n        ),\n      ),\n    ),\n  );\n\n  if (!mounted || title == null) return;\n  _addTask(title);\n}\n```\n\nRoute con có context nằm đúng trong cây của route. Màn danh sách giữ quyền thêm mục và nhận kết quả đã xác thực. Với dialog, `showDialog<T>` cũng có thể trả kết quả, rất hữu ích cho xác nhận xóa.\n\n### Thực hành\n\nBấm thêm rồi bấm Back. Số việc giữ nguyên. Mở lại và gửi tên hợp lệ. Chỉ thêm một mục. Làm nút xóa có hộp xác nhận kiểu bool. Bấm hủy hoặc Back phải giữ nguyên mục.\n\n[Navigation and routing](https://docs.flutter.dev/ui/navigation)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Khi đóng route mà không gửi giá trị, kiểu kết quả của push<String> cho phép gì?",
+          "options": [
+            "Chỉ String rỗng",
+            "null",
+            "Chỉ int",
+            "Luôn ném lỗi"
+          ],
+          "answerIndex": 1,
+          "explanation": "Future<String?> biểu thị có hoặc không có kết quả."
+        },
+        {
+          "id": "q2",
+          "question": "Sau await Navigator.push cần làm gì trước setState?",
+          "options": [
+            "Kiểm tra mounted",
+            "Tạo lại MaterialApp",
+            "Xóa stack",
+            "Gọi dispose"
+          ],
+          "answerIndex": 0,
+          "explanation": "Route cha có thể đã rời cây trong khi đợi."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Navigator.pop(context, result) có vai trò gì?",
+          "back": "Đóng route và hoàn thành Future của lời push với result."
+        },
+        {
+          "id": "fc2",
+          "front": "Khi nào dùng MaterialPageRoute?",
+          "back": "Khi điều hướng theo stack đơn giản giữa các màn hình Material."
+        }
+      ]
+    },
+    {
+      "id": "flutter-06-l02",
+      "title": "go_router và liên kết sâu",
+      "summary": "Mô hình hóa đường dẫn và xử lý tham số route.",
+      "minutes": 45,
+      "bodyMarkdown": "## URL là trạng thái điều hướng\n\nVới web hoặc deep link, dùng router để khôi phục màn hình từ địa chỉ. Cài package bằng `flutter pub add go_router`. Ví dụ dưới là `lib/main.dart` riêng của lab. Route chi tiết đọc ID và chứng minh trường hợp URL sai.\n\n```dart\nimport 'package:flutter/material.dart';\nimport 'package:go_router/go_router.dart';\n\nfinal router = GoRouter(\n  routes: [\n    GoRoute(\n      path: '/',\n      builder: (context, state) => Scaffold(\n        appBar: AppBar(title: const Text('Việc học')),\n        body: TextButton(\n          onPressed: () => context.go('/tasks/12'),\n          child: const Text('Mở việc 12'),\n        ),\n      ),\n      routes: [\n        GoRoute(\n          path: 'tasks/:id',\n          builder: (context, state) {\n            final id = int.tryParse(state.pathParameters['id'] ?? '');\n            return Scaffold(\n              appBar: AppBar(title: const Text('Chi tiết')),\n              body: Center(child: Text(id == null || id <= 0\n                  ? 'ID không hợp lệ'\n                  : 'Việc $id')),\n            );\n          },\n        ),\n      ],\n    ),\n  ],\n);\n\nvoid main() => runApp(MaterialApp.router(routerConfig: router));\n```\n\n`go` đến vị trí đã khai báo và tính lại stack phù hợp với route. Với dữ liệu thật, phân biệt ID sai và ID đúng nhưng không tìm thấy bản ghi. Chỉ truyền ID trong URL để tải lại trang vẫn tái tạo được màn hình. Deep link native cần liên kết domain và cấu hình bên Android/iOS.\n\n### Thực hành\n\nThử route gốc, ID 12 và ID chữ. Với web dùng hash mặc định, thử địa chỉ dạng `/#/tasks/12`. Reload URL chi tiết. Khi muốn URL dạng path, cấu hình host phục vụ `index.html` cho URL con theo tài liệu.\n\n[go_router](https://pub.dev/packages/go_router) · [Web URL strategies](https://docs.flutter.dev/ui/navigation/url-strategies)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Dữ liệu nào phù hợp để tái mở chi tiết sau reload?",
+          "options": [
+            "ID ổn định trong đường dẫn",
+            "Chỉ một object giữ trong bộ nhớ",
+            "Một context truyền qua URL",
+            "Chỉ vị trí cuộn"
+          ],
+          "answerIndex": 0,
+          "explanation": "URL chứa đủ ID để tải lại dữ liệu từ repository."
+        },
+        {
+          "id": "q2",
+          "question": "Điều gì cần khi ứng dụng web dùng URL path trên hosting tĩnh?",
+          "options": [
+            "Host phải xử lý đường dẫn con theo cấu hình SPA",
+            "Chỉ đổi theme",
+            "Luôn tắt nút Back",
+            "Đổi mọi ID thành null"
+          ],
+          "answerIndex": 0,
+          "explanation": "Tải trực tiếp path cần nhận được app shell do host phục vụ."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "GoRoute path parameters được đọc từ đâu?",
+          "back": "Từ state.pathParameters theo tên khai báo trong route."
+        },
+        {
+          "id": "fc2",
+          "front": "Hash URL có lợi gì trên host tĩnh?",
+          "back": "Phần sau # không gửi lên máy chủ, giúp tải trực tiếp mà không cần rewrite đường dẫn."
+        }
+      ]
+    },
+    {
+      "id": "flutter-06-l03",
+      "title": "Adaptive UI, bàn phím và accessibility",
+      "summary": "Đổi bố cục theo bề rộng và kiểm tra với công nghệ hỗ trợ.",
+      "minutes": 45,
+      "bodyMarkdown": "## Dựa vào không gian được cấp\n\n`LayoutBuilder` cho biết constraints tại vị trí layout. `MediaQuery.sizeOf` đọc kích thước cửa sổ. Chọn dựa trên không gian thực tế và nhiệm vụ người dùng. Dải rộng có thể dùng danh sách cạnh trang chi tiết, dải hẹp có thể mở chi tiết bằng route.\n\nĐoạn dùng hai widget `list` và `details` đã tạo, đặt làm `body` của Scaffold.\n\n```dart\nSafeArea(\n  child: LayoutBuilder(\n    builder: (context, constraints) {\n      if (constraints.maxWidth < 720) return list;\n      return Row(\n        children: [\n          SizedBox(width: 300, child: list),\n          const VerticalDivider(width: 1),\n          Expanded(child: details),\n        ],\n      );\n    },\n  ),\n)\n```\n\n720 là ngưỡng thử cho ví dụ, có thể thay khi nội dung cần thêm chỗ. Giữ ID mục chọn ở cha để đổi kích thước không làm mất lựa chọn.\n\n### Checklist trải nghiệm\n\n- Dùng `Tooltip` hoặc thuộc tính tooltip của `IconButton` để diễn đạt hành động chỉ có icon.\n- Dùng `Semantics` khi widget tùy biến thiếu thông tin, và kiểm tra tránh nhãn lặp.\n- Tab qua biểu mẫu và dùng Enter hoặc Space để kích hoạt điều khiển phù hợp. Kiểm tra focus rõ ràng và thứ tự hợp lý.\n- Tăng cỡ chữ hệ thống, thử độ tương phản, trình đọc màn hình và màn hình hẹp. Không dùng riêng màu để truyền trạng thái.\n- Nếu thêm animation, thử cài đặt giảm chuyển động. `AnimatedSwitcher` có thể giảm duration tùy thiết lập hệ thống.\n\n### Thực hành\n\nThử ở bề rộng 360, 720 và 1024, rồi phóng to chữ. Bạn phải thao tác được với bộ lọc, nút thêm và mục đang chọn bằng bàn phím. Khi thu lại cửa sổ, dữ liệu và lựa chọn đang có phải còn nguyên.\n\n[Adaptive design](https://docs.flutter.dev/ui/adaptive-responsive) · [Accessibility](https://docs.flutter.dev/ui/accessibility-and-internationalization/accessibility)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Công cụ nào cho biết constraints ở một vị trí trong cây?",
+          "options": [
+            "LayoutBuilder",
+            "Navigator.pop",
+            "jsonDecode",
+            "ListenableBuilder"
+          ],
+          "answerIndex": 0,
+          "explanation": "Builder nhận bộ giới hạn từ cha cấp cho vùng UI này."
+        },
+        {
+          "id": "q2",
+          "question": "IconButton chỉ có hình nên bổ sung gì?",
+          "options": [
+            "Một nhãn diễn tả hành động, ví dụ tooltip",
+            "Một ID ngẫu nhiên mỗi frame",
+            "Font nhỏ nhất có thể",
+            "Đổi màu riêng để truyền nghĩa"
+          ],
+          "answerIndex": 0,
+          "explanation": "Nhãn hành động hữu ích cho cả trình đọc màn hình và người dùng chuột."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "SafeArea xử lý gì?",
+          "back": "Đệm cho vùng có thể bị che bởi phần cứng hay giao diện hệ thống."
+        },
+        {
+          "id": "fc2",
+          "front": "Responsive và adaptive khác nhau ở trọng tâm nào?",
+          "back": "Responsive bố trí vừa không gian. Adaptive chọn cách tương tác và bố cục phù hợp ngữ cảnh."
+        }
+      ]
+    }
+  ]
+}

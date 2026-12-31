@@ -1,0 +1,148 @@
+{
+  "packId": "android-01",
+  "course": {
+    "id": "android-native",
+    "title": "Lập trình Android native với Kotlin và Jetpack Compose",
+    "chapter": 1
+  },
+  "subject": "Android",
+  "title": "Chương 1 · Môi trường và ứng dụng đầu tiên",
+  "description": "Thiết lập Android Studio, chạy ứng dụng Compose và hiểu vòng đời Android.",
+  "lessons": [
+    {
+      "id": "android-01-l01",
+      "title": "Lộ trình và Android Studio",
+      "summary": "Thiết lập SDK và chọn emulator hoặc điện thoại để làm bài tập.",
+      "minutes": 35,
+      "bodyMarkdown": "## Kết quả cần đạt\n\nBạn sẽ xây **Lịch học cá nhân**, ứng dụng Android native có danh sách phiên học, nhập thời lượng, lọc theo trạng thái và giữ dữ liệu khi khởi động lại. Các chương 1–7 dùng một dự án lab. Chương 8 cung cấp mã tham chiếu cho một dự án riêng dùng Compose, ViewModel và Room. Mỗi bài có một bài thực hành với kết quả quan sát được.\n\n## Chuẩn bị đích chạy\n\n1. Cài Android Studio bản stable và dùng JDK đi kèm nếu template yêu cầu. Mở SDK Manager, cài nền tảng tương ứng `compileSdk`, SDK Platform-Tools và Android Emulator nếu cần.\n2. Mở Device Manager, tạo máy ảo có system image tương thích kiến trúc máy. Có thể dùng điện thoại thật với USB debugging, xác nhận trên máy khi được hỏi.\n3. Tạo dự án **Empty Activity** dùng Kotlin và Compose. Đặt tên `AndroidLab`, package `com.example.androidlab`. Giữ phiên bản plugin và SDK mà template cung cấp. Chờ Gradle Sync.\n4. Chọn thiết bị, bấm Run. Trong terminal, dùng các lệnh sau để phân biệt lỗi dự án với lỗi kết nối thiết bị.\n\n```sh\n./gradlew --version\nadb devices\n./gradlew :app:assembleDebug\n```\n\nTrên Windows thay `./gradlew` bằng `gradlew.bat`. Nếu không tìm thấy `adb`, gọi từ thư mục `platform-tools` trong SDK. Nếu thiết bị báo `unauthorized`, xác nhận kết nối trên thiết bị của bạn. Nếu Gradle Sync lỗi, đọc dòng nguyên nhân đầu tiên, kiểm tra JDK, SDK, proxy và khả năng tải thư viện.\n\n| Thuật ngữ | Dùng để làm gì |\n| --- | --- |\n| compileSdk | SDK để biên dịch và kiểm tra API trong mã. |\n| minSdk | API thấp nhất thiết bị cần đáp ứng để cài. |\n| targetSdk | Mức API app nhắm đến, ảnh hưởng các hành vi tương thích của hệ thống. |\n\n### Thực hành\n\nChụp hoặc ghi tên thiết bị, API level, phiên bản Gradle/JDK, và dòng báo build thành công. Mở ứng dụng rồi thay chuỗi mẫu ở giao diện. Chạy lại và xác minh nội dung đã thay.\n\n[Cài Android Studio](https://developer.android.com/studio/install) · [Android Basics with Compose](https://developer.android.com/courses/android-basics-compose/course)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Giá trị nào xác định API thấp nhất có thể cài ứng dụng?",
+          "options": [
+            "targetSdk",
+            "minSdk",
+            "versionCode",
+            "compileSdk"
+          ],
+          "answerIndex": 1,
+          "explanation": "minSdk là mức API tối thiểu mà app yêu cầu lúc cài."
+        },
+        {
+          "id": "q2",
+          "question": "Lệnh nào tạo APK debug mà không cần thiết bị đang kết nối?",
+          "options": [
+            "adb devices",
+            "./gradlew :app:assembleDebug",
+            "./gradlew :app:connectedDebugAndroidTest",
+            "adb install"
+          ],
+          "answerIndex": 1,
+          "explanation": "assembleDebug biên dịch ứng dụng và đóng gói APK."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Gradle Wrapper giúp gì?",
+          "back": "Dùng đúng phiên bản Gradle của dự án trên các máy."
+        },
+        {
+          "id": "fc2",
+          "front": "SDK Platform-Tools chứa lệnh thường dùng nào?",
+          "back": "adb, công cụ kết nối với thiết bị và emulator."
+        }
+      ]
+    },
+    {
+      "id": "android-01-l02",
+      "title": "Ứng dụng Compose đầu tiên",
+      "summary": "Thay MainActivity bằng một màn hình tối giản và hiểu cấu trúc dự án.",
+      "minutes": 35,
+      "bodyMarkdown": "## Bắt đầu từ Activity\n\nTrong `app/src/main/java/com/example/androidlab/MainActivity.kt`, thay nội dung bằng ví dụ sau. Nếu bạn đặt package khác khi tạo project, dùng package của template.\n\n```kotlin\npackage com.example.androidlab\n\nimport android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.activity.enableEdgeToEdge\nimport androidx.compose.foundation.layout.Box\nimport androidx.compose.foundation.layout.fillMaxSize\nimport androidx.compose.foundation.layout.padding\nimport androidx.compose.material3.MaterialTheme\nimport androidx.compose.material3.Scaffold\nimport androidx.compose.material3.Text\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\n\nclass MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        enableEdgeToEdge()\n        setContent {\n            MaterialTheme {\n                Scaffold { innerPadding ->\n                    Box(\n                        modifier = Modifier\n                            .fillMaxSize()\n                            .padding(innerPadding),\n                        contentAlignment = Alignment.Center,\n                    ) {\n                        Text(\"Xin chào Android!\")\n                    }\n                }\n            }\n        }\n    }\n}\n```\n\n`setContent` gắn cây Compose vào Activity. `Scaffold` báo phần đệm cần phối hợp với các thanh hệ thống. `MaterialTheme` cung cấp typography, màu và shape. `enableEdgeToEdge` cho nội dung kéo đến mép cửa sổ, vì thế hãy dùng insets để phần tương tác không nằm dưới thanh hệ thống.\n\n| Tệp | Vai trò |\n| --- | --- |\n| `app/build.gradle.kts` | Android plugin, các thư viện phụ thuộc, biến thể build và thông số SDK của module. |\n| `gradle/libs.versions.toml` | Version catalog nếu được template tạo sẵn. |\n| `AndroidManifest.xml` | Các thành phần Android và quyền đã khai báo. |\n| `res/values/` | Chuỗi, theme và tài nguyên có thể thay theo cấu hình. |\n\n### Thực hành\n\nTách dòng `Text` thành hàm `@Composable fun Greeting(name: String)`, gọi nó với hai tên khác nhau trong một Column. Thêm `@Preview` vào một hàm riêng không tham số để xem component trong IDE. Chạy trên thiết bị thật hoặc emulator để kiểm tra insets.\n\n[Jetpack Compose basics](https://developer.android.com/codelabs/jetpack-compose-basics) · [Compose setup](https://developer.android.com/develop/ui/compose/setup-compose-dependencies-and-compiler)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Lệnh Kotlin nào đưa UI Compose vào ComponentActivity?",
+          "options": [
+            "setContent",
+            "findViewById",
+            "onStop",
+            "rememberSaveable"
+          ],
+          "answerIndex": 0,
+          "explanation": "Activity Compose cung cấp extension setContent."
+        },
+        {
+          "id": "q2",
+          "question": "innerPadding của Scaffold cần áp dụng ở đâu?",
+          "options": [
+            "Vào vùng nội dung mà Scaffold chuyển vào lambda",
+            "Vào applicationId",
+            "Vào versionName",
+            "Vào câu lệnh Gradle"
+          ],
+          "answerIndex": 0,
+          "explanation": "Padding giúp nội dung tránh phần UI được Scaffold tính chỗ."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "AndroidManifest chứa gì?",
+          "back": "Khai báo thành phần, quyền và cấu hình ở cấp ứng dụng."
+        },
+        {
+          "id": "fc2",
+          "front": "Compose BOM thực hiện việc gì?",
+          "back": "Căn phiên bản các thư viện Compose. Mỗi thư viện vẫn cần được khai báo làm dependency."
+        }
+      ]
+    },
+    {
+      "id": "android-01-l03",
+      "title": "Lifecycle, xoay máy và đọc lỗi",
+      "summary": "Xác định phạm vi trạng thái và tái hiện một lỗi Android có kiểm soát.",
+      "minutes": 40,
+      "bodyMarkdown": "## Các mốc cần quan sát\n\nActivity đi qua `onCreate`, `onStart`, `onResume` khi xuất hiện. Khi app mất tương tác hoặc bị che, có thể đi qua `onPause` và `onStop`. Xoay máy hoặc đổi cấu hình có thể tạo lại Activity. Hệ thống có thể kết thúc tiến trình khi ứng dụng không còn ở trước màn hình, nên đừng dùng `onDestroy` làm nơi lưu thay đổi quan trọng.\n\nThêm các hàm dưới vào MainActivity đã có. Import `android.util.Log`.\n\n```kotlin\noverride fun onStart() {\n    super.onStart()\n    Log.d(\"AndroidLab\", \"onStart\")\n}\n\noverride fun onStop() {\n    Log.d(\"AndroidLab\", \"onStop\")\n    super.onStop()\n}\n```\n\nTrong Logcat, lọc theo tag `AndroidLab`. Mở app, bấm Home, quay lại rồi xoay thiết bị. Dùng bản debug để đặt breakpoint. Với crash, đọc exception đầu, phần `Caused by` và frame đầu tiên thuộc package của bạn.\n\n| State | Nơi phù hợp |\n| --- | --- |\n| Hiện menu hoặc ripple | Composable với `remember`. |\n| Bản nháp nhỏ có thể lưu được | `rememberSaveable` hoặc `SavedStateHandle` theo phạm vi. |\n| Dữ liệu và quy tắc màn hình | ViewModel. |\n| Dữ liệu cần tồn tại sau lần dùng | Room hoặc kho bền trên đĩa. |\n\n### Thực hành\n\nDùng `adb shell am force-stop com.example.androidlab` chỉ với app lab của bạn, rồi mở lại bằng launcher. Đối chiếu với xoay máy. Ghi một bảng mô tả màn hình nào cần giữ vị trí, bản nháp và dữ liệu đã lưu. Chương 4 sẽ chọn cơ chế phù hợp cho từng dòng.\n\n[Activity lifecycle](https://developer.android.com/guide/components/activities/activity-lifecycle) · [Save UI states](https://developer.android.com/topic/libraries/architecture/saving-states)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "ViewModel thông thường giữ được dữ liệu qua tình huống nào?",
+          "options": [
+            "Xoay màn hình khi tiến trình còn sống",
+            "Gỡ app",
+            "Xóa dữ liệu ứng dụng",
+            "Mọi lần tiến trình được khởi tạo lại"
+          ],
+          "answerIndex": 0,
+          "explanation": "ViewModel thường được giữ qua thay đổi cấu hình, còn process death cần phương án lưu phù hợp."
+        },
+        {
+          "id": "q2",
+          "question": "Dữ liệu phiên học đã bấm Lưu nên ghi khi nào?",
+          "options": [
+            "Chờ onDestroy",
+            "Ghi vào kho bền khi thực hiện hành động lưu",
+            "Ghi trong mỗi lần recomposition",
+            "Chỉ khi mở Logcat"
+          ],
+          "answerIndex": 1,
+          "explanation": "Ghi khi hành động xảy ra giúp dữ liệu tồn tại kể cả khi tiến trình bị dừng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Configuration change có thể gây ra điều gì?",
+          "back": "Activity bị tạo lại để nạp cấu hình mới."
+        },
+        {
+          "id": "fc2",
+          "front": "Đọc stack trace bắt đầu ở đâu?",
+          "back": "Loại exception, Caused by và frame đầu tiên thuộc mã dự án."
+        }
+      ]
+    }
+  ]
+}

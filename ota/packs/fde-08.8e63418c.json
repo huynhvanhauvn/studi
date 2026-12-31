@@ -1,0 +1,113 @@
+{
+  "packId": "fde-08",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 8
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 08 · Cách ly tenant và audit",
+  "description": "Dự án 1. Áp quyền ở server và chuẩn bị bằng chứng cho Security.",
+  "lessons": [
+    {
+      "id": "fde-08-l01",
+      "title": "Principal, tenant và vai trò",
+      "summary": "Tách xác thực với quyền trên tài nguyên.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nXác thực trả lời ai đang gọi. Ủy quyền quyết định họ làm gì với bản ghi nào. Dùng tenant từ principal đã xác thực và ràng buộc ở server data path. Việc giấu nút trên UI chỉ giúp giảm nhầm lẫn. Service account cần phạm vi, owner và lịch thu hồi xác định.\n\n## Áp dụng vào dự án\n\nLumen operator chuyển tuyến Lumen; Orbit viewer chỉ đọc Orbit. Cùng t100 xuất hiện ở cả hai. Trong lab, role demo minh họa truy vấn có tenant; để tích hợp thật phải nối nhà cung cấp định danh.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Phải kiểm tenant và vai ở đâu?",
+          "options": [
+            "Chỉ UI",
+            "Server data path dựa trên principal tin cậy",
+            "Chỉ tài liệu",
+            "Chỉ báo cáo"
+          ],
+          "answerIndex": 1,
+          "explanation": "Quyền phải được thực thi tại điểm truy cập."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Principal là gì?",
+          "back": "Danh tính người hoặc dịch vụ thực hiện request."
+        },
+        {
+          "id": "fc2",
+          "front": "Least privilege?",
+          "back": "Cấp đúng phạm vi và thời gian cần thiết."
+        }
+      ]
+    },
+    {
+      "id": "fde-08-l02",
+      "title": "Audit và phân loại trường dữ liệu",
+      "summary": "Thu đủ bằng chứng với phạm vi phù hợp.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nAudit ghi ai, tenant, thao tác, kết quả và thời điểm. Log vận hành ghi metadata chẩn đoán theo phạm vi truy cập và lưu giữ. Chọn định danh tương quan, không sao chép token hay toàn payload. Quyền đọc audit có thể khác quyền cập nhật ticket.\n\n## Áp dụng vào dự án\n\nKiểm audit đổi tuyến có actor, old/new team và lý do. Lập danh sách trường được ghi log và kiểm trên log JSON của API.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Log nào phù hợp khi cần chẩn đoán lỗi request?",
+          "options": [
+            "Token",
+            "Request ID, mã trạng thái, thời lượng và metadata được phép",
+            "Tất cả subject",
+            "Mật khẩu"
+          ],
+          "answerIndex": 1,
+          "explanation": "Giảm thu thập dữ liệu và vẫn có thể truy vết."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Audit khác operational log?",
+          "back": "Audit giữ bằng chứng hành động; operational log hỗ trợ chẩn đoán."
+        },
+        {
+          "id": "fc2",
+          "front": "Thu hồi quyền cần test gì?",
+          "back": "Hành động bảo vệ bị từ chối sau khi vai không còn hiệu lực."
+        }
+      ]
+    },
+    {
+      "id": "fde-08-l03",
+      "title": "Lab · Review Security và mô hình quyền",
+      "summary": "Ma trận quyền, test đối chứng, ranh giới audit và hồ sơ review.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nSupport xin thêm vai báo cáo; chủ dữ liệu cần biết không đọc nhầm tenant.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm test\n```\n\n## Thực hiện\n\n1. Chạy test tenant, đọc listTickets và assignTicket.\n2. Viết ma trận quyền cho operator, viewer và vai mới giả định.\n3. Dùng cùng ID t100 đối chiếu hai tenant.\n4. Nộp hồ sơ bằng chứng và quyết định về trường log.\n\n## Bài nộp\n\nMa trận quyền, test đối chứng, ranh giới audit và hồ sơ review.\n\n## Điều kiện đạt\n\nDữ liệu không lẫn, vai chỉ đọc không cập nhật. Giải thích cấu hình giả lập khác tích hợp IdP thật như thế nào.\n\n## Đánh giá mốc\n\nTrình bày trong 10 phút, kèm một lệnh, tài liệu hoặc log người chấm có thể kiểm. Sau khi bạn chốt quyết định đầu tiên, người chấm đọc tình huống sau.\n\n> Cùng một ID xuất hiện ở tenant khác và operator bị hạ quyền. Chứng minh cả truy vấn lẫn thao tác ghi bị giới hạn đúng.\n\nChấm bốn mục theo thang 0–2: đúng bất biến nghiệp vụ, bằng chứng tái lập, quyết định khi điều kiện đổi, và bàn giao rõ người thực hiện. Mỗi mục nhận 0 nếu thiếu, 1 nếu làm được nhưng còn giả định phải kiểm, 2 nếu bằng chứng đủ để người khác chạy lại. Mốc đạt từ 6/8 và từng bất biến về quyền, dữ liệu, rollback có trong đề phải được chứng minh. Lưu cả bài đầu và phần sửa.\n",
+      "solutionMarkdown": "Lumen t100 ở Finance, Orbit t100 ở IT. Ghi thử từ viewer bị từ chối và không tạo audit. Một event cùng ID ở tenant khác vẫn được nhận. Bản doanh nghiệp cần tích hợp IdP, cấp/thu quyền và audit theo môi trường.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Cùng ticket ID ở hai tenant giúp test gì?",
+          "options": [
+            "Lookup không vô tình bỏ tenant",
+            "Database lớn hơn",
+            "UI nhanh hơn",
+            "Lỗi màu"
+          ],
+          "answerIndex": 0,
+          "explanation": "Fixture phân biệt truy vấn chỉ ID với truy vấn tenant và ID."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Bằng chứng cách ly cần gì?",
+          "back": "Ca được phép và ca đối chứng bị từ chối."
+        },
+        {
+          "id": "fc2",
+          "front": "Ai duyệt thay đổi quyền?",
+          "back": "Chủ dữ liệu hoặc hệ thống theo quy trình của khách hàng."
+        }
+      ]
+    }
+  ]
+}

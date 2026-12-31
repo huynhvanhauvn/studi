@@ -1,0 +1,148 @@
+{
+  "packId": "android-02",
+  "course": {
+    "id": "android-native",
+    "title": "Lập trình Android native với Kotlin và Jetpack Compose",
+    "chapter": 2
+  },
+  "subject": "Android",
+  "title": "Chương 2 · Kotlin cho lập trình Android",
+  "description": "Viết Kotlin an toàn, thực hành collection, coroutine và Flow.",
+  "lessons": [
+    {
+      "id": "android-02-l01",
+      "title": "Kiểu, hàm, null safety và data class",
+      "summary": "Chuẩn hóa tên phiên học và đọc số phút an toàn.",
+      "minutes": 45,
+      "bodyMarkdown": "## Kiểu dữ liệu có ý nghĩa\n\n`val` không cho gán lại tham chiếu. Nếu đối tượng được tham chiếu là một mutable list, nội dung vẫn có thể đổi. `var` cho phép gán lại. `Int?` có thể là null. `?.` thực thi khi có giá trị, còn `?:` cho phép chọn mặc định hoặc return sớm.\n\nĐoạn sau chạy trên một Kotlin file có `main`.\n\n```kotlin\ndata class StudySession(\n    val id: Long,\n    val title: String,\n    val minutes: Int,\n    val done: Boolean = false,\n)\n\nfun parseMinutes(raw: String): Int? {\n    val value = raw.trim().toIntOrNull() ?: return null\n    return value.takeIf { it in 1..240 }\n}\n\nfun main() {\n    val minutes = parseMinutes(\" 35 \") ?: error(\"Sai thời lượng\")\n    val original = StudySession(1L, \"Đọc về Compose\", minutes)\n    val completed = original.copy(done = true)\n    println(\"${original.done} → ${completed.done}\")\n}\n```\n\nKhông dùng `!!` để ép đầu vào từ người dùng. `copy` tạo bản sao nông. Nếu model có collection, tránh để hai bản sao dùng chung một danh sách mutable mà các nơi khác có thể thay đổi. Đặt giới hạn phút trong một hàm dùng lại để UI và test thống nhất.\n\n### Thực hành\n\nThử `\"\"`, `\"0\"`, `\"241\"`, `\"2.5\"` và số vượt phạm vi Int. Tất cả phải trả null. `\" 240 \"` hợp lệ. Viết thêm hàm `normalizeTitle` trim văn bản và loại chuỗi rỗng. Thử tiêu đề có dấu tiếng Việt.\n\n[Kotlin null safety](https://kotlinlang.org/docs/null-safety.html) · [Data classes](https://kotlinlang.org/docs/data-classes.html)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "toIntOrNull trả gì cho chuỗi \"hai\"?",
+          "options": [
+            "0",
+            "null",
+            "Một Short",
+            "Một lỗi bắt buộc phải catch"
+          ],
+          "answerIndex": 1,
+          "explanation": "toIntOrNull cho null khi dữ liệu không chuyển được thành Int."
+        },
+        {
+          "id": "q2",
+          "question": "copy(done = true) làm gì với phiên học ban đầu?",
+          "options": [
+            "Sửa trực tiếp",
+            "Tạo bản sao với done mới",
+            "Xóa ID",
+            "Đều tạo bản ghi Room"
+          ],
+          "answerIndex": 1,
+          "explanation": "Data class sinh copy, giữ các đối số không được thay."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Toán tử Elvis ?: dùng làm gì?",
+          "back": "Chọn biểu thức bên phải khi vế trái là null."
+        },
+        {
+          "id": "fc2",
+          "front": "val có đóng băng nội dung MutableList không?",
+          "back": "Không. val chỉ ngăn gán lại tham chiếu."
+        }
+      ]
+    },
+    {
+      "id": "android-02-l02",
+      "title": "Collection, enum và sealed interface",
+      "summary": "Tách bộ lọc và biểu diễn trạng thái màn hình rõ ràng.",
+      "minutes": 45,
+      "bodyMarkdown": "## Từ dữ liệu sang kết quả hiển thị\n\n`List` giữ thứ tự. `Set` kiểm tra thành viên và loại trùng. `Map` tra cứu theo khóa. Chèn bộ lọc vào chức năng thuần để có thể thử nhanh với vài dữ liệu mẫu.\n\n```kotlin\nenum class SessionFilter { ALL, OPEN, DONE }\n\nfun visibleSessions(\n    sessions: List<StudySession>,\n    filter: SessionFilter,\n): List<StudySession> = when (filter) {\n    SessionFilter.ALL -> sessions\n    SessionFilter.OPEN -> sessions.filterNot { it.done }\n    SessionFilter.DONE -> sessions.filter { it.done }\n}\n\nsealed interface LoadState {\n    data object Loading : LoadState\n    data class Ready(val items: List<StudySession>) : LoadState\n    data class Failed(val message: String) : LoadState\n}\n\nfun summary(state: LoadState): String = when (state) {\n    LoadState.Loading -> \"Đang tải\"\n    is LoadState.Ready -> \"${state.items.size} phiên học\"\n    is LoadState.Failed -> state.message\n}\n```\n\nDùng `StudySession` từ bài trước. `when` dạng biểu thức trên enum/sealed kiểm tra trường hợp thiếu khi các subtype đã được biết. `Ready(emptyList())` có nghĩa tải thành công, chỉ là chưa có mục. Nó khác với lỗi hay đang tải.\n\n### Thực hành\n\nTạo 4 phiên, 2 hoàn thành. Thử từng bộ lọc và giảm danh sách xuống rỗng. Thêm tổng phút từ `visibleSessions(...).sumOf { it.minutes }`. Kiểm tra rằng tính tổng cho bộ lọc Done không làm thay đổi dữ liệu gốc.\n\n[Kotlin collections](https://kotlinlang.org/docs/collections-overview.html) · [Sealed classes and interfaces](https://kotlinlang.org/docs/sealed-classes.html)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Cách biểu diễn tải thành công nhưng chưa có mục?",
+          "options": [
+            "LoadState.Failed",
+            "LoadState.Ready(emptyList())",
+            "LoadState.Loading mãi",
+            "Xóa file Room"
+          ],
+          "answerIndex": 1,
+          "explanation": "Danh sách rỗng là một kết quả thành công riêng."
+        },
+        {
+          "id": "q2",
+          "question": "Khi thêm một trạng thái sealed mới, compiler có thể giúp gì?",
+          "options": [
+            "Điền giao diện tự động",
+            "Phát hiện when expression xử lý thiếu nhánh",
+            "Tạo APK release",
+            "Chạy emulator"
+          ],
+          "answerIndex": 1,
+          "explanation": "Các subtype đã biết cho phép kiểm tra tính đầy đủ của when."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi nào dùng Map<Long, StudySession>?",
+          "back": "Khi cần tra một phiên nhanh qua ID."
+        },
+        {
+          "id": "fc2",
+          "front": "Lợi ích của hàm lọc thuần?",
+          "back": "Dễ kiểm thử và tách dữ liệu gốc khỏi cách trình bày."
+        }
+      ]
+    },
+    {
+      "id": "android-02-l03",
+      "title": "Coroutines, hủy tác vụ và Flow",
+      "summary": "Chạy công việc theo scope và phát trạng thái bằng StateFlow.",
+      "minutes": 55,
+      "bodyMarkdown": "## Scope sở hữu tác vụ\n\nHàm `suspend` có thể tạm dừng. Việc chạy nó trên Main vẫn chặn UI nếu bên trong làm I/O đồng bộ. API Room dùng suspend hỗ trợ quản lý truy cập DB. Với API blocking tự viết, đưa I/O vào `withContext(Dispatchers.IO)`. Với tính toán CPU đáng kể, cân nhắc `Dispatchers.Default` sau khi đo.\n\n```kotlin\nimport kotlinx.coroutines.async\nimport kotlinx.coroutines.coroutineScope\nimport kotlinx.coroutines.delay\nimport kotlinx.coroutines.flow.MutableStateFlow\nimport kotlinx.coroutines.flow.asStateFlow\n\nclass SessionCounter {\n    private val _total = MutableStateFlow(0)\n    val total = _total.asStateFlow()\n\n    suspend fun load() {\n        _total.value = coroutineScope {\n            val mornings = async { countSessions(2) }\n            val evenings = async { countSessions(3) }\n            mornings.await() + evenings.await()\n        }\n    }\n\n    private suspend fun countSessions(count: Int): Int {\n        delay(50)\n        return count\n    }\n}\n```\n\nStructured concurrency liên kết các tác vụ con với cha. Khi scope bị hủy, các tác vụ hợp tác với cơ chế hủy sẽ dừng. Nếu chuyển lỗi tổng quát thành trạng thái UI, ném lại `CancellationException` trước nhánh xử lý lỗi thông thường.\n\nMột Flow thường chạy khi được collect. StateFlow giữ một giá trị hiện tại và phát cập nhật tới collector. Trên màn Android, thu StateFlow bằng cơ chế theo lifecycle trong chương 4.\n\n### Thực hành\n\nGọi `load` từ `viewModelScope.launch` hoặc một test coroutine. Kết quả cuối bằng 5. Đặt `delay` trước khi đọc kết quả, hủy coroutine giữa chừng và kiểm tra UI không bị cập nhật thành một lỗi giả. Thay tổng bằng việc chạy tuần tự để so sánh thời gian.\n\n[Coroutines trên Android](https://developer.android.com/kotlin/coroutines) · [StateFlow và SharedFlow](https://developer.android.com/kotlin/flow/stateflow-and-sharedflow)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "suspend có tự chuyển hàm blocking ra khỏi Main không?",
+          "options": [
+            "Có",
+            "Không",
+            "Chỉ khi build release",
+            "Chỉ với Flow"
+          ],
+          "answerIndex": 1,
+          "explanation": "Cần API main-safe hoặc dispatcher phù hợp cho I/O đồng bộ."
+        },
+        {
+          "id": "q2",
+          "question": "Nên làm gì khi bắt CancellationException?",
+          "options": [
+            "Coi là tải thành công",
+            "Ném lại để giữ tín hiệu hủy",
+            "Đổi thành lỗi dữ liệu hỏng",
+            "Khởi động lại toàn app"
+          ],
+          "answerIndex": 1,
+          "explanation": "Nuốt tín hiệu hủy có thể khiến logic chạy tiếp ngoài vòng đời scope."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "StateFlow giữ gì?",
+          "back": "Giá trị hiện tại và khả năng phát cập nhật tới collector."
+        },
+        {
+          "id": "fc2",
+          "front": "viewModelScope thuộc vòng đời nào?",
+          "back": "ViewModel. Tác vụ gắn với scope bị hủy khi ViewModel bị clear."
+        }
+      ]
+    }
+  ]
+}

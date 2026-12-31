@@ -1,0 +1,148 @@
+{
+  "packId": "react-native-03",
+  "course": {
+    "id": "react-native",
+    "title": "React Native thực chiến với Community CLI và TypeScript",
+    "chapter": 3
+  },
+  "subject": "React Native",
+  "title": "Chương 3 · Giao diện React Native",
+  "description": "Xây bố cục, danh sách lớn và form hỗ trợ bàn phím, màn nhỏ.",
+  "lessons": [
+    {
+      "id": "react-native-03-l01",
+      "title": "View, Text, Flexbox và safe area",
+      "summary": "Dựng thẻ phiên học và hiểu các khác biệt từ bố cục web.",
+      "minutes": 45,
+      "bodyMarkdown": "## Từ cây React đến giao diện native\n\nDùng View làm vùng chứa, Text để hiện chuỗi, Pressable cho hành động và StyleSheet để gom style. Chuỗi cần nằm dưới Text. Flexbox trong RN mặc định xếp dọc. Kích thước logic tự thích ứng theo mật độ điểm ảnh. Dùng `useWindowDimensions` khi bố cục phụ thuộc vào chiều rộng đang có, thay vì lưu cứng kích thước màn hình lúc khởi động.\n\n```tsx\nimport {Pressable, StyleSheet, Text, View} from 'react-native';\n\nexport function SessionCard({title, minutes, onOpen}: {\n  title: string; minutes: number; onOpen: () => void;\n}) {\n  return (\n    <Pressable accessibilityRole=\"button\"\n      style={({pressed}) => [styles.card, pressed && styles.pressed]}\n      onPress={onOpen}>\n      <View style={styles.content}>\n        <Text style={styles.title}>{title}</Text>\n        <Text>{minutes} phút</Text>\n      </View>\n    </Pressable>\n  );\n}\n\nconst styles = StyleSheet.create({\n  card: {padding: 16, borderRadius: 12, backgroundColor: '#eef2ed'},\n  content: {gap: 4},\n  title: {fontSize: 18, fontWeight: '700'},\n  pressed: {opacity: 0.7},\n});\n```\n\nDùng `SafeAreaProvider` ở gốc và áp dụng insets tại nơi chưa có navigation header hoặc vùng được bọc sẵn. Kiểm tra Android edge-to-edge và iPhone có tai thỏ. Tránh padding gấp đôi từ navigator và màn. Dùng style array để hiểu thứ tự ưu tiên. Không cần chiều cao cố định cho thẻ có tiêu đề dài.\n\n### Thực hành\n\nHiện hai SessionCard, một tiêu đề hai dòng. Đổi hướng Flexbox, thu hẹp cửa sổ và tăng cỡ chữ hệ thống. Kiểm tra card còn bấm được. Sau đó bọc màn bằng safe area và thử xoay thiết bị.\n\n[Flexbox](https://reactnative.dev/docs/flexbox) · [Pressable](https://reactnative.dev/docs/pressable)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Flexbox React Native mặc định xếp theo trục nào?",
+          "options": [
+            "Dọc",
+            "Ngang",
+            "Chéo",
+            "Theo URL"
+          ],
+          "answerIndex": 0,
+          "explanation": "flexDirection mặc định là column."
+        },
+        {
+          "id": "q2",
+          "question": "Khi có chuỗi tiêu đề dài, cách bố cục phù hợp?",
+          "options": [
+            "Cho text xuống dòng và để thẻ giãn",
+            "Cố định thẻ nhỏ hơn text",
+            "Chặn cỡ chữ hệ thống",
+            "Đưa chuỗi ra ngoài Text"
+          ],
+          "answerIndex": 0,
+          "explanation": "Thẻ cần thích ứng với nội dung và cỡ chữ người dùng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Safe area dùng để làm gì?",
+          "back": "Giữ nội dung quan trọng tránh các cạnh che bởi hệ thống hoặc màn hình."
+        },
+        {
+          "id": "fc2",
+          "front": "useWindowDimensions tốt khi nào?",
+          "back": "Khi layout phải cập nhật theo cửa sổ hoặc cỡ chữ thay đổi."
+        }
+      ]
+    },
+    {
+      "id": "react-native-03-l02",
+      "title": "FlatList, key, phân trang và trạng thái rỗng",
+      "summary": "Tổ chức danh sách ảo hóa và giữ kết quả khi lọc hay thêm trang.",
+      "minutes": 50,
+      "bodyMarkdown": "## Chọn FlatList cho dữ liệu có thể tăng\n\nScrollView thường render tất cả con. FlatList render theo cửa sổ hữu dụng, có header, footer, refresh và điểm cuối. Dùng keyExtractor theo ID ổn định. Nếu mỗi hàng phụ thuộc state ngoài data, dùng extraData khi cần để FlatList biết giá trị đã đổi.\n\n```tsx\nimport {FlatList, Text} from 'react-native';\n\ntype Row = {id: number; title: string; minutes: number};\n\nexport function SessionList({rows, open}: {rows: Row[]; open: (id: number) => void}) {\n  return (\n    <FlatList\n      data={rows}\n      keyExtractor={item => String(item.id)}\n      ListEmptyComponent={<Text>Không có phiên học trong mục này.</Text>}\n      renderItem={({item}) => (\n        <SessionCard title={item.title} minutes={item.minutes} onOpen={() => open(item.id)} />\n      )}\n    />\n  );\n}\n```\n\nImport SessionCard đã làm ở bài trước. Nếu lấy mạng, phân biệt tải đầu, refresh, tải thêm và hết trang. Lưu cursor tiếp theo theo response. Gác cờ sẽ tải trước khi gửi request, chặn onEndReached lặp. Sau refresh, bỏ response phân trang thuộc phiên cũ. Tránh bọc FlatList dọc trong ScrollView dọc; đặt form vào ListHeaderComponent nếu cần một vùng cuộn chung.\n\n### Thực hành\n\nSinh 1.000 phiên, dùng ID tăng dần. Thêm fake trang tiếp theo 30 mục khi chạm cuối. Cố tình đưa một mục trùng ID ở trang sau rồi loại trùng theo ID. Kiểm tra loading ở footer và pull-to-refresh khi đang tải trang. Khi bộ lọc không có kết quả, vẫn giữ dữ liệu nguồn.\n\n[FlatList](https://reactnative.dev/docs/flatlist) · [Optimizing FlatList](https://reactnative.dev/docs/optimizing-flatlist-configuration)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Key nên lấy từ đâu khi danh sách có thể sắp xếp?",
+          "options": [
+            "ID nghiệp vụ ổn định",
+            "Chỉ số hiện tại",
+            "Math.random() mỗi render",
+            "Tên chung mọi dòng"
+          ],
+          "answerIndex": 0,
+          "explanation": "ID giúp React nhận đúng hàng khi thay đổi thứ tự."
+        },
+        {
+          "id": "q2",
+          "question": "Vì sao phải chặn onEndReached lặp?",
+          "options": [
+            "Callback có thể chạy nhiều lần và gửi trùng request",
+            "FlatList không hỗ trợ mạng",
+            "Để đổi Bundle ID",
+            "Queue luôn chỉ có một item"
+          ],
+          "answerIndex": 0,
+          "explanation": "Phân trang cần quản lý trạng thái đang tải và cursor."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "FlatList khác ScrollView về danh sách dài ra sao?",
+          "back": "FlatList ảo hóa phần hiển thị, ScrollView thường dựng mọi thành phần con."
+        },
+        {
+          "id": "fc2",
+          "front": "extraData dùng khi nào?",
+          "back": "Khi cách dựng hàng còn phụ thuộc một state ngoài data cần theo dõi."
+        }
+      ]
+    },
+    {
+      "id": "react-native-03-l03",
+      "title": "TextInput, form, bàn phím và phản hồi lỗi",
+      "summary": "Kiểm tra dữ liệu nhập và giữ bản nháp khi ghi thất bại.",
+      "minutes": 50,
+      "bodyMarkdown": "## Form có một nguồn dữ liệu\n\nControl `TextInput` bằng value/onChangeText. Bàn phím số là gợi ý nhập liệu; paste vẫn có thể đưa chuỗi khác. Chỉ chuyển chuỗi sang number sau khi parse. Truyền nhãn truy cập cho input, tránh dùng placeholder như nhãn duy nhất. Trong form cuộn, `keyboardShouldPersistTaps=\"handled\"` giúp nút vẫn nhận tap phù hợp khi bàn phím mở.\n\n```tsx\nimport {useState} from 'react';\nimport {Button, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput} from 'react-native';\n\nexport function MinutesForm({onSave}: {onSave: (minutes: number) => void}) {\n  const [value, setValue] = useState('');\n  const [invalid, setInvalid] = useState(false);\n  return (\n    <KeyboardAvoidingView\n      style={{flex: 1}}\n      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>\n      <ScrollView keyboardShouldPersistTaps=\"handled\" contentContainerStyle={{padding: 16}}>\n        <Text>Số phút</Text>\n        <TextInput accessibilityLabel=\"Số phút\" keyboardType=\"number-pad\"\n                   value={value} onChangeText={setValue} />\n        {invalid && <Text accessibilityRole=\"alert\">Nhập số nguyên từ 1 đến 240.</Text>}\n        <Button title=\"Lưu\" onPress={() => {\n          const parsed = parseMinutes(value);\n          if (parsed === undefined) { setInvalid(true); return; }\n          setInvalid(false);\n          onSave(parsed);\n        }} />\n      </ScrollView>\n    </KeyboardAvoidingView>\n  );\n}\n```\n\nSử dụng hàm parseMinutes chương 2. Nếu save là async, khóa nút và input trong khi ghi. Nếu lỗi, mở lại nút và giữ nguyên draft. Kiểm tra Android bàn phím thật và cấu hình cửa sổ Activity nếu các vùng dưới bị che. Đừng bao KeyboardAvoidingView nhiều lần làm padding bàn phím cộng dồn.\n\n### Thực hành\n\nDán \"2.5\", \"20px\", \" 25 \" và thử bấm Lưu. Chỉ trường hợp cuối gửi callback. Thêm nút hủy trả về mà không cập nhật phiên. Trên màn hẹp, mở bàn phím và kiểm tra bạn vẫn cuộn được đến nút.\n\n[TextInput](https://reactnative.dev/docs/textinput) · [KeyboardAvoidingView](https://reactnative.dev/docs/keyboardavoidingview)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "keyboardType number-pad có đảm bảo giá trị luôn là int không?",
+          "options": [
+            "Không, cần parse và validate",
+            "Có với cả paste",
+            "Có nếu dùng JSX",
+            "Chỉ không trong Debug"
+          ],
+          "answerIndex": 0,
+          "explanation": "Kiểu bàn phím gợi ý cách nhập, không thay quy tắc kiểm tra dữ liệu."
+        },
+        {
+          "id": "q2",
+          "question": "Nếu ghi dữ liệu thất bại, form nên làm gì?",
+          "options": [
+            "Giữ draft, hiện lỗi, cho thử lại",
+            "Xóa draft",
+            "Báo thành công",
+            "Mở DevTools"
+          ],
+          "answerIndex": 0,
+          "explanation": "Người dùng cần sửa hoặc thử lại mà không mất dữ liệu đang nhập."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi nào dùng keyboardShouldPersistTaps=\"handled\"?",
+          "back": "Khi ScrollView có nút cần tiếp nhận tap lúc bàn phím đang mở."
+        },
+        {
+          "id": "fc2",
+          "front": "TextInput controlled có cặp prop nào?",
+          "back": "value và onChangeText cho giá trị văn bản."
+        }
+      ]
+    }
+  ]
+}

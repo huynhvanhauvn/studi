@@ -1,0 +1,148 @@
+{
+  "packId": "ios-04",
+  "course": {
+    "id": "ios-native",
+    "title": "Lập trình iOS native với Swift và SwiftUI",
+    "chapter": 4
+  },
+  "subject": "iOS",
+  "title": "Chương 4 · Quản lý state và điều hướng",
+  "description": "Tổ chức model quan sát được, luồng tải và điều hướng theo định danh.",
+  "lessons": [
+    {
+      "id": "ios-04-l01",
+      "title": "Observation, @State, @Bindable và Environment",
+      "summary": "Đặt quyền sở hữu state đúng chỗ và truyền dependency theo phạm vi.",
+      "minutes": 50,
+      "bodyMarkdown": "## Observation trong một màn hình\n\n`@Observable` cho phép SwiftUI theo dõi thuộc tính được đọc. `@State` giữ instance nếu view là nơi sở hữu model. View con cần binding tới thuộc tính của model quan sát được thì dùng `@Bindable`. `@Environment` dành cho cấu hình hay dependency được inject từ ancestor phù hợp.\n\n```swift\nimport Observation\nimport SwiftUI\n\n@MainActor\n@Observable\nfinal class SessionDraftModel {\n    var title = \"\"\n    var minutes = \"\"\n\n    var summary: String {\n        title.isEmpty ? \"Chưa nhập tiêu đề\" : title\n    }\n}\n\nstruct DraftContainer: View {\n    @State private var model = SessionDraftModel()\n\n    var body: some View {\n        VStack {\n            Text(model.summary)\n            DraftEditor(model: model)\n        }\n        .padding()\n    }\n}\n\nstruct DraftEditor: View {\n    @Bindable var model: SessionDraftModel\n\n    var body: some View {\n        TextField(\"Tên phiên học\", text: $model.title)\n    }\n}\n```\n\nKhông tạo model mới trong body sau mỗi lần state đổi. Với dữ liệu thật, để source ở lớp dữ liệu hoặc một context được inject. Tránh đưa mọi state UI như đang mở menu lên phạm vi app nếu chỉ một màn cần. Nếu codebase cũ còn `ObservableObject` và `@Published`, sử dụng wrapper tương ứng hoặc migrate dần.\n\n### Thực hành\n\nThêm trường phút và text tóm tắt vào DraftContainer. Xác minh đổi title cập nhật cả text lẫn trường nhập. Tạo thêm một DraftContainer khác để thấy hai bản nháp độc lập. Sau đó truyền một model chung từ cha nếu muốn hai nơi dùng một bản nháp.\n\n[Managing model data](https://developer.apple.com/documentation/SwiftUI/Managing-model-data-in-your-app)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Wrapper nào tạo binding tới thuộc tính của @Observable model được truyền vào?",
+          "options": [
+            "@Bindable",
+            "@EnvironmentObject bắt buộc",
+            "@Query ở mọi nơi",
+            "@main"
+          ],
+          "answerIndex": 0,
+          "explanation": "@Bindable cung cấp binding trực tiếp từ model Observable."
+        },
+        {
+          "id": "q2",
+          "question": "View sở hữu instance model Observable nên dùng gì để giữ qua cập nhật body?",
+          "options": [
+            "@State",
+            "Tạo lại biến trong body",
+            "@UIApplicationMain",
+            "Luôn giữ static singleton"
+          ],
+          "answerIndex": 0,
+          "explanation": "@State cho SwiftUI quản lý lifetime của giá trị theo identity view."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Observation cập nhật view dựa vào điều gì?",
+          "back": "Các thuộc tính quan sát được mà view đọc khi tính body."
+        },
+        {
+          "id": "fc2",
+          "front": "Environment dùng tốt cho gì?",
+          "back": "Cấu hình hoặc dependency chia sẻ có phạm vi cây view đã xác định."
+        }
+      ]
+    },
+    {
+      "id": "ios-04-l02",
+      "title": "Nguồn dữ liệu, loading và tác vụ theo view",
+      "summary": "Tách nguồn tải và chặn kết quả cũ ghi đè state mới.",
+      "minutes": 50,
+      "bodyMarkdown": "## Đưa việc tải vào model\n\nInject protocol để chạy bằng dữ liệu giả khi test. Model MainActor cập nhật trạng thái UI. Dữ liệu trả từ nguồn có thể là struct Sendable. SwiftUI `.task` liên kết coroutine với vòng đời view; khi dùng `.task(id:)`, thay ID sẽ hủy lượt trước và bắt đầu lượt mới.\n\nDùng SessionSource và SessionLoadState ở chương 2.\n\n```swift\nimport Foundation\nimport Observation\n\n@MainActor\n@Observable\nfinal class SessionsModel {\n    private(set) var state = SessionLoadState.loading\n    private let source: any SessionSource\n    private var lastRequest: UUID?\n\n    init(source: any SessionSource) {\n        self.source = source\n    }\n\n    func load() async {\n        let request = UUID()\n        lastRequest = request\n        state = .loading\n        do {\n            let items = try await source.fetch()\n            try Task.checkCancellation()\n            guard lastRequest == request else { return }\n            state = .ready(items)\n        } catch {\n            guard !Task.isCancelled, lastRequest == request else { return }\n            if error is CancellationError { return }\n            state = .failed(\"Không tải được phiên học.\")\n        }\n    }\n}\n```\n\nView dùng switch để hiển thị ProgressView, danh sách, rỗng hoặc lỗi. Có thể đặt ID tải và nút Thử lại ở view, tăng ID để khởi động lại task. Không tự retry khi người dùng đã rời màn. Với cache, giữ danh sách cũ và lưu riêng trạng thái refresh, tránh đổi toàn bộ màn hình thành loading mỗi khi kéo làm mới.\n\n### Thực hành\n\nViết fake trả nhanh một phiên, và fake khác chờ 600 ms rồi ném lỗi. Tạo hai lượt tải liên tiếp. Lượt cũ hoàn thành sau phải không ghi đè lượt mới. Thử rời màn trong khi đang tải và bảo đảm không có cảnh báo lỗi giả khi quay lại.\n\n[View task](https://developer.apple.com/documentation/swiftui/view/task(id:priority:_:)) · [Model data](https://developer.apple.com/documentation/swiftui/model-data)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Tại sao giữ mã nhận diện lượt request?",
+          "options": [
+            "Để biết lượt nào đang mới nhất khi nhiều lượt chồng lên nhau",
+            "Để đổi Bundle ID mỗi lần",
+            "Để tăng số item",
+            "Để chạy code trên App Store"
+          ],
+          "answerIndex": 0,
+          "explanation": "Kiểm tra mã lượt trước commit giúp không áp dữ liệu cũ."
+        },
+        {
+          "id": "q2",
+          "question": "Khi một task bị hủy do rời màn, UI nên làm gì?",
+          "options": [
+            "Coi là crash",
+            "Bỏ kết quả hoặc lỗi của lượt bị hủy",
+            "Ghi trạng thái hoàn thành",
+            "Xóa nguồn dữ liệu"
+          ],
+          "answerIndex": 1,
+          "explanation": "Hủy là kết thúc vòng đời thao tác, khác lỗi truy cập dữ liệu."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Protocol injection hỗ trợ test ra sao?",
+          "back": "Test đưa nguồn fake trả kết quả và lỗi tùy kịch bản."
+        },
+        {
+          "id": "fc2",
+          "front": "Khi nào dùng .task(id:)?",
+          "back": "Khi một thay đổi ID đầu vào cần khởi động tác vụ mới và hủy tác vụ trước."
+        }
+      ]
+    },
+    {
+      "id": "ios-04-l03",
+      "title": "NavigationStack, sheet và deep link",
+      "summary": "Tạo route có kiểu và khôi phục màn hình từ định danh.",
+      "minutes": 55,
+      "bodyMarkdown": "## Path chỉ chứa định danh cần để mở màn\n\n`NavigationStack` giữ màn gốc và các màn được đẩy lên. Dùng mảng route có kiểu cho một luồng nhỏ. Một route chi tiết có thể chứa UUID, để màn tự truy cập repository. `.sheet` hợp với luồng tạm thời như form thêm, có xác nhận hoặc hủy riêng.\n\n```swift\nimport SwiftUI\n\nenum StudyRoute: Hashable {\n    case detail(UUID)\n}\n\nstruct StudyNavigator: View {\n    let sessions: [StudySession]\n    @State private var path: [StudyRoute] = []\n\n    var body: some View {\n        NavigationStack(path: $path) {\n            List(sessions) { session in\n                NavigationLink(session.title, value: StudyRoute.detail(session.id))\n            }\n            .navigationTitle(\"Phiên học\")\n            .navigationDestination(for: StudyRoute.self) { route in\n                switch route {\n                case .detail(let id):\n                    if let session = sessions.first(where: { $0.id == id }) {\n                        Text(\"\\(session.minutes) phút\")\n                            .navigationTitle(session.title)\n                    } else {\n                        ContentUnavailableView(\"Phiên đã thay đổi\", systemImage: \"questionmark\")\n                    }\n                }\n            }\n        }\n    }\n}\n```\n\nĐặt navigationDestination bên ngoài các hàng của lazy list. Với deep link, nhận URL bằng onOpenURL, kiểm tra scheme/host/path theo chính sách ứng dụng, parse UUID rồi ánh xạ sang route. Universal Links cần cấu hình domain và entitlement phù hợp. Không đưa dữ liệu truy cập riêng vào route. Với iPad cần hai cột đồng thời, xem thêm NavigationSplitView.\n\n### Thực hành\n\nTạo 2 phiên, mở chi tiết từng phiên rồi bấm Back. Mô phỏng route tham chiếu phiên bị xóa và kiểm tra trạng thái không tìm thấy. Thêm sheet form có nút Hủy. Mở rồi Hủy không thay đổi danh sách hoặc path gốc.\n\n[Understanding the navigation stack](https://developer.apple.com/documentation/swiftui/understanding-the-navigation-stack) · [Supporting associated domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Route chi tiết nên mang dữ liệu nào?",
+          "options": [
+            "UUID ổn định",
+            "Một model lớn chứa cả cache",
+            "Một View Controller sống",
+            "Mật khẩu"
+          ],
+          "answerIndex": 0,
+          "explanation": "ID nhẹ cho phép tra lại dữ liệu và khôi phục khi cần."
+        },
+        {
+          "id": "q2",
+          "question": "Khi deep link có ID sai định dạng, nên làm gì?",
+          "options": [
+            "Kiểm tra rồi từ chối hoặc hiện trạng thái phù hợp",
+            "Force unwrap",
+            "Xóa DB",
+            "Tự mở một mục ngẫu nhiên"
+          ],
+          "answerIndex": 0,
+          "explanation": "Không nên tin dữ liệu đến từ URL bên ngoài."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "sheet phù hợp dùng khi nào?",
+          "back": "Cho nội dung tạm thời như form thêm, với hành động Hủy/Lưu riêng."
+        },
+        {
+          "id": "fc2",
+          "front": "NavigationSplitView hợp trường hợp nào?",
+          "back": "Khi cần bố cục nhiều cột, như danh sách và chi tiết trên iPad."
+        }
+      ]
+    }
+  ]
+}

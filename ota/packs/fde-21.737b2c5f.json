@@ -1,0 +1,147 @@
+{
+  "packId": "fde-21",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 21
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 21 · SSO, tenant và vòng đời quyền",
+  "description": "Dự án 2. Kiểm việc cấp, sửa, thu hồi quyền xuyên hệ thống.",
+  "lessons": [
+    {
+      "id": "fde-21-l01",
+      "title": "OIDC, SAML và SCIM trong triển khai",
+      "summary": "Tách xác thực, thuộc tính định danh và provisioning.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nOIDC dùng provider và thư viện chuẩn để xác thực rồi ánh xạ subject đáng tin với tổ chức. SAML là lựa chọn phổ biến khi IdP doanh nghiệp đã cấu hình theo assertion. SCIM đồng bộ vòng đời người dùng và nhóm. Auth server cần kiểm issuer, audience, hạn dùng và luồng kiểm tra chuẩn của thư viện; ứng dụng áp dụng quyền theo hành động và đối tượng.\n\n## Áp dụng vào dự án\n\nLập bảng issuer/subject và tenant; email đổi được nên chỉ dùng hiển thị. Đặt mapping nhóm IdP sang role app và ghi cách bỏ quyền khi provisioning đến trễ. Chốt đăng nhập lỗi phải có đường hỗ trợ cho vận hành.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Khóa định danh ổn định giữa nhiều issuer nên dùng gì?",
+          "options": [
+            "Issuer và subject",
+            "Chỉ email hiển thị",
+            "Họ tên",
+            "Tên nhóm tạm"
+          ],
+          "answerIndex": 0,
+          "explanation": "Issuer và subject định danh trong phạm vi nhà phát hành. Email có thể đổi hoặc tái sử dụng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khóa định danh ổn định giữa nhiều issuer nên dùng gì?",
+          "back": "Issuer và subject"
+        },
+        {
+          "id": "fc2",
+          "front": "SCIM giúp phần nào của vòng đời truy cập?",
+          "back": "Issuer và subject định danh trong phạm vi nhà phát hành. Email có thể đổi hoặc tái sử dụng."
+        }
+      ]
+    },
+    {
+      "id": "fde-21-l02",
+      "title": "Least privilege, thu hồi và kiểm tenant",
+      "summary": "Kiểm cho phép và từ chối từ API tới truy vấn.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nAuthorization kiểm vai và ranh giới tài nguyên ở phía server cho từng thao tác. Service account độc lập danh tính người dùng, phạm vi nhỏ, quyền có hạn và theo dõi dùng. Khi offboard, chuẩn bị xử lý phiên đang mở, bộ nhớ đệm quyền và tác vụ đang chờ. Audit ghi ID, quyết định và thời điểm.\n\n## Áp dụng vào dự án\n\nAgent A ở Lumen đổi sang viewer trong lúc mở tab. Ca kiểm cần request ghi đang chờ và truy vấn một ticket ID cũng có ở Orbit. Đo thời gian từ thu hồi tại provider đến lúc trạng thái ghi bị chặn.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Ca thu hồi mạnh cần kiểm thêm gì ngoài lần đăng nhập mới?",
+          "options": [
+            "Phiên hiện có và tác vụ chờ",
+            "Màu avatar",
+            "Tên ticket mẫu",
+            "Thời gian build"
+          ],
+          "answerIndex": 0,
+          "explanation": "Phiên còn hiệu lực và công việc đã xếp hàng có thể giữ khả năng hành động sau khi quyền đổi."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Ca thu hồi mạnh cần kiểm thêm gì ngoài lần đăng nhập mới?",
+          "back": "Phiên hiện có và tác vụ chờ"
+        },
+        {
+          "id": "fc2",
+          "front": "Tại sao kiểm tenant ngay ở truy vấn?",
+          "back": "Phiên còn hiệu lực và công việc đã xếp hàng có thể giữ khả năng hành động sau khi quyền đổi."
+        }
+      ]
+    },
+    {
+      "id": "fde-21-oauth",
+      "title": "OAuth 2.0, OIDC và SAML qua hai luồng đăng nhập",
+      "summary": "Theo dấu quyền của người dùng và quyền đồng bộ nền khi kết nối SSO.",
+      "minutes": 15,
+      "bodyMarkdown": "## Hai danh tính cùng truy cập API\n\nOperator dùng trình duyệt để điều chuyển ticket. Worker chạy ban đêm chỉ để đọc tồn kho. Nếu worker dùng tài khoản cá nhân, lúc operator nghỉ việc job có thể ngừng chạy và audit khó xác định tác nhân. Tách hai client và ghi rõ loại token, bên nhận, quyền và cơ chế thu hồi.\n\n## Luồng người dùng\n\n1. Ứng dụng khởi tạo đăng nhập OIDC qua SDK của nhà cung cấp với Authorization Code và PKCE. Khai báo chính xác callback cho từng môi trường.\n2. Nhà cung cấp xác thực và trả mã qua callback. SDK quản lý state, nonce theo luồng và đổi mã bằng code verifier.\n3. Client dùng ID token đã được SDK xác minh để nhận biết người đăng nhập. API nhận access token dành cho API đó. Dùng middleware phù hợp với kiểu token để kiểm hiệu lực, bên phát hành, đối tượng nhận và scope.\n4. Server tra tư cách thành viên theo tổ chức, vai trò và ticket đích trước khi ghi. Ghi audit theo quyết định, tránh log token.\n\n## Worker và SAML\n\nVới tích hợp máy–máy hỗ trợ client credentials, cấp client bí mật riêng ở backend, giới hạn quyền stock.read và chỉ định người phụ trách vòng đời credential. Nếu doanh nghiệp dùng SAML, thống nhất metadata IdP/SP, entity ID, ACS, cách ánh xạ subject và group. Dùng thư viện SAML chuẩn hoặc broker danh tính. Lập lịch thử thay đổi chứng thư với đội IdP. SCIM nếu có phụ trách provisioning, cần đo thời gian quyền mới có hiệu lực.\n\n## Ca thực hành\n\nTrong sandbox được phép, thử một người ở vai operator, hạ xuống viewer rồi thử lại phiên đang mở. Nếu chỉ có workbench, dùng vai mô phỏng và ghi những bằng chứng còn thiếu về phiên thật. Phân biệt từ chối vì thiếu xác thực với từ chối do quyền không đủ.\n\n## Tự thực hành\n\nLập bảng cho operator, viewer và worker. Kiểm đọc tồn kho, ghi ticket đúng tenant, ghi khác tenant và thu hồi. Ghi expected, actual, nguồn quyết định và trường audit đã ẩn thông tin nhạy cảm.\n\n## Tài liệu gốc\n\n[IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700)\n",
+      "solutionMarkdown": "Worker chỉ đọc đúng phạm vi được cấp. Viewer không ghi. Operator cần đúng tenant và quyền ghi. Session chưa hết hạn có thể giữ thông tin cũ, cần kiểm entitlement hiện hành và mốc thu hồi theo ứng dụng. Việc đổi vai trong workbench chỉ kiểm tầng ứng dụng.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Worker chỉ đọc tồn kho nên dùng danh tính nào?",
+          "options": [
+            "Tài khoản của nhân viên trực",
+            "ID token của operator",
+            "Client dịch vụ giới hạn stock.read",
+            "Client bí mật nhúng trong trình duyệt"
+          ],
+          "answerIndex": 2,
+          "explanation": "Danh tính riêng cho phép thu hồi và truy vết độc lập."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Worker chỉ đọc tồn kho nên dùng danh tính nào?",
+          "back": "Client dịch vụ giới hạn stock.read"
+        },
+        {
+          "id": "fc2",
+          "front": "API cần kiểm gì ngoài scope?",
+          "back": "Tài nguyên, tenant và quyền hiện hành của chủ thể."
+        }
+      ]
+    },
+    {
+      "id": "fde-21-l03",
+      "title": "Lab · Ma trận access và diễn tập offboard",
+      "summary": "Nộp bảng quyền, test và biên bản offboard.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nNorthline chuyển thu ngân từ Stock Operator sang Viewer. Dùng vai trò thử cục bộ trong workbench để kiểm ranh giới tương đương.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm test\n```\n\n## Thực hiện\n\n1. Chạy test tenant và role. Tạo bảng role, tài nguyên, điều kiện, kết quả và lý do từ chối.\n2. Lập cấu hình tích hợp IdP thử gồm callback, mapping group và chính sách session; nếu có sandbox IdP, ghi bằng chứng login qua thư viện chính thức.\n3. Diễn tập phiên cũ và thao tác đang chờ. Ghi cách đo thời gian thu hồi và xử lý lỗi provisioning.\n\n## Bài nộp\n\nNộp bảng quyền, test và biên bản offboard. Ghi rõ provider nào đã chạy thật.\n\n## Điều kiện đạt\n\nCó ca cùng ID khác tenant, role giảm và audit. Phần workbench chỉ dùng danh tính mô phỏng. Khi kết nối IdP thật, dùng tài khoản thử.\n",
+      "solutionMarkdown": "Viewer của Lumen được đọc theo phạm vi Lumen và bị chặn điều chuyển. Chặn mọi quyền cũ khi session/entitlement được đánh giá lại. Nếu SCIM chậm, dùng đường thu hồi khẩn cấp do owner quản lý.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Ca nào kiểm ranh giới hai tenant rõ nhất?",
+          "options": [
+            "Cùng màu dashboard",
+            "Hai email cùng domain",
+            "Một token mới",
+            "Cùng ticket ID, hai tenant có dữ liệu độc lập"
+          ],
+          "answerIndex": 3,
+          "explanation": "ID trùng chứng minh tenant là phần bắt buộc của lookup."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Ca nào kiểm ranh giới hai tenant rõ nhất?",
+          "back": "Cùng ticket ID, hai tenant có dữ liệu độc lập"
+        },
+        {
+          "id": "fc2",
+          "front": "Khi giảm quyền, thiết bị đang mở cần xác minh gì?",
+          "back": "ID trùng chứng minh tenant là phần bắt buộc của lookup."
+        }
+      ]
+    }
+  ]
+}

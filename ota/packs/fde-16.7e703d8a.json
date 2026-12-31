@@ -1,0 +1,113 @@
+{
+  "packId": "fde-16",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 16
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 16 · Capstone 1 và yêu cầu thay đổi phút cuối",
+  "description": "Dự án 1. Bảo vệ quyết định go-live cho workflow ticket.",
+  "lessons": [
+    {
+      "id": "fde-16-l01",
+      "title": "Checklist bằng chứng phát hành",
+      "summary": "Tập hợp hồ sơ giúp người duyệt ra quyết định.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nEvidence pack nên nối từng tiêu chí chấp nhận với test, người duyệt, phiên bản artifact và ngày. Rủi ro tồn tại có người chấp nhận và đường quay lại. Xác định quyết định go/no-go theo kết quả thay vì theo số tài liệu. Dùng ADR và runbook có liên kết hai chiều với thay đổi.\n\n## Áp dụng vào dự án\n\nChuẩn bị demo intake có trùng, ticket đến muộn, lỗi quyền và manual route. Nối mỗi kết quả CLI với fixture và test. Viết mức hỗ trợ sau go-live và cuộc họp review adoption sau hai tuần.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Một hàng evidence pack nên có gì?",
+          "options": [
+            "Màu trạng thái",
+            "Chỉ tên file",
+            "Điều kiện, bằng chứng, phiên bản và người duyệt",
+            "Chỉ giờ phát hành"
+          ],
+          "answerIndex": 2,
+          "explanation": "Dấu liên kết cho phép người duyệt tái lập bằng chứng từ artifact đã được thử."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Một hàng evidence pack nên có gì?",
+          "back": "Điều kiện, bằng chứng, phiên bản và người duyệt"
+        },
+        {
+          "id": "fc2",
+          "front": "Rủi ro tồn tại cần ai xác nhận?",
+          "back": "Dấu liên kết cho phép người duyệt tái lập bằng chứng từ artifact đã được thử."
+        }
+      ]
+    },
+    {
+      "id": "fde-16-l02",
+      "title": "Quản trị thay đổi phạm vi",
+      "summary": "Đàm phán khi mục tiêu đổi trong cửa sổ phát hành.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nLàm rõ kết quả người yêu cầu cần, dữ liệu hoặc người chịu ảnh hưởng, deadline thật và chi phí chậm. Trình phương án có ảnh hưởng lên test, lịch và hỗ trợ. Ghi người quyết định, tiêu chí demo và phần việc có thể đảo ngược. Khép vòng bằng cập nhật bằng văn bản.\n\n## Áp dụng vào dự án\n\nSponsor đề nghị áp dụng tự động cho mọi queue; helpdesk lo lớp tài chính hiếm. Cung cấp hai lựa chọn: mở cho cohort đã qua UAT và tiếp tục manual cho tài chính, hoặc lùi lịch chờ đủ test. Cho sponsor chọn trong phạm vi đã có Security và vận hành duyệt.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Cần làm gì trước khi hứa mở mọi queue?",
+          "options": [
+            "Sửa flag luôn",
+            "Kiểm điều kiện UAT, quyền quyết định và tác động lên fallback",
+            "Gửi lịch trước",
+            "Chia sẻ fixture nội bộ với mọi người"
+          ],
+          "answerIndex": 1,
+          "explanation": "Phạm vi mới thay đổi rủi ro và có thể cần người khác duyệt."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Cần làm gì trước khi hứa mở mọi queue?",
+          "back": "Kiểm điều kiện UAT, quyền quyết định và tác động lên fallback"
+        },
+        {
+          "id": "fc2",
+          "front": "Một quyết định thay đổi phạm vi cần lưu gì?",
+          "back": "Phạm vi mới thay đổi rủi ro và có thể cần người khác duyệt."
+        }
+      ]
+    },
+    {
+      "id": "fde-16-l03",
+      "title": "Lab · Bảo vệ Project 1",
+      "summary": "Nộp mã hoặc patch, bài nói 10 phút, ADR thay đổi và runbook.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nTại phút tám, sponsor yêu cầu thêm queue tài chính trước go-live. Test tài chính chỉ có hai trường hợp.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm test\nnpm run lab -- tickets\nnpm run lab -- metrics\n```\n\n## Thực hiện\n\n1. Chạy test và CLI. Demo dedup, đến muộn, tenant và điều chuyển tay.\n2. Nộp evidence pack với UAT, rollback, SLO, incident và adoption.\n3. Phản hồi yêu cầu mới bằng tiếng Anh, ghi quyết định vào ADR và làm một teach-back.\n\n## Bài nộp\n\nNộp mã hoặc patch, bài nói 10 phút, ADR thay đổi và runbook.\n\n## Điều kiện đạt\n\nKhông có ghi sai tenant. Có bằng chứng xử lý trùng và rollback. Nói được phần còn thiếu của queue tài chính.\n\n## Đánh giá mốc\n\nTrình bày trong 10 phút, kèm một lệnh, tài liệu hoặc log người chấm có thể kiểm. Sau khi bạn chốt quyết định đầu tiên, người chấm đọc tình huống sau.\n\n> Sponsor thêm queue tài chính khi chỉ có hai ca đánh giá. Chốt phạm vi thử và cập nhật kế hoạch bằng tiếng Anh.\n\nChấm bốn mục theo thang 0–2: đúng bất biến nghiệp vụ, bằng chứng tái lập, quyết định khi điều kiện đổi, và bàn giao rõ người thực hiện. Mỗi mục nhận 0 nếu thiếu, 1 nếu làm được nhưng còn giả định phải kiểm, 2 nếu bằng chứng đủ để người khác chạy lại. Mốc đạt từ 6/8 và từng bất biến về quyền, dữ liệu, rollback có trong đề phải được chứng minh. Lưu cả bài đầu và phần sửa.\n",
+      "solutionMarkdown": "Đề xuất pilot nhóm đã kiểm. Giữ tài chính manual cho đến khi đủ nhãn và hoàn tất UAT. Mẫu trả lời: We can keep the pilot date for validated queues. Finance can join after we validate the missing cases and review the routing outcomes with its owner.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Tài liệu nào cần cập nhật sau quyết định?",
+          "options": [
+            "ADR, phạm vi UAT và kế hoạch rollout",
+            "Chỉ slide cuối",
+            "Chỉ README",
+            "Chỉ tên branch"
+          ],
+          "answerIndex": 0,
+          "explanation": "Quyết định phải xuất hiện ở nơi người kiểm, vận hành và sponsor sử dụng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Tài liệu nào cần cập nhật sau quyết định?",
+          "back": "ADR, phạm vi UAT và kế hoạch rollout"
+        },
+        {
+          "id": "fc2",
+          "front": "Đâu là ba bất biến phải chứng minh khi demo ticket?",
+          "back": "Quyết định phải xuất hiện ở nơi người kiểm, vận hành và sponsor sử dụng."
+        }
+      ]
+    }
+  ]
+}

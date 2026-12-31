@@ -1,0 +1,148 @@
+{
+  "packId": "ios-01",
+  "course": {
+    "id": "ios-native",
+    "title": "Lập trình iOS native với Swift và SwiftUI",
+    "chapter": 1
+  },
+  "subject": "iOS",
+  "title": "Chương 1 · Xcode và ứng dụng đầu tiên",
+  "description": "Cài công cụ, chạy trên Simulator và hiểu vòng đời của ứng dụng SwiftUI.",
+  "lessons": [
+    {
+      "id": "ios-01-l01",
+      "title": "Lộ trình và chuẩn bị Xcode",
+      "summary": "Khởi tạo dự án iOS và lựa chọn đích chạy cho các bài tập.",
+      "minutes": 35,
+      "bodyMarkdown": "## Bạn sẽ xây gì?\n\nĐồ án **Nhật ký học iOS** cho phép ghi lại phiên học, kiểm tra thời lượng, đánh dấu hoàn thành, lọc và giữ dữ liệu sau khi mở lại. Các chương đầu dùng dự án `IOSLab`. Chương 8 dùng dự án `StudyJournal` riêng với SwiftData. Bài tập tăng dần từ hàm thuần Swift đến một ứng dụng có dữ liệu cục bộ và test tự động.\n\n## Chuẩn bị công cụ\n\n1. Cài Xcode tương thích với macOS. Mở Xcode lần đầu để hoàn tất thiết lập công cụ. Trong phần cài đặt Components hoặc Platforms của Xcode, tải iOS Simulator runtime nếu chưa có.\n2. Chọn **File → New → Project → iOS → App**, đặt tên `IOSLab`, chọn SwiftUI và Swift. Chọn iOS 17 trở lên làm deployment target cho các bài Observation và SwiftData.\n3. Chọn iPhone Simulator rồi bấm Run. Chỉ cần Simulator cho các bài giao diện cơ bản. Máy thật hữu ích khi thử quyền hệ thống, hiệu năng, khả năng tiếp cận và ký ứng dụng.\n4. Nếu Xcode báo không có run destination, kiểm tra runtime và thiết bị giả lập. Nếu lệnh terminal trỏ nhầm công cụ, kiểm tra đường dẫn Xcode đang được chọn.\n\n```sh\nxcodebuild -version\nxcode-select -p\nxcrun swift --version\nxcrun simctl list devices booted\n```\n\n| Khái niệm | Ý nghĩa |\n| --- | --- |\n| Target | Nhóm mã và cấu hình tạo một sản phẩm, ví dụ app hoặc test bundle. |\n| Scheme | Chọn target và cấu hình dùng cho Run, Test, Archive. |\n| Deployment target | Phiên bản iOS thấp nhất ứng dụng hỗ trợ. |\n| Simulator runtime | Hệ điều hành dùng để chạy thiết bị giả lập. |\n\n### Thực hành\n\nChạy ứng dụng mẫu, bấm Stop, chỉnh chuỗi giao diện rồi bấm Run lại. Ghi lại Xcode, Swift, tên Simulator và deployment target. Chụp kết quả hoặc mô tả màn hình để làm bằng chứng môi trường đã sẵn sàng.\n\n[Develop in Swift Tutorials](https://developer.apple.com/tutorials/develop-in-swift) · [Running your app](https://developer.apple.com/documentation/xcode/running-your-app-in-simulator-or-on-a-device)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Thiết lập nào quyết định phiên bản iOS tối thiểu của app?",
+          "options": [
+            "Scheme name",
+            "Deployment target",
+            "Màu accent",
+            "Tên Simulator"
+          ],
+          "answerIndex": 1,
+          "explanation": "Deployment target thể hiện phiên bản hệ điều hành thấp nhất được hỗ trợ."
+        },
+        {
+          "id": "q2",
+          "question": "SwiftData và Observation trong khóa học cần iOS nào trở lên?",
+          "options": [
+            "iOS 12",
+            "iOS 14",
+            "iOS 17",
+            "Chỉ chạy trên macOS"
+          ],
+          "answerIndex": 2,
+          "explanation": "Các API được dùng trong khóa có mặt từ iOS 17."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Target và Scheme khác nhau ra sao?",
+          "back": "Target định nghĩa sản phẩm. Scheme chọn cách chạy, test hoặc archive các target."
+        },
+        {
+          "id": "fc2",
+          "front": "Lệnh nào xem các Simulator đang chạy?",
+          "back": "xcrun simctl list devices booted."
+        }
+      ]
+    },
+    {
+      "id": "ios-01-l02",
+      "title": "App, Scene, View và Preview",
+      "summary": "Đọc cấu trúc dự án và thay giao diện SwiftUI mẫu.",
+      "minutes": 35,
+      "bodyMarkdown": "## Điểm vào của ứng dụng\n\nTệp có `@main` triển khai `App`. `WindowGroup` tạo scene chứa giao diện chính. `ContentView` mô tả những gì xuất hiện trong cửa sổ. Trong dự án dùng template SwiftUI, thay nội dung `ContentView.swift` bằng đoạn dưới và giữ tệp App hiện có.\n\n```swift\nimport SwiftUI\n\nstruct ContentView: View {\n    var body: some View {\n        VStack(alignment: .leading, spacing: 12) {\n            Label(\"Nhật ký học\", systemImage: \"book\")\n                .font(.title.bold())\n            Text(\"Xin chào SwiftUI!\")\n                .foregroundStyle(.secondary)\n        }\n        .padding()\n        .frame(maxWidth: .infinity, maxHeight: .infinity)\n    }\n}\n\n#Preview {\n    ContentView()\n}\n```\n\nPreview hữu ích để thử nhanh một view với dữ liệu nhỏ. Run trên Simulator vẫn cần thiết để kiểm tra lifecycle, navigation và tương tác. `body` có thể được tính nhiều lần, nên tránh đặt ghi file, gửi request hay thay đổi state trong quá trình dựng view.\n\n| Vị trí | Nội dung nên đặt |\n| --- | --- |\n| Tệp App | Điểm vào, scene và cấu hình môi trường dùng chung. |\n| ContentView | Bố cục màn hình ban đầu. |\n| Assets | Màu, hình ảnh và App Icon. |\n| Tests | Kiểm tra nghiệp vụ và hành vi giao diện. |\n\n### Thực hành\n\nTách phần nhãn thành một view nhận `title: String`. Truyền hai tiêu đề khác nhau. Thêm preview với Dynamic Type lớn và test trên Simulator khi xoay máy. Đối chiếu đổi thuộc tính text không cần sửa tệp App.\n\n[SwiftUI concepts](https://developer.apple.com/tutorials/swiftui-concepts)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Thành phần nào chứa cấu hình scene gốc của app?",
+          "options": [
+            "App",
+            "Text",
+            "ButtonStyle",
+            "String Catalog"
+          ],
+          "answerIndex": 0,
+          "explanation": "App định nghĩa các scene, ví dụ WindowGroup."
+        },
+        {
+          "id": "q2",
+          "question": "Preview có thay thế hết việc chạy Simulator được không?",
+          "options": [
+            "Có cho cả ký và TestFlight",
+            "Không, vẫn cần chạy app để thử hành vi thực tế",
+            "Chỉ thay được trên watchOS",
+            "Chỉ khi tắt SwiftUI"
+          ],
+          "answerIndex": 1,
+          "explanation": "Preview tập trung vào view và không bao phủ toàn bộ vòng đời app."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "View.body nên thực hiện nhiệm vụ gì?",
+          "back": "Mô tả giao diện theo dữ liệu đang có."
+        },
+        {
+          "id": "fc2",
+          "front": "Dùng #Preview để làm gì?",
+          "back": "Quan sát một view với cấu hình và dữ liệu thử nhanh trong Xcode."
+        }
+      ]
+    },
+    {
+      "id": "ios-01-l03",
+      "title": "Scene phase, Debugger và Console",
+      "summary": "Quan sát foreground/background và tái hiện lỗi có hệ thống.",
+      "minutes": 40,
+      "bodyMarkdown": "## Một scene có trạng thái\n\nSwiftUI cung cấp `scenePhase` để biết scene đang active, inactive hay background. Khi ứng dụng có nhiều cửa sổ, chọn phạm vi quan sát phù hợp. Đừng dựa vào một callback đóng ứng dụng để lưu dữ liệu quan trọng. Lưu theo thao tác và để thay đổi bền trước khi báo thành công.\n\n```swift\nimport OSLog\nimport SwiftUI\n\nstruct PhaseDemo: View {\n    @Environment(\\.scenePhase) private var phase\n    private let logger = Logger(subsystem: \"com.example.IOSLab\", category: \"lifecycle\")\n\n    var body: some View {\n        Text(\"Mở Console để theo dõi scene.\")\n            .onChange(of: phase) { _, newPhase in\n                switch newPhase {\n                case .active: logger.info(\"active\")\n                case .inactive: logger.info(\"inactive\")\n                case .background: logger.info(\"background\")\n                @unknown default: logger.info(\"phase chưa biết\")\n                }\n            }\n    }\n}\n```\n\nĐặt `PhaseDemo()` trong WindowGroup tạm thời. Dùng breakpoint tại action của nút để xem dữ liệu bằng Debugger. Với crash, bắt đầu từ lỗi đầu và frame thuộc project của bạn. Với UI khác kỳ vọng, dùng preview, Debug View Hierarchy và Accessibility Inspector tùy đặc điểm vấn đề.\n\n### Thực hành\n\nMở app, về Home trong Simulator, quay lại và quan sát Console. Thêm một button đổi chuỗi rồi đặt breakpoint để xem state trước và sau khi đổi. Ghi ba điều: thao tác tái hiện, nguyên nhân dự đoán và cách kiểm tra. Không đưa token hay dữ liệu riêng của người dùng vào log.\n\n[ScenePhase](https://developer.apple.com/documentation/swiftui/scenephase) · [Xcode debugging tools](https://developer.apple.com/documentation/xcode/debugging)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Nên lưu thao tác quan trọng của người dùng vào thời điểm nào?",
+          "options": [
+            "Chờ callback đóng app",
+            "Khi thao tác được thực hiện và có thể xác nhận lưu",
+            "Khi mở preview",
+            "Trong mỗi lần đọc body"
+          ],
+          "answerIndex": 1,
+          "explanation": "Hệ thống có thể kết thúc tiến trình mà không chạy đường dọn dẹp theo dự tính."
+        },
+        {
+          "id": "q2",
+          "question": "Bắt đầu tìm lỗi lúc crash từ đâu?",
+          "options": [
+            "Lỗi đầu và frame thuộc project",
+            "Chỉ màu icon",
+            "Bundle ID của Simulator",
+            "Mọi log đều có trọng số bằng nhau"
+          ],
+          "answerIndex": 0,
+          "explanation": "Frame thuộc mã của bạn giúp xác định điểm cần kiểm tra."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "ScenePhase mô tả gì?",
+          "back": "Trạng thái hoạt động của scene như active, inactive và background."
+        },
+        {
+          "id": "fc2",
+          "front": "Logger nên phân loại log thế nào?",
+          "back": "Dùng subsystem và category. Tránh ghi bí mật và dữ liệu cá nhân vào log."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "packId": "fde-33",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 33
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 33 · TCO, ảnh hưởng với lãnh đạo và áp lực thương mại",
+  "description": "Dự án 3. Trình quyết định triển khai theo giá trị, công suất và rủi ro.",
+  "lessons": [
+    {
+      "id": "fde-33-l01",
+      "title": "Mô hình TCO và phân tích độ nhạy",
+      "summary": "Định lượng cả chi phí build và chi phí thay đổi lâu dài.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nTCO tính onboarding, hạ tầng, migration, vận hành, hỗ trợ, nâng cấp và thoát hệ thống. Ước lượng low/base/high, test độ nhạy theo tenant, volume và thời gian review. Đơn vị lợi ích có giá trị khi đo được bằng hành vi hoặc thời gian, và phải ghi giả định chuyển thành tiền.\n\n## Áp dụng vào dự án\n\nGiả sử $12.000 cố định/tháng và $0,08 trên job chạy. Với 100.000 job, $20.000/tháng. Nếu 75.000 job hoàn tất đạt chuẩn, khoảng $0,267/job hữu ích. Thêm thời gian review hoặc số tenant cần tích hợp riêng rồi tính lại.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "TCO mỗi job hữu ích trong ví dụ là bao nhiêu?",
+          "options": [
+            "$0,08",
+            "Khoảng $0,267",
+            "$0,12",
+            "$0,20"
+          ],
+          "answerIndex": 1,
+          "explanation": "Tổng $20.000 chia cho 75.000 job đạt chuẩn gần $0,267."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "TCO mỗi job hữu ích trong ví dụ là bao nhiêu?",
+          "back": "Khoảng $0,267"
+        },
+        {
+          "id": "fc2",
+          "front": "Giả định nào có thể làm chi phí review tăng nhanh?",
+          "back": "Tổng $20.000 chia cho 75.000 job đạt chuẩn gần $0,267."
+        }
+      ]
+    },
+    {
+      "id": "fde-33-l02",
+      "title": "Trao đổi với sponsor, Sales và Product",
+      "summary": "Trình bày lựa chọn có bằng chứng và người chịu trách nhiệm.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nLãnh đạo cần tác động, phương án, đánh đổi và quyết định cần từ họ. Chốt tiêu chí cùng Operations và Security, nói rõ mốc mới và việc có thể làm ngay. Khi lời hứa thương mại vượt độ chắc, ghi điều kiện phát hành và cung cấp lộ trình thay thế có handoff. Duy trì nhật ký điều đã cam kết.\n\n## Áp dụng vào dự án\n\nSales muốn 10 tenant vào thứ Hai, hai tenant đã qua pilot. Trình ba phương án gồm tuần tự, thêm kiểm nhanh có owner, và hold cho nhóm dữ liệu chưa xác nhận. Tách tăng tải khỏi tăng rủi ro tổ chức. Thỏa thuận deadline review với sponsor.\n\n## Tính độ nhạy theo tỷ lệ hoàn tất\n\n| Kịch bản | Job chạy | Tỷ lệ đủ chuẩn | TCO | Chi phí/job đủ chuẩn |\n| --- | ---: | ---: | ---: | ---: |\n| Thấp | 80.000 | 85% | 18.400 USD | 0,271 USD |\n| Cơ sở | 100.000 | 75% | 20.000 USD | 0,267 USD |\n| Áp lực | 130.000 | 55% | 22.400 USD | 0,313 USD |\n\nMỗi hàng dùng phí cố định 12.000 USD và 0,08 USD mỗi lượt chạy. Khi có phí hỗ trợ ngoài cố định, cộng số giờ trực và review vào tử số. Đặt ngân sách và điều kiện giữ phạm vi nếu tỷ lệ việc đủ chuẩn giảm. Khi viết brief, nêu phần nào đã đo, phần nào thuộc giả định đầu vào.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Khi sponsor muốn mở nhanh, cần có gì trước quyết định?",
+          "options": [
+            "Một biểu đồ không nguồn",
+            "Cam kết thời gian trước review",
+            "Một flag không có rollback",
+            "Phạm vi, bằng chứng đã có, rủi ro và người chấp nhận"
+          ],
+          "answerIndex": 3,
+          "explanation": "Người bảo trợ có thể quyết phạm vi trong các ràng buộc đã được các bên phê duyệt."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi sponsor muốn mở nhanh, cần có gì trước quyết định?",
+          "back": "Phạm vi, bằng chứng đã có, rủi ro và người chấp nhận"
+        },
+        {
+          "id": "fc2",
+          "front": "Một bản cập nhật lãnh đạo nên trả lời câu hỏi gì?",
+          "back": "Người bảo trợ có thể quyết phạm vi trong các ràng buộc đã được các bên phê duyệt."
+        }
+      ]
+    },
+    {
+      "id": "fde-33-l03",
+      "title": "Lab · Đàm phán rollout 10 tenant",
+      "summary": "Nộp bảng chi phí, bản trao đổi và một decision record.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nHai tenant qua UAT. Tám tenant chưa được xác minh quyền và chi phí hỗ trợ.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\n## Thực hiện\n\n1. Lập bảng TCO cho 2, 5 và 10 tenant với dải low/base/high. Tách phí theo volume và hỗ trợ.\n2. Mô tả giá trị đo được và phần còn bất định.\n3. Viết bản trao đổi tiếng Anh cho sponsor với quyết định bạn cần, owner và lịch đánh giá tiếp.\n\n## Bài nộp\n\nNộp bảng chi phí, bản trao đổi và một decision record.\n\n## Điều kiện đạt\n\nGiả định truy được. Có bước mở rộng có thể đảo ngược và guardrail quyền. Không hứa kết quả chưa kiểm.\n",
+      "solutionMarkdown": "Mở hai tenant đã duyệt, dành suất test cho ba tenant tiếp theo, đưa năm tenant cuối vào sau khi có quyền và năng lực hỗ trợ. Ghi số ngày, giờ review và điều kiện dừng.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Đầu vào nào quyết định có thể mở cohort kế?",
+          "options": [
+            "Chỉ ngày thứ Hai",
+            "Chỉ đếm tenant",
+            "Chỉ số cuộc demo",
+            "Bằng chứng quyền, UAT, năng lực hỗ trợ và ngân sách"
+          ],
+          "answerIndex": 3,
+          "explanation": "Cohort mới cần đủ điều kiện cho an toàn và chất lượng dịch vụ."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Đầu vào nào quyết định có thể mở cohort kế?",
+          "back": "Bằng chứng quyền, UAT, năng lực hỗ trợ và ngân sách"
+        },
+        {
+          "id": "fc2",
+          "front": "Cách trình bày giá trị chưa xác định bằng tiền là gì?",
+          "back": "Cohort mới cần đủ điều kiện cho an toàn và chất lượng dịch vụ."
+        }
+      ]
+    }
+  ]
+}

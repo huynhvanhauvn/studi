@@ -1,0 +1,148 @@
+{
+  "packId": "android-04",
+  "course": {
+    "id": "android-native",
+    "title": "Lập trình Android native với Kotlin và Jetpack Compose",
+    "chapter": 4
+  },
+  "subject": "Android",
+  "title": "Chương 4 · Kiến trúc và điều hướng",
+  "description": "Tổ chức ViewModel, thu Flow theo lifecycle và dựng màn hình nhiều route.",
+  "lessons": [
+    {
+      "id": "android-04-l01",
+      "title": "ViewModel, UDF và repository",
+      "summary": "Tách nguồn dữ liệu khỏi UI và chuyển trạng thái bằng một luồng.",
+      "minutes": 50,
+      "bodyMarkdown": "## Dòng dữ liệu của một màn hình\n\nRepository cung cấp dữ liệu từ nguồn thật hoặc fake. ViewModel chuyển dữ liệu thành UI state và xử lý hành động. UI chỉ vẽ state và gửi event. Không để hai danh sách độc lập cùng đại diện cho dữ liệu phiên học.\n\n```kotlin\nimport androidx.lifecycle.ViewModel\nimport androidx.lifecycle.viewModelScope\nimport kotlinx.coroutines.flow.Flow\nimport kotlinx.coroutines.flow.SharingStarted\nimport kotlinx.coroutines.flow.StateFlow\nimport kotlinx.coroutines.flow.catch\nimport kotlinx.coroutines.flow.map\nimport kotlinx.coroutines.flow.stateIn\n\ninterface SessionsRepository {\n    val sessions: Flow<List<StudySession>>\n}\n\nclass SessionsViewModel(repository: SessionsRepository) : ViewModel() {\n    val state: StateFlow<LoadState> = repository.sessions\n        .map<List<StudySession>, LoadState> { LoadState.Ready(it) }\n        .catch { emit(LoadState.Failed(\"Không tải được phiên học.\")) }\n        .stateIn(\n            scope = viewModelScope,\n            started = SharingStarted.WhileSubscribed(5_000),\n            initialValue = LoadState.Loading,\n        )\n}\n```\n\nDùng model `StudySession`, `LoadState` ở chương 2. Cung cấp đối số repository bằng factory lúc tạo ViewModel. Tránh truyền Activity context khi repository chỉ cần application context. `stateIn` biến Flow thành StateFlow có giá trị đầu. Nếu muốn retry trong phiên, dùng tín hiệu refresh và tạo lại upstream hoặc lấy lại dữ liệu theo lệnh; chỉ bấm nút không tự khởi động Flow đã kết thúc vì lỗi.\n\n### Thực hành\n\nTạo fake repository dùng `flowOf(listOf(StudySession(1, \"Kotlin\", 25)))` rồi cung cấp qua factory. Dựng UI có các nhánh loading/ready/failed. Đổi fake sang `flow { error(\"Lỗi thử nghiệm\") }` để thấy nhánh lỗi. Sau đó đặt logging vào fake để quan sát việc start/stop collector theo lifecycle.\n\n[Android architecture recommendations](https://developer.android.com/topic/architecture/recommendations)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Repository nên trả gì tới ViewModel?",
+          "options": [
+            "Dữ liệu qua interface của lớp dữ liệu",
+            "Một tham chiếu Activity bắt buộc",
+            "Composable dựng sẵn cho mọi màn hình",
+            "SDK Manager"
+          ],
+          "answerIndex": 0,
+          "explanation": "Interface tách ViewModel khỏi nguồn dữ liệu cụ thể."
+        },
+        {
+          "id": "q2",
+          "question": "stateIn cung cấp điều gì cho UI?",
+          "options": [
+            "StateFlow có giá trị hiện tại và giá trị ban đầu",
+            "Một APK",
+            "Một cấu hình signing",
+            "Một mã màu bắt buộc"
+          ],
+          "answerIndex": 0,
+          "explanation": "StateFlow cho phép render trạng thái kể cả lúc luồng nguồn chưa phát dữ liệu."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "UDF là gì?",
+          "back": "Dữ liệu đi từ state tới UI, sự kiện quay về nơi sở hữu state."
+        },
+        {
+          "id": "fc2",
+          "front": "Vì sao dùng fake repository?",
+          "back": "Kiểm soát dữ liệu và lỗi để kiểm thử không cần kho thật hay mạng."
+        }
+      ]
+    },
+    {
+      "id": "android-04-l02",
+      "title": "Lifecycle-aware collection và khôi phục state",
+      "summary": "Giữ lựa chọn nhỏ khi tạo lại màn hình và tránh thu Flow ngoài ngữ cảnh.",
+      "minutes": 45,
+      "bodyMarkdown": "## Thu StateFlow trong Compose\n\nKhai báo `androidx.lifecycle:lifecycle-runtime-compose` trong module app (cùng dòng phiên bản Lifecycle đang dùng). Tại route composable, đọc state và chuyển xuống UI con. Với `StateFlow`, giá trị hiện tại được dùng ban đầu.\n\n```kotlin\nimport androidx.compose.runtime.Composable\nimport androidx.compose.runtime.getValue\nimport androidx.lifecycle.compose.collectAsStateWithLifecycle\n\n@Composable\nfun SessionsRoute(\n    viewModel: SessionsViewModel,\n    onOpen: (Long) -> Unit,\n) {\n    val state by viewModel.state.collectAsStateWithLifecycle()\n    when (val current = state) {\n        LoadState.Loading -> androidx.compose.material3.CircularProgressIndicator()\n        is LoadState.Failed -> androidx.compose.material3.Text(current.message)\n        is LoadState.Ready -> SessionList(current.items, onOpen)\n    }\n}\n```\n\nLifecycle-aware collection dừng và khởi động lại việc thu thập theo mức hoạt động. Việc nguồn dữ liệu có tiếp tục chạy hay không còn tùy loại Flow và chính sách chia sẻ. Đặt ID bộ lọc hoặc ID chi tiết trong `SavedStateHandle` khi đó là state nhỏ cần khôi phục. Khi mở lại, tải bản ghi theo ID từ Room. Tránh đưa cả danh sách hoặc ảnh lớn vào Bundle.\n\n### Thực hành\n\nSo sánh ba trạng thái: mở bảng menu, bộ lọc đã chọn và dữ liệu phiên học. Chọn lần lượt remember, SavedStateHandle hay Room; ghi lý do. Chạy trên emulator, chuyển app xuống nền rồi quay lại. Thử xoay thiết bị và xem mục chọn có giữ theo thiết kế.\n\n[State hoisting](https://developer.android.com/develop/ui/compose/state-hoisting) · [Saving states](https://developer.android.com/topic/libraries/architecture/saving-states)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Nguồn nào phù hợp để khôi phục dữ liệu phiên học sau process death?",
+          "options": [
+            "Một biến remember giữ toàn bộ dữ liệu",
+            "Room, kết hợp ID cần thiết từ saved state",
+            "MaterialTheme",
+            "Một giá trị LocalContext không lưu"
+          ],
+          "answerIndex": 1,
+          "explanation": "Dữ liệu thật ở kho bền. Saved state chỉ lưu thông tin nhỏ để tìm lại."
+        },
+        {
+          "id": "q2",
+          "question": "collectAsStateWithLifecycle giúp gì?",
+          "options": [
+            "Thu Flow tương ứng với lifecycle của UI",
+            "Tự tạo DAO",
+            "Ký APK tự động",
+            "Sửa thành mọi Flow chạy nền vô hạn"
+          ],
+          "answerIndex": 0,
+          "explanation": "Nó phối hợp collection với trạng thái hoạt động của UI."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi nào dùng SavedStateHandle?",
+          "back": "Cho state nhỏ của ViewModel cần khôi phục, như ID hoặc giá trị bộ lọc."
+        },
+        {
+          "id": "fc2",
+          "front": "Nguồn StateFlow có chắc dừng khi màn ngừng collect không?",
+          "back": "Còn tùy upstream và chính sách chia sẻ được cấu hình."
+        }
+      ]
+    },
+    {
+      "id": "android-04-l03",
+      "title": "Navigation 3, back stack và route ID",
+      "summary": "Dựng luồng danh sách → chi tiết và khôi phục route.",
+      "minutes": 55,
+      "bodyMarkdown": "## Đưa định danh vào route\n\nDùng Navigation 3 cho ví dụ mới. Thêm `androidx.navigation3:navigation3-runtime`, `androidx.navigation3:navigation3-ui` theo bản tương thích với SDK/template, áp dụng plugin Kotlin serialization theo hướng dẫn Navigation 3. Hai route chỉ lưu ID nhỏ. Màn chi tiết có thể tự nạp dữ liệu ở repository.\n\n```kotlin\nimport androidx.compose.material3.Button\nimport androidx.compose.material3.Text\nimport androidx.compose.runtime.Composable\nimport androidx.navigation3.runtime.NavEntry\nimport androidx.navigation3.runtime.NavKey\nimport androidx.navigation3.runtime.rememberNavBackStack\nimport androidx.navigation3.ui.NavDisplay\nimport kotlinx.serialization.Serializable\n\n@Serializable\nprivate data object Sessions : NavKey\n\n@Serializable\nprivate data class SessionDetails(val id: Long) : NavKey\n\n@Composable\nfun LabNavigation() {\n    val stack = rememberNavBackStack(Sessions)\n    NavDisplay(\n        backStack = stack,\n        onBack = { if (stack.size > 1) stack.removeAt(stack.lastIndex) },\n        entryProvider = { key ->\n            when (key) {\n                Sessions -> NavEntry(key) {\n                    Button(onClick = { stack.add(SessionDetails(12L)) }) {\n                        Text(\"Mở phiên 12\")\n                    }\n                }\n                is SessionDetails -> NavEntry(key) {\n                    Text(\"Phiên học ${key.id}\")\n                }\n                else -> error(\"Route chưa được ánh xạ: $key\")\n            }\n        },\n    )\n}\n```\n\nĐặt `LabNavigation()` trong Scaffold đã áp dụng innerPadding. Khi tách thành route thật, truyền callback `onOpen` tới danh sách thay vì truyền toàn bộ stack. Khi ID không tìm thấy, hiện trạng thái rỗng và cách quay lại. Với deep link bên ngoài, xác thực ID và phối hợp với App Links của Android.\n\n### Thực hành\n\nMở phiên 12, xoay máy, bấm Back. Bạn phải trở lại danh sách và route gốc không bị lấy ra khỏi stack bởi callback. Thêm hành động mở phiên 7, kiểm tra chi tiết hiển thị đúng ID.\n\n[Navigation 3](https://developer.android.com/guide/navigation/navigation-3) · [Save navigation state](https://developer.android.com/guide/navigation/navigation-3/save-state)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Route chi tiết nên mang thông tin nào?",
+          "options": [
+            "ID ổn định",
+            "Toàn bộ DB",
+            "Activity hiện tại",
+            "Một Bitmap lớn"
+          ],
+          "answerIndex": 0,
+          "explanation": "ID nhỏ, có thể khôi phục và dùng để lấy dữ liệu mới."
+        },
+        {
+          "id": "q2",
+          "question": "rememberNavBackStack đòi hỏi key như thế nào?",
+          "options": [
+            "Implement NavKey và có thể serialize",
+            "Mọi key phải là Bitmap",
+            "Key thay ngẫu nhiên mỗi frame",
+            "Dùng LiveData trong key"
+          ],
+          "answerIndex": 0,
+          "explanation": "Back stack lưu các key để khôi phục điều hướng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Back stack lưu gì?",
+          "back": "Thứ tự các route để điều hướng tiến và lùi."
+        },
+        {
+          "id": "fc2",
+          "front": "Khi nhận ID hợp lệ nhưng DB không có bản ghi?",
+          "back": "Hiển thị trạng thái không tìm thấy và hỗ trợ quay lại danh sách."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "packId": "fde-34",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 34
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 34 · Productization, nội bộ và mentoring",
+  "description": "Dự án 3. Đóng gói phần dùng chung và giúp đội thứ hai tự triển khai.",
+  "lessons": [
+    {
+      "id": "fde-34-l01",
+      "title": "Hợp đồng connector và khả năng nâng cấp",
+      "summary": "Tái sử dụng logic có điểm tùy biến hữu hạn.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nXác định contract chung, capability flags, schema config và chiến lược version. Giữ mapping nghiệp vụ theo tenant, logic dedup/telemetry/error ở module dùng chung. Cung cấp fixture, migration, changelog và ví dụ. So tổng chi phí bảo trì sau khi thêm tenant thứ hai.\n\n## Áp dụng vào dự án\n\nTicket và stock đều ingest có replay và bối cảnh tenant, nhưng checkpoint source và object version có ý nghĩa riêng. Trích lớp contract chuẩn hóa nguyên nhân từ chối hoặc event envelope, giữ chính sách apply theo miền.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Phần nào có thể dùng lại cho hai connector?",
+          "options": [
+            "Ép mọi đối tượng dùng chung phiên bản nghĩa",
+            "Envelope sự kiện và tín hiệu xử lý, với quy tắc miền riêng",
+            "Một bảng category cho mọi kho",
+            "Quyền chung không theo tenant"
+          ],
+          "answerIndex": 1,
+          "explanation": "Hợp đồng chung phải giữ nguyên semantics nghiệp vụ của từng nguồn."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Phần nào có thể dùng lại cho hai connector?",
+          "back": "Envelope sự kiện và tín hiệu xử lý, với quy tắc miền riêng"
+        },
+        {
+          "id": "fc2",
+          "front": "Tài liệu nâng cấp nên chứa gì ngoài bản mới?",
+          "back": "Hợp đồng chung phải giữ nguyên semantics nghiệp vụ của từng nguồn."
+        }
+      ]
+    },
+    {
+      "id": "fde-34-l02",
+      "title": "Feedback nội bộ và mentoring bằng tình huống",
+      "summary": "Giúp đội khác hiểu vì sao thiết kế có những ràng buộc.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nViết đề xuất mô tả vấn đề lặp, dữ liệu, các lựa chọn, tác động và owner. Trong code review, nêu quan sát có thể kiểm, hậu quả và một cách thử. Giao junior phần việc có outcome, scope và phản hồi sớm. Ghi vấn đề nào đưa Product, Engineering hoặc GTM.\n\n## Áp dụng vào dự án\n\nMột junior bỏ kiểm tenant vì ID nguồn “thường” là duy nhất. Yêu cầu họ viết test ID giống nhau ở hai tenant, mô tả ranh giới dữ liệu và sửa hợp đồng. Cho họ dẫn demo sau khi review.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Phản hồi review nào giúp junior tự xác nhận?",
+          "options": [
+            "Hãy làm tốt hơn",
+            "Viết như tôi",
+            "Thêm test ID giống nhau tại hai tenant rồi giải thích vì sao lookup cần tenant",
+            "Xóa test cho đơn giản"
+          ],
+          "answerIndex": 2,
+          "explanation": "Một quan sát có ca kiểm và lý do giúp người nhận học cách xác minh."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Phản hồi review nào giúp junior tự xác nhận?",
+          "back": "Thêm test ID giống nhau tại hai tenant rồi giải thích vì sao lookup cần tenant"
+        },
+        {
+          "id": "fc2",
+          "front": "Feedback khách hàng nên đưa về nhóm nội bộ nào?",
+          "back": "Một quan sát có ca kiểm và lý do giúp người nhận học cách xác minh."
+        }
+      ]
+    },
+    {
+      "id": "fde-34-l03",
+      "title": "Lab · Connector dùng lại và bàn giao đội thứ hai",
+      "summary": "Nộp patch hoặc prototype, hướng dẫn và brief gửi Product.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nHai triển khai khác loại dữ liệu cùng cần event envelope có version và tenant.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm test\n```\n\n## Thực hiện\n\n1. Tách một helper hoặc viết spec interface dùng lại cho tickets và stock.\n2. Viết quickstart, hai ví dụ, ca lỗi và ghi tương thích module cũ.\n3. Review một thay đổi giả lập của junior và nhờ người khác chạy tài liệu nếu có thể.\n\n## Bài nộp\n\nNộp patch hoặc prototype, hướng dẫn và brief gửi Product.\n\n## Điều kiện đạt\n\nCó contract và test cho hai consumer. Có giới hạn khi dùng lại. Phản hồi review gắn bằng chứng.\n",
+      "solutionMarkdown": "Tách envelope chứa source, event ID, tenant và timestamp; cho từng connector diễn giải version và checkpoint. Cho đội hai cài từ archive sạch, lưu log và khó khăn.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Khi nào nên giữ chính sách ở từng consumer?",
+          "options": [
+            "Khi muốn bỏ mọi test",
+            "Khi hai tenant có cùng tên app",
+            "Khi cùng tên trường nhưng nghĩa nghiệp vụ khác",
+            "Khi muốn giảm số người review"
+          ],
+          "answerIndex": 2,
+          "explanation": "Tầng dùng lại cần bảo toàn ý nghĩa và đặc thù vận hành của từng consumer."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi nào nên giữ chính sách ở từng consumer?",
+          "back": "Khi cùng tên trường nhưng nghĩa nghiệp vụ khác"
+        },
+        {
+          "id": "fc2",
+          "front": "Quickstart phải cho đội hai xác nhận gì?",
+          "back": "Tầng dùng lại cần bảo toàn ý nghĩa và đặc thù vận hành của từng consumer."
+        }
+      ]
+    }
+  ]
+}

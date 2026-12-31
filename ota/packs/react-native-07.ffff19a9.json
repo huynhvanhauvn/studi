@@ -1,0 +1,148 @@
+{
+  "packId": "react-native-07",
+  "course": {
+    "id": "react-native",
+    "title": "React Native thực chiến với Community CLI và TypeScript",
+    "chapter": 7
+  },
+  "subject": "React Native",
+  "title": "Chương 7 · Kiểm thử, hiệu năng và phát hành",
+  "description": "Chạy Jest, UI test, chuẩn đoán hiệu năng rồi build APK/AAB và archive iOS.",
+  "lessons": [
+    {
+      "id": "react-native-07-l01",
+      "title": "Jest, React Native Testing Library và fake adapter",
+      "summary": "Kiểm thử quy tắc thuần, component và lỗi ghi mà không phụ thuộc thiết bị.",
+      "minutes": 55,
+      "bodyMarkdown": "## Các lớp kiểm thử\n\nTemplate Community CLI cung cấp Jest. Dùng unit test cho parse, reducer và storage adapter fake. Dùng React Native Testing Library cho hành vi của JSX và tương tác. Với RN 0.85 trở lên, giữ Jest preset do template cung cấp và khai báo phù hợp phiên bản. Đừng đổi qua một preset cũ chỉ vì tìm thấy trong bài hướng dẫn cũ.\n\n```sh\nnpm install --save-dev @testing-library/react-native@13\n```\n\nGiữ bản React Test Renderer khớp React nếu Testing Library ở phiên bản này yêu cầu. Test dưới giả sử đã lưu StateLab từ chương 2 tại `StateLab.tsx`.\n\n```tsx\nimport {fireEvent, render, screen} from '@testing-library/react-native';\nimport {StateLab} from '../StateLab';\n\ntest('ẩn phiên đã xong khi đang lọc mục mở', () => {\n  render(<StateLab />);\n  fireEvent.press(screen.getByRole('button', {name: 'Chỉ xem việc mở'}));\n  fireEvent.press(screen.getByRole('button', {name: 'Đổi trạng thái'}));\n  expect(screen.queryByText(/Ôn TypeScript/)).toBeNull();\n  fireEvent.press(screen.getByRole('button', {name: 'Xem tất cả'}));\n  expect(screen.getByText(/Đã xong/)).toBeTruthy();\n});\n```\n\nVới code async, dùng findBy hoặc waitFor cho điều kiện phù hợp. Đừng dùng delay cố định để che race. Mock native module theo hướng dẫn thư viện hoặc inject một port thuần JS. Bài test với fake storage không chứng minh dữ liệu trên đĩa thật; dùng thiết bị/emulator cho luồng tích hợp.\n\n### Thực hành\n\nViết unit test parse các giá trị biên 1, 240, \"0\" và \"40px\". Viết component test tìm nút Lưu theo vai trò và kiểm dữ liệu sai không gọi callback. Thêm test báo lỗi từ adapter và xác minh state trước lần ghi vẫn còn. Chạy typecheck và test.\n\n```sh\nnpx tsc --noEmit\nnpm test -- --runInBand\n```\n\n[React Native testing overview](https://reactnative.dev/docs/testing-overview) · [React Native Testing Library](https://callstack.github.io/react-native-testing-library/)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Test với fake AsyncStorage chứng minh điều gì?",
+          "options": [
+            "Hợp đồng adapter và logic JS trong điều kiện thử",
+            "Mọi luồng ghi file native đã chạy",
+            "App đã được tải lên store",
+            "Hiệu năng GPU đã được đo"
+          ],
+          "answerIndex": 0,
+          "explanation": "Thiết bị thật còn cần cho persistence native và hành vi hệ thống."
+        },
+        {
+          "id": "q2",
+          "question": "Vì sao tìm button qua role/name hữu ích?",
+          "options": [
+            "Kiểm thử hành vi có thể nhận biết từ phía người sử dụng",
+            "Luôn phải duyệt cả cây nội bộ React",
+            "Để tránh accessibility",
+            "Để đổi SDK"
+          ],
+          "answerIndex": 0,
+          "explanation": "Điểm bám ngữ nghĩa ít phụ thuộc cách tích hợp bên trong."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi nào dùng waitFor?",
+          "back": "Khi một điều kiện UI cần chờ tác vụ async hoàn thành."
+        },
+        {
+          "id": "fc2",
+          "front": "Khi RN template đã có Jest preset, nên bắt đầu từ đâu?",
+          "back": "Giữ cấu hình template đúng phiên bản, rồi bổ sung mock và test cần thiết."
+        }
+      ]
+    },
+    {
+      "id": "react-native-07-l02",
+      "title": "Thiết bị thật, E2E và đo hiệu năng",
+      "summary": "Lập ma trận thiết bị và kiểm tra hồi quy cho hành vi đa màn hình.",
+      "minutes": 55,
+      "bodyMarkdown": "## Dành E2E cho luồng cốt lõi\n\nKiểm bằng Simulator, emulator hoặc máy thật. E2E kiểm nút Back, navigation, luồng form, kho lưu và cài mới/nâng cấp. Có thể dùng Maestro hoặc Detox với hướng dẫn tương thích đích và build test của dự án. Tách bản chạy để thử khỏi dữ liệu thật. Với bài lab, một ma trận thủ công có bước tái hiện và kỳ vọng là nền tảng trước khi tự động hóa.\n\n| Kịch bản | Kỳ vọng |\n| --- | --- |\n| Tên trống và phút sai | Thấy lỗi nhập, không có phiên mới. |\n| Thêm → Chi tiết → Tick → lọc | Đúng phiên chuyển sang Đã xong. |\n| Xóa → Hủy | Bản ghi giữ nguyên. |\n| Đóng app sau khi Lưu → mở lại | Nhật ký và trạng thái được đọc lại. |\n| Lỗi ghi và thử lại | Draft không mất, không hiện bản ghi chưa lưu. |\n\n## Tìm phần chậm bằng phép đo\n\nPhân biệt công việc ở luồng JS với thao tác UI/native. Theo dõi lúc chạy release hoặc cấu hình gần release trên cùng thiết bị. Chrome DevTools cho React Native không thay thế mọi profiler native. Dùng React Native DevTools cho React/JS, Android Studio Profiler hoặc Xcode Instruments cho phần nền tảng. Nếu cuộn giật, kiểm tra kích thước ảnh, chi phí từng hàng, input data và render lặp do props thay tham chiếu.\n\n```sh\ncd android\n./gradlew :app:assembleDebug\n```\n\nBuild debug đủ cho nhiều bài E2E, nhưng số đo hiệu năng nên chọn cấu hình đại diện. Tránh dùng memo hóa dàn trải nếu chưa đo được nguyên nhân. Giữ key tử tế, chia vùng state và giữ công việc nặng ra khỏi các hành động chặn frame.\n\n### Thực hành\n\nTạo 300 mục. Đo cuộn và mở chi tiết trước/sau khi đổi từ ScrollView dựng hết sang FlatList. Chạy ma trận trên Android và iOS nếu có môi trường. Ghi lại phiên bản, thiết bị, công cụ, số lần chạy và giới hạn đo.\n\n[React Native performance](https://reactnative.dev/docs/performance) · [React Native DevTools](https://reactnative.dev/docs/react-native-devtools)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Kịch bản nào đáng chạy E2E?",
+          "options": [
+            "Thêm, điều hướng, cập nhật và mở lại dữ liệu",
+            "Chỉ hàm trim một chuỗi",
+            "Chỉ đọc type alias",
+            "Kiểm xem README có tồn tại"
+          ],
+          "answerIndex": 0,
+          "explanation": "E2E xác minh các lớp chạy cùng nhau trên môi trường thực tế hơn."
+        },
+        {
+          "id": "q2",
+          "question": "Nên dùng điều kiện nào để so hiệu năng?",
+          "options": [
+            "Cùng đích, cùng dữ liệu, bản gần release",
+            "Đổi máy và dataset mỗi lần",
+            "Chỉ dựa vào cảm giác ở debug",
+            "Chỉ đo khi đang dừng breakpoint"
+          ],
+          "answerIndex": 0,
+          "explanation": "So sánh tái lập giúp đo ảnh hưởng của thay đổi."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Nếu cuộn giật, các khả năng ban đầu là gì?",
+          "back": "JS/render nặng, ảnh lớn, dựng hàng quá nhiều hoặc chi phí native. Đo để xác định."
+        },
+        {
+          "id": "fc2",
+          "front": "Khi nào cần tester chạy trên iOS và Android riêng?",
+          "back": "Khi luồng phụ thuộc native UI, quyền, điều hướng, bàn phím hoặc lưu trữ nền tảng."
+        }
+      ]
+    },
+    {
+      "id": "react-native-07-l03",
+      "title": "Gradle signing, Xcode Archive và release bundle",
+      "summary": "Hiểu khác biệt giữa bundle JS, APK/AAB và bản archive công khai.",
+      "minutes": 60,
+      "bodyMarkdown": "## Tách từng loại sản phẩm\n\nMetro tạo bundle JavaScript và assets; nó không tạo ứng dụng cài đặt. Gradle và Xcode build binary native, kết hợp bundle JS theo cấu hình. Xác minh bản release khởi chạy được khi không có Metro. Build debug thường kết nối Metro để cập nhật mã. Sau khi đổi dependency native, đừng chỉ thay bundle JS.\n\n```sh\n# Android\ncd android\n./gradlew :app:assembleDebug\n./gradlew :app:bundleRelease\n```\n\nDùng APK để cài thử. AAB cần ký và phù hợp với luồng Play Console. Không commit upload key, keystore password hay bí mật CI. React Native Gradle plugin xử lý bundle cho variant phù hợp; không tự copy bundle debug vào bản release. Kiểm applicationId, versionCode, target API và quy định phân phối hiện hành trước khi phát hành.\n\nVới iOS, mở workspace do Pods tạo hoặc project SwiftPM tương ứng. Chọn scheme, team, Bundle Identifier, version và build number. Dùng một thiết bị hoặc generic iOS Device cho Product → Archive. Validate archive rồi mới đưa bản thử lên TestFlight nếu được ủy quyền. iOS Simulator build dùng kiểm thử, không phải archive phân phối.\n\n### Thực hành\n\nChạy `npx tsc --noEmit`, Jest, tạo APK debug hoặc build Simulator phù hợp môi trường. Kiểm tra khởi động, quyền, lưu dữ liệu, nâng từ bản cũ, khôi phục khi mất mạng. Nếu đã có signing thiết bị, build release cục bộ và xác minh nó không cần Metro trước khi cân nhắc luồng phân phối. Bàn giao README với các bước tái tạo và phiên bản đã thử.\n\n[Android release của React Native](https://reactnative.dev/docs/signed-apk-android) · [Distribute your app](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Metro bundle khác APK/AAB thế nào?",
+          "options": [
+            "Bundle là JS/assets; APK hay AAB chứa sản phẩm đóng gói native",
+            "Hoàn toàn cùng định dạng",
+            "Metro chỉ tạo IPA",
+            "APK chỉ là source TypeScript"
+          ],
+          "answerIndex": 0,
+          "explanation": "Binary phân phối cần toolchain native và cấu hình signing phù hợp."
+        },
+        {
+          "id": "q2",
+          "question": "Bản release phụ thuộc Metro dev server không?",
+          "options": [
+            "Không, cần test khởi chạy khi không có Metro",
+            "Luôn cần cổng 8081",
+            "Chỉ trên iOS cần Metro",
+            "Tắt khi kết nối USB"
+          ],
+          "answerIndex": 0,
+          "explanation": "Bundle phải được đóng gói và nạp theo cấu hình release."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "AAB phục vụ mục đích nào?",
+          "back": "Đóng gói bản Android cho luồng phân phối phù hợp như Play Console."
+        },
+        {
+          "id": "fc2",
+          "front": "Xcode Archive có vai trò gì?",
+          "back": "Chuẩn bị bản iOS cho xác thực, ký và phân phối theo cấu hình team."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "packId": "android-05",
+  "course": {
+    "id": "android-native",
+    "title": "Lập trình Android native với Kotlin và Jetpack Compose",
+    "chapter": 5
+  },
+  "subject": "Android",
+  "title": "Chương 5 · Dữ liệu, HTTP và offline-first",
+  "description": "Lấy dữ liệu mạng, lưu bằng Room và xử lý làm mới khi mất mạng.",
+  "lessons": [
+    {
+      "id": "android-05-l01",
+      "title": "HTTP, JSON và lỗi tải dữ liệu",
+      "summary": "Đọc một API thử nghiệm, kiểm tra dữ liệu và chuyển lỗi thành UI state.",
+      "minutes": 55,
+      "bodyMarkdown": "## Ranh giới network\n\nKhai báo `<uses-permission android:name=\"android.permission.INTERNET\" />` dưới phần tử `manifest`. Quyền Internet thông thường không có hộp cấp quyền runtime. Dùng HTTPS. Giữ network layer độc lập với Compose và đặt timeout. Ví dụ sau dùng API Android/JVM sẵn có để minh họa. Dự án lớn có thể dùng OkHttp/Retrofit và thư viện serialization.\n\n```kotlin\nimport kotlinx.coroutines.Dispatchers\nimport kotlinx.coroutines.withContext\nimport org.json.JSONArray\nimport java.io.IOException\nimport java.net.URL\nimport javax.net.ssl.HttpsURLConnection\n\nsuspend fun fetchTitles(): List<String> = withContext(Dispatchers.IO) {\n    val url = URL(\"https://jsonplaceholder.typicode.com/posts?_limit=3\")\n    val connection = url.openConnection() as HttpsURLConnection\n    try {\n        connection.connectTimeout = 5_000\n        connection.readTimeout = 5_000\n        connection.instanceFollowRedirects = false\n        connection.setRequestProperty(\"Accept\", \"application/json\")\n        val status = connection.responseCode\n        if (status !in 200..299) throw IOException(\"HTTP $status\")\n        val body = connection.inputStream.bufferedReader(Charsets.UTF_8)\n            .use { it.readText() }\n        val rows = JSONArray(body)\n        List(rows.length()) { index ->\n            val title = rows.getJSONObject(index).get(\"title\") as? String\n            require(!title.isNullOrBlank()) { \"Thiếu tiêu đề hợp lệ.\" }\n            title\n        }\n    } finally {\n        connection.disconnect()\n    }\n}\n```\n\nPhân biệt network timeout, HTTP lỗi, JSON hỏng và kết quả rỗng hợp lệ. Ở ViewModel cho phép thao tác Thử lại có kiểm soát. Vì đây là I/O blocking trong dispatcher IO, hủy coroutine không bảo đảm socket dừng tức thì; wrapper đóng kết nối ở finally khi lời gọi trả về. Client hỗ trợ cancellation tốt hơn cho luồng cần đổi truy vấn liên tục.\n\n### Thực hành\n\nGọi repository qua một nút Tải ở màn lab. Dùng fake trả ba tiêu đề, rồi trả rỗng hoặc ném IOException. Kiểm tra lần lượt trạng thái loading, ready và lỗi. Tắt mạng trên emulator rồi xác minh người dùng thấy nút Thử lại. Tránh log dữ liệu nhạy cảm hoặc token.\n\n[Connect to the network](https://developer.android.com/develop/connectivity/network-ops/connecting) · [Coroutines best practices](https://developer.android.com/kotlin/coroutines/coroutines-best-practices)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Để gọi API HTTPS, khai báo Internet đặt ở đâu?",
+          "options": [
+            "AndroidManifest.xml",
+            "Chỉ trong Composable",
+            "Chỉ trong strings.xml",
+            "Chỉ trong Room DAO"
+          ],
+          "answerIndex": 0,
+          "explanation": "INTERNET là quyền khai báo trong manifest."
+        },
+        {
+          "id": "q2",
+          "question": "Để thử nhánh 500 mà test không phụ thuộc mạng, dùng gì?",
+          "options": [
+            "Fake repository hoặc HTTP client kiểm soát phản hồi",
+            "Chờ server thật hỏng",
+            "Đổi theme",
+            "Xóa manifest"
+          ],
+          "answerIndex": 0,
+          "explanation": "Fake cho kết quả có thể tái lập mọi lần chạy."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Vì sao dùng Dispatchers.IO cho lời gọi blocking?",
+          "back": "Để thao tác chờ network không chặn luồng UI."
+        },
+        {
+          "id": "fc2",
+          "front": "Lỗi parse và danh sách rỗng khác gì?",
+          "back": "Parse lỗi là dữ liệu không đọc được. Rỗng có thể là phản hồi hợp lệ."
+        }
+      ]
+    },
+    {
+      "id": "android-05-l02",
+      "title": "Room, DAO, truy vấn và migration",
+      "summary": "Mô hình hóa phiên học và nâng cấp schema mà giữ bản ghi cũ.",
+      "minutes": 55,
+      "bodyMarkdown": "## Ba thành phần Room\n\n@Entity mô tả bảng. @Dao mô tả thao tác truy vấn/ghi. @Database tập hợp entity và cung cấp DAO. Dùng Google Maven, khai báo `room-runtime` và áp dụng KSP để chạy `room-compiler` cùng phiên bản Room. Hãy chọn phiên bản hỗ trợ minSdk và Android Gradle Plugin của dự án. Dùng phần setup ở chương 8 để lắp mẫu hoàn chỉnh.\n\n```kotlin\nimport androidx.room.Dao\nimport androidx.room.Entity\nimport androidx.room.Insert\nimport androidx.room.PrimaryKey\nimport androidx.room.Query\nimport kotlinx.coroutines.flow.Flow\n\n@Entity(tableName = \"sessions\")\ndata class SessionEntity(\n    @PrimaryKey(autoGenerate = true) val id: Long = 0,\n    val title: String,\n    val minutes: Int,\n    val done: Boolean = false,\n)\n\n@Dao\ninterface SessionDao {\n    @Query(\"SELECT * FROM sessions ORDER BY id DESC\")\n    fun observeAll(): Flow<List<SessionEntity>>\n\n    @Insert\n    suspend fun insert(session: SessionEntity)\n\n    @Query(\"UPDATE sessions SET done = :done WHERE id = :id\")\n    suspend fun setDone(id: Long, done: Boolean)\n}\n```\n\nGiữ một instance RoomDatabase cho file của ứng dụng. Truy vấn Flow có thể phát dữ liệu mới khi bảng thay đổi. Trong ví dụ chạy ở version 1 của đồ án, bảng đã có done. Bài migration giả sử một **dự án thử riêng** phiên bản 1 chưa có cột done. Để nâng dự án thử lên phiên bản 2, dùng default 0 ở schema mới (`@ColumnInfo(defaultValue = \"0\")` cho cột done) và thêm migration 1→2 với SQL:\n\n```sql\nALTER TABLE sessions ADD COLUMN done INTEGER NOT NULL DEFAULT 0;\n```\n\nKhai báo migration qua `addMigrations(...)`. Bật export schema để kiểm thử schema và nâng cấp nhiều phiên bản. Khi cần ghi hai bảng cùng thành công, dùng transaction Room. Chọn `WHERE id = :id` truyền tham số có kiểu thay vì tự ghép chuỗi.\n\n### Thực hành\n\nTrong app thử, tạo một bản ghi ở schema version 1. Chạy phiên bản 2 với migration, xác nhận bản ghi cũ còn nguyên và done = false. Thử cài mới version 2. Dùng Database Inspector kiểm tra bảng ở đích hỗ trợ. Ghi lại khác biệt giữa kiểm thử cài mới và nâng cấp dữ liệu cũ.\n\n[Room](https://developer.android.com/training/data-storage/room) · [Room migrations](https://developer.android.com/training/data-storage/room/migrating-db-versions)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Lớp nào mô tả thao tác SELECT và UPDATE?",
+          "options": [
+            "DAO",
+            "Activity",
+            "MaterialTheme",
+            "NavKey"
+          ],
+          "answerIndex": 0,
+          "explanation": "DAO là hợp đồng truy cập dữ liệu của Room."
+        },
+        {
+          "id": "q2",
+          "question": "Khi nâng schema và dữ liệu người dùng cần giữ, nên làm gì?",
+          "options": [
+            "Viết migration và kiểm thử trên DB cũ",
+            "Xóa DB theo mặc định",
+            "Chỉ đổi versionName APK",
+            "Đổi tên launcher"
+          ],
+          "answerIndex": 0,
+          "explanation": "Migration chuyển schema và giữ bản ghi đã có."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Room Flow phát cập nhật từ đâu?",
+          "back": "Kết quả truy vấn khi bảng liên quan thay đổi."
+        },
+        {
+          "id": "fc2",
+          "front": "KSP đóng vai trò gì trong Room?",
+          "back": "Chạy bộ xử lý mã để kiểm tra và sinh phần triển khai từ các annotation Kotlin."
+        }
+      ]
+    },
+    {
+      "id": "android-05-l03",
+      "title": "DataStore, cache cục bộ và đồng bộ",
+      "summary": "Tách thiết lập nhỏ khỏi dữ liệu nghiệp vụ và giữ cache khi tải lỗi.",
+      "minutes": 55,
+      "bodyMarkdown": "## Chọn nơi lưu\n\nDùng Preferences DataStore cho lựa chọn nhỏ như bật chế độ chỉ hiện phiên đang mở. Dùng Room cho phiên học có truy vấn và nhiều bản ghi. Tạo một DataStore theo tên file trong một tiến trình để tránh có nhiều instance cùng thao tác một file.\n\n```kotlin\nimport android.content.Context\nimport androidx.datastore.preferences.core.booleanPreferencesKey\nimport androidx.datastore.preferences.core.edit\nimport androidx.datastore.preferences.preferencesDataStore\nimport kotlinx.coroutines.flow.map\n\nprivate val Context.studySettings by preferencesDataStore(name = \"study_settings\")\nprivate val OnlyOpen = booleanPreferencesKey(\"only_open\")\n\nclass Settings(private val appContext: Context) {\n    val onlyOpen = appContext.studySettings.data.map { it[OnlyOpen] ?: false }\n\n    suspend fun setOnlyOpen(value: Boolean) {\n        appContext.studySettings.edit { it[OnlyOpen] = value }\n    }\n}\n```\n\nDùng application context khi tạo Settings. Trong bản có xử lý lỗi, chọn hành vi rõ ràng cho lỗi đọc ghi, chẳng hạn báo lỗi và thử lại. Đừng ghi đè giá trị mặc định chỉ vì storage không đọc được.\n\n## Offline-first cho dữ liệu mạng\n\nRepository phục vụ Room làm nguồn chính. Khi refresh, gọi API và xác thực dữ liệu. Commit snapshot mới trong transaction. UI nhận luồng Room. Nếu API lỗi, giữ dữ liệu cache và hiện cảnh báo. Nếu cần ghi offline rồi đồng bộ, lưu lệnh chờ cùng thao tác local trong transaction và nghĩ trước về ID thao tác, retry an toàn và xử lý xung đột.\n\n### Thực hành\n\nỞ lab, lưu bộ lọc rồi force-stop và mở lại. Với fake API, chạy ba ca: cache có dữ liệu + mạng lỗi, cache có dữ liệu + phản hồi rỗng hợp lệ, lần đầu không cache + mạng lỗi. Ghi kết quả UI khác biệt trong ba ca. Với đồ án một thiết bị, ghi trực tiếp vào Room và không cần mạng.\n\n[DataStore](https://developer.android.com/topic/libraries/architecture/datastore) · [Offline-first data layer](https://developer.android.com/topic/architecture/data-layer/offline-first)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Kho nào hợp với tùy chọn bật/tắt nhỏ?",
+          "options": [
+            "Preferences DataStore",
+            "Một Activity mới cho mỗi cờ",
+            "Một remote API bắt buộc",
+            "androidTest"
+          ],
+          "answerIndex": 0,
+          "explanation": "DataStore phù hợp với các giá trị cấu hình nhỏ."
+        },
+        {
+          "id": "q2",
+          "question": "Refresh lỗi trong khi có cache. UI nên hiển thị gì?",
+          "options": [
+            "Dữ liệu hiện có kèm trạng thái làm mới thất bại",
+            "Xóa danh sách",
+            "Giả báo thành công",
+            "Ẩn hết điều khiển vĩnh viễn"
+          ],
+          "answerIndex": 0,
+          "explanation": "Cache vẫn dùng được trong khi nguồn từ xa lỗi."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Nguồn chính của giao diện offline-first là gì?",
+          "back": "Kho cục bộ do repository điều phối, thường là Room cho dữ liệu có cấu trúc."
+        },
+        {
+          "id": "fc2",
+          "front": "Outbox lưu gì?",
+          "back": "Các thao tác cục bộ cần đồng bộ sau, kèm định danh để xử lý retry."
+        }
+      ]
+    }
+  ]
+}

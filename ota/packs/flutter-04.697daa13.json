@@ -1,0 +1,148 @@
+{
+  "packId": "flutter-04",
+  "course": {
+    "id": "flutter",
+    "title": "Flutter từ cơ bản đến thực chiến",
+    "chapter": 4
+  },
+  "subject": "Flutter từ cơ bản đến thực chiến",
+  "title": "Chương 4 · Widget và bố cục",
+  "description": "Xây giao diện Material, xử lý constraints, danh sách dài và định danh dòng.",
+  "lessons": [
+    {
+      "id": "flutter-04-l01",
+      "title": "Widget, Element và BuildContext",
+      "summary": "Hiểu cách Flutter liên kết cấu hình widget với cây đang chạy.",
+      "minutes": 40,
+      "bodyMarkdown": "## Ba vai trò trong cây UI\n\nWidget mô tả cấu hình và thường bất biến. Element giữ liên kết tại một vị trí trong cây và là cách để `BuildContext` tham chiếu vị trí đó. RenderObject đảm nhiệm phần như layout và vẽ ở các nút cần nó. Flutter có thể tái sử dụng Element khi cấu hình mới phù hợp về kiểu và key tại vị trí đối chiếu.\n\n`StatelessWidget` phù hợp cho cấu hình đầu vào. `StatefulWidget` vẫn bất biến, còn đối tượng `State` giữ dữ liệu thay đổi qua nhiều lần build. Cùng một widget có thể rebuild do cha hoặc dữ liệu phụ thuộc như theme đổi. Giữ phần build nhanh và tránh gọi API ở đó.\n\n```dart\nimport 'package:flutter/material.dart';\n\nclass TaskSummary extends StatelessWidget {\n  const TaskSummary({super.key, required this.count});\n\n  final int count;\n\n  @override\n  Widget build(BuildContext context) {\n    return Text(\n      '$count việc đang mở',\n      style: Theme.of(context).textTheme.titleMedium,\n    );\n  }\n}\n```\n\nĐưa `TaskSummary(count: 3)` vào `body` của Scaffold trong lab. `Theme.of(context)` tìm theme phía trên vị trí widget này. Khi vừa tạo Scaffold và cần context ở bên trong widget cha đó, làm việc trong một widget con hoặc `Builder`.\n\n### Thực hành\n\nĐặt `TaskSummary` dưới một `Theme` riêng. Thay `textTheme` ở theme con và quan sát chỉ UI bên dưới áp dụng. Vẽ cây từ `MaterialApp` tới `Text`, đánh dấu vị trí context đang đọc theme.\n\n[Flutter architectural overview](https://docs.flutter.dev/resources/architectural-overview)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "BuildContext gắn với điều gì?",
+          "options": [
+            "Vị trí trong cây widget đang chạy",
+            "Một file JSON",
+            "Một socket",
+            "Một tuyến URL duy nhất"
+          ],
+          "answerIndex": 0,
+          "explanation": "Tra cứu như Theme.of dựa vào tổ tiên của vị trí đó."
+        },
+        {
+          "id": "q2",
+          "question": "Chỗ nào giữ số đếm thay đổi qua các lần build của StatefulWidget?",
+          "options": [
+            "Đối tượng State",
+            "Trường thay đổi trong widget bất biến",
+            "Một biến cục bộ mới trong build",
+            "RenderObject của Text"
+          ],
+          "answerIndex": 0,
+          "explanation": "State tồn tại xuyên qua các lần build khi Element còn được giữ."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Widget khác Element thế nào?",
+          "back": "Widget là cấu hình. Element giữ vị trí và liên hệ với cây đang chạy."
+        },
+        {
+          "id": "fc2",
+          "front": "Tại sao tránh gọi API trong build?",
+          "back": "Build có thể chạy nhiều lần do nhiều nguyên nhân và kích hoạt lại yêu cầu ngoài ý muốn."
+        }
+      ]
+    },
+    {
+      "id": "flutter-04-l02",
+      "title": "Constraints, Row, Column và vùng cuộn",
+      "summary": "Giải overflow bằng cách đọc trục chính và giới hạn kích thước.",
+      "minutes": 45,
+      "bodyMarkdown": "## Đọc bố cục từ cha xuống con\n\nCha đưa constraints. Con chọn kích thước nằm trong giới hạn. Cha đặt vị trí con. `Row` có trục chính ngang, `Column` có trục chính dọc. `Expanded` chủ động phân phần còn lại theo flex. `Flexible` mặc định cho con chọn phần nhỏ hơn giới hạn cấp.\n\nĐặt đoạn sau vào `body` của Scaffold, trong một `build` có danh sách `titles` kiểu `List<String>`.\n\n```dart\nColumn(\n  children: [\n    const Padding(\n      padding: EdgeInsets.all(16),\n      child: Row(\n        children: [\n          Icon(Icons.school),\n          SizedBox(width: 8),\n          Expanded(\n            child: Text(\n              'Kế hoạch học với tiêu đề có thể dài',\n              maxLines: 2,\n              overflow: TextOverflow.ellipsis,\n            ),\n          ),\n        ],\n      ),\n    ),\n    Expanded(\n      child: ListView.builder(\n        itemCount: titles.length,\n        itemBuilder: (context, index) => ListTile(title: Text(titles[index])),\n      ),\n    ),\n  ],\n)\n```\n\n`Expanded` thứ nhất cấp chiều rộng cho văn bản. Cái thứ hai cấp chiều cao hữu hạn cho viewport. Nếu chuyển cột vào `SingleChildScrollView`, trục dọc có thể không giới hạn. Khi đó hãy chọn một vùng cuộn cho toàn trang, hoặc dùng `CustomScrollView` với các sliver cho cấu trúc phức tạp. `shrinkWrap: true` có chi phí và hợp với danh sách nhỏ.\n\n### Thực hành\n\nTạo 100 mục và thu cửa sổ. Bỏ từng `Expanded` rồi đọc lỗi, sau đó khôi phục. Tự giải thích vì sao bọc bên trên bằng `Expanded` ở trục ngang không cấp được chiều cao cho `ListView`.\n\n[Understanding constraints](https://docs.flutter.dev/ui/layout/constraints)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "ListView dọc trong Column thường cần gì?",
+          "options": [
+            "Chiều cao hữu hạn, ví dụ qua Expanded",
+            "Thêm một Row bên dưới",
+            "Một Map cho padding",
+            "Theme màu đỏ"
+          ],
+          "answerIndex": 0,
+          "explanation": "Viewport phải biết kích thước dọc được cấp bởi cha."
+        },
+        {
+          "id": "q2",
+          "question": "Row có trục chính nào?",
+          "options": [
+            "Dọc",
+            "Ngang",
+            "Theo đường chéo",
+            "Phụ thuộc locale hoàn toàn"
+          ],
+          "answerIndex": 1,
+          "explanation": "Row sắp các con theo trục ngang. Locale có thể ảnh hưởng hướng bố trí."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Luồng constraints gồm những bước nào?",
+          "back": "Cha đưa giới hạn, con chọn kích thước hợp lệ, cha đặt vị trí."
+        },
+        {
+          "id": "fc2",
+          "front": "Expanded và Flexible khác gì mặc định?",
+          "back": "Expanded buộc lấp phần được cấp. Flexible mặc định cho phép dùng ít hơn."
+        }
+      ]
+    },
+    {
+      "id": "flutter-04-l03",
+      "title": "Danh sách, key, theme và asset",
+      "summary": "Làm danh sách xây lười, đặt key ổn định và dùng style tập trung.",
+      "minutes": 45,
+      "bodyMarkdown": "## Bố cục danh sách\n\nDùng `ListView.builder` cho danh sách dài. `itemBuilder` dựng mục theo nhu cầu. Khi một danh sách có hàng giữ trạng thái và thay đổi thứ tự, dùng key theo định danh nghiệp vụ. Các mục có thể đổi chỉ số sau lọc hoặc chèn.\n\n```dart\nListView.builder(\n  itemCount: tasks.length,\n  // Hữu ích khi thứ tự mục thay đổi và hàng có State cần giữ.\n  findChildIndexCallback: (key) {\n    if (key is! ValueKey<int>) return null;\n    final index = tasks.indexWhere((task) => task.id == key.value);\n    return index < 0 ? null : index;\n  },\n  itemBuilder: (context, index) {\n    final task = tasks[index];\n    return ListTile(\n      key: ValueKey(task.id),\n      title: Text(task.title),\n      trailing: Icon(task.done ? Icons.check_circle : Icons.circle_outlined),\n    );\n  },\n)\n```\n\nĐoạn đặt trong `build` có `tasks` lấy từ model chương 2. Khi danh sách lớn và sắp xếp thường xuyên, có thể lập map ID → chỉ số một lần cho mỗi thứ tự.\n\n## Theme và tệp đi kèm\n\nCấu hình `ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal))` trên `MaterialApp`. Dùng `Theme.of(context).colorScheme` và `textTheme` trong widget con. Để đóng gói ảnh do bạn cung cấp, đặt file ở `assets/study.png`, khai báo dưới mục `flutter:` có sẵn trong `pubspec.yaml`, rồi dùng `Image.asset('assets/study.png', semanticLabel: 'Góc học tập')`.\n\n```yaml\nflutter:\n  uses-material-design: true\n  assets:\n    - assets/study.png\n```\n\n### Thực hành\n\nTạo 200 việc với ID 1–200. Hiện danh sách rồi đảo thứ tự. Xác nhận chữ và biểu tượng vẫn khớp mỗi ID. Thay màu seed rồi thử văn bản hệ thống lớn. Với ảnh làm thay đổi vùng bố cục lúc tải, đặt slot có kích thước hoặc tỉ lệ ổn định.\n\n[Tài liệu assets](https://docs.flutter.dev/ui/assets/assets-and-images) · [Themes](https://docs.flutter.dev/cookbook/design/themes)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Key nào phù hợp khi danh sách việc có thể sắp xếp lại?",
+          "options": [
+            "UniqueKey() mới mỗi build",
+            "ValueKey(task.id)",
+            "ValueKey(index) với thứ tự đổi",
+            "Cùng một key cho mọi dòng"
+          ],
+          "answerIndex": 1,
+          "explanation": "ID vẫn gắn với một việc khi đổi thứ tự."
+        },
+        {
+          "id": "q2",
+          "question": "Điều gì giúp danh sách dài dựng mục theo nhu cầu?",
+          "options": [
+            "ListView.builder",
+            "Một Column chứa mọi mục",
+            "setState chạy mỗi mili giây",
+            "Một GlobalKey cho từng Icon"
+          ],
+          "answerIndex": 0,
+          "explanation": "Viewport yêu cầu builder tạo các mục cần thiết cho vùng cuộn."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khai báo asset Flutter ở đâu?",
+          "back": "Trong pubspec.yaml dưới flutter.assets."
+        },
+        {
+          "id": "fc2",
+          "front": "Khi nào dùng findChildIndexCallback?",
+          "back": "Khi thứ tự mục đổi và sliver cần tìm chỉ số mới của hàng có key."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "packId": "flutter-02",
+  "course": {
+    "id": "flutter",
+    "title": "Flutter từ cơ bản đến thực chiến",
+    "chapter": 2
+  },
+  "subject": "Flutter từ cơ bản đến thực chiến",
+  "title": "Chương 2 · Dart nền tảng",
+  "description": "Làm chủ kiểu dữ liệu, collection, hàm và mô hình dữ liệu bất biến.",
+  "lessons": [
+    {
+      "id": "flutter-02-l01",
+      "title": "Biến, kiểu và null safety",
+      "summary": "Đọc đầu vào an toàn bằng nullable type, tryParse và early return.",
+      "minutes": 35,
+      "bodyMarkdown": "## Mô hình kiểu\n\nDart suy ra kiểu từ giá trị khởi tạo. `var title = 'Dart'` vẫn có kiểu `String`. `final` khóa việc gán lại biến sau lần đầu. `const` yêu cầu giá trị biết lúc biên dịch. `final List` vẫn có thể đổi nội dung nếu danh sách được tạo ở dạng thay đổi được.\n\n```dart\nvoid main() {\n  final startedAt = DateTime.now();\n  const dailyGoal = 30;\n\n  for (final raw in ['25', ' 40 ', 'abc', '-2']) {\n    final minutes = parseMinutes(raw);\n    print(minutes == null ? 'Chưa hợp lệ' : '$minutes phút');\n  }\n\n  print('Mục tiêu: $dailyGoal phút, ngày ${startedAt.day}');\n}\n\nint? parseMinutes(String raw) {\n  final value = int.tryParse(raw.trim());\n  if (value == null || value <= 0) return null;\n  return value;\n}\n```\n\nChạy bằng `dart run` với đường dẫn tới file. `int?` có thể chứa số nguyên hoặc `null`. Sau khi qua điều kiện trả về sớm, Dart biết `value` là `int`. Dùng `??` khi có mặc định hợp lý. Ví dụ `userName ?? 'Khách'`. Dùng `?.` để truy cập khi đối tượng có mặt. Dấu `!` chuyển trách nhiệm đảm bảo khỏi hệ kiểu và có thể ném lỗi lúc chạy.\n\n### Thực hành\n\nViết `parseRating` nhận từ 1 đến 5. Thử `' 3 '`, `'0'`, `'6'`, `'2.5'` và chuỗi rỗng. Kết quả tương ứng là 3 rồi bốn giá trị null. Phân biệt dữ liệu thiếu với một giá trị hợp lệ như 0 trước khi đặt mặc định.\n\n[Sound null safety](https://dart.dev/null-safety)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "int.tryParse(\"abc\") trả về gì?",
+          "options": [
+            "0",
+            "null",
+            "Chuỗi abc",
+            "Luôn ném FormatException"
+          ],
+          "answerIndex": 1,
+          "explanation": "tryParse trả null khi không phân tích được số nguyên."
+        },
+        {
+          "id": "q2",
+          "question": "Khai báo nào hợp lệ cho một thời điểm biết khi chạy?",
+          "options": [
+            "const now = DateTime.now()",
+            "final now = DateTime.now()",
+            "int now = DateTime.now()",
+            "String now = null"
+          ],
+          "answerIndex": 1,
+          "explanation": "final nhận giá trị lúc chạy và ngăn gán lại."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "T? biểu thị điều gì?",
+          "back": "Kiểu có thể chứa giá trị T hoặc null."
+        },
+        {
+          "id": "fc2",
+          "front": "final và const khác nhau thế nào?",
+          "back": "final khóa gán lại. const cần hằng lúc biên dịch."
+        }
+      ]
+    },
+    {
+      "id": "flutter-02-l02",
+      "title": "Hàm, List, Set và Map",
+      "summary": "Lọc, tổng hợp và trình bày dữ liệu học tập với collection.",
+      "minutes": 35,
+      "bodyMarkdown": "## Chọn cấu trúc dữ liệu\n\n`List` giữ thứ tự và có thể chứa trùng. `Set` hữu ích khi cần giá trị duy nhất. `Map` tra cứu theo khóa. Ưu tiên khai báo kiểu như `List<int>` và `Map<String, int>` ở các ranh giới API.\n\n```dart\nList<String> unfinished(\n  List<String> titles, {\n  required Set<String> completed,\n  String query = '',\n}) {\n  final needle = query.trim().toLowerCase();\n  return titles.where((title) {\n    return !completed.contains(title) && title.toLowerCase().contains(needle);\n  }).toList();\n}\n\nvoid main() {\n  const titles = ['Dart', 'Flutter UI', 'Flutter Test'];\n  final pending = unfinished(titles, completed: {'Dart'}, query: ' flutter ');\n  final lengths = {for (final title in pending) title: title.length};\n  print(lengths);\n}\n```\n\nTham số có tên làm rõ ý nghĩa tại chỗ gọi. `required` bắt buộc truyền đối số. `where` và `map` tạo Iterable tính lười. Dùng `toList()` khi cần duyệt lại một kết quả đã chốt. Dùng `List.of(items)..sort(comparator)` nếu muốn sắp xếp trên bản sao. `sort` sửa chính danh sách nhận lời gọi.\n\n### Thực hành\n\nNhận một `List<int>` số phút. Loại số âm, tính tổng bằng `fold(0, (sum, n) => sum + n)` rồi trả record `(total: total, sessions: count)`. Với `[10, -5, 0, 20]`, kết quả là 30 phút và 3 phiên nếu bạn cho phép phiên 0 phút. Thử thêm danh sách rỗng.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Dùng kiểu nào để tra điểm theo ID bài?",
+          "options": [
+            "List<int>",
+            "Set<int>",
+            "Map<String, int>",
+            "String?"
+          ],
+          "answerIndex": 2,
+          "explanation": "Map ánh xạ ID sang một điểm."
+        },
+        {
+          "id": "q2",
+          "question": "Dùng titles.sort() sẽ tác động thế nào?",
+          "options": [
+            "Trả một bản sao và giữ titles",
+            "Sửa titles tại chỗ",
+            "Xóa mọi mục",
+            "Tự loại trùng"
+          ],
+          "answerIndex": 1,
+          "explanation": "List.sort sắp xếp chính danh sách được gọi."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "where và map khác nhau ra sao?",
+          "back": "where giữ mục thỏa điều kiện. map chuyển mỗi mục thành một giá trị khác."
+        },
+        {
+          "id": "fc2",
+          "front": "Khi nào dùng Set?",
+          "back": "Khi cần kiểm tra thành viên hoặc giữ giá trị duy nhất."
+        }
+      ]
+    },
+    {
+      "id": "flutter-02-l03",
+      "title": "Class, enum và dữ liệu bất biến",
+      "summary": "Dựng mô hình Task, tạo bản sao khi đổi trạng thái và lọc theo enum.",
+      "minutes": 40,
+      "bodyMarkdown": "## Mô hình việc học\n\nKhai báo lớp có trường `final` và constructor với tham số có tên. Khi một việc đổi trạng thái, trả về bản sao để các nơi đang đọc giá trị cũ giữ được ảnh chụp trước đó. Trường chứa collection cũng cần xử lý riêng nếu muốn thực sự bất biến.\n\n```dart\nenum TaskFilter { all, open, done }\n\nclass StudyTask {\n  const StudyTask({\n    required this.id,\n    required this.title,\n    this.done = false,\n  });\n\n  final int id;\n  final String title;\n  final bool done;\n\n  StudyTask copyWith({String? title, bool? done}) {\n    return StudyTask(\n      id: id,\n      title: title ?? this.title,\n      done: done ?? this.done,\n    );\n  }\n}\n\nbool matches(StudyTask task, TaskFilter filter) => switch (filter) {\n  TaskFilter.all => true,\n  TaskFilter.open => !task.done,\n  TaskFilter.done => task.done,\n};\n\nvoid main() {\n  const draft = StudyTask(id: 1, title: 'Ôn widget');\n  final completed = draft.copyWith(done: true);\n  print((draft.done, completed.done, matches(completed, TaskFilter.done)));\n}\n```\n\nKết quả là `(false, true, true)`. ID giữ nguyên khi đổi nội dung. `switch` trên enum giúp phân tích tĩnh phát hiện trường hợp thiếu. Record trong dòng `print` gom nhiều giá trị, hữu ích với kết quả cục bộ nhỏ.\n\n### Thực hành\n\nThêm `enum Priority { low, normal, high }` và trường mặc định `Priority.normal`. Sắp các việc chưa xong theo ưu tiên trên một bản sao danh sách. Với một việc đã xong ưu tiên cao và một việc đang mở ưu tiên thấp, bộ lọc đang mở chỉ giữ việc thứ hai.\n\n[Lớp trong Dart](https://dart.dev/language/classes) · [Records](https://dart.dev/language/records)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Khi hoàn thành việc, thuộc tính nào nên giữ nguyên?",
+          "options": [
+            "done",
+            "ID của việc",
+            "Bộ lọc đang dùng",
+            "Vị trí trong mọi danh sách"
+          ],
+          "answerIndex": 1,
+          "explanation": "ID ổn định cho phép nhận diện cùng một việc sau khi thay đổi."
+        },
+        {
+          "id": "q2",
+          "question": "Vì sao switch expression trên enum hữu ích?",
+          "options": [
+            "Bỏ qua mọi trường hợp",
+            "Cho phép analyzer báo thiếu một nhánh",
+            "Luôn ghi ra ổ đĩa",
+            "Tự tạo widget"
+          ],
+          "answerIndex": 1,
+          "explanation": "Mỗi giá trị enum cần một nhánh hoặc nhánh bao phủ phù hợp."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "copyWith giải quyết việc gì?",
+          "back": "Tạo bản sao có vài thuộc tính đổi và giữ các thuộc tính còn lại."
+        },
+        {
+          "id": "fc2",
+          "front": "Tại sao bất biến hữu ích cho UI?",
+          "back": "Thay đổi trở thành giá trị mới, dễ đối chiếu và kiểm thử."
+        }
+      ]
+    }
+  ]
+}

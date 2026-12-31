@@ -1,0 +1,113 @@
+{
+  "packId": "fde-12",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 12
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 12 · AI trong workflow và đường thủ công",
+  "description": "Dự án 1. Thử phân luồng có hỗ trợ và giữ quyền quyết định cho helpdesk.",
+  "lessons": [
+    {
+      "id": "fde-12-l01",
+      "title": "Chọn luật, classifier, retrieval hay LLM",
+      "summary": "Chọn kỹ thuật theo nguồn thông tin và giá sai.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nLuật có ích khi category và mapping ổn định. Classifier học mẫu từ dữ liệu gán nhãn, cần theo dõi lớp hiếm. Retrieval lấy tài liệu liên quan để người dùng đọc hoặc làm căn cứ trả lời. LLM phù hợp diễn đạt và tóm tắt đầu vào đa dạng, cần schema, kiểm nguồn và đo sai. So sánh trên cùng workflow với baseline thủ công.\n\n## Áp dụng vào dự án\n\nKhi ticket có trường category hợp lệ, dùng bảng mapping trước. Với mô tả tự do, thử đề xuất queue và nêu bằng chứng. Với nội dung thiếu hoặc nhạy cảm, tạo hàng xử lý tay. Đo số phút được tiết kiệm sau khi tính thời gian người dùng sửa nhãn.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Khi category đáng tin và mapping ổn định, baseline nào hợp lý?",
+          "options": [
+            "Bảng luật ánh xạ category sang queue",
+            "LLM quyết định toàn bộ",
+            "Dùng latency làm nhãn",
+            "Chọn queue ngẫu nhiên"
+          ],
+          "answerIndex": 0,
+          "explanation": "Mapping trực tiếp dễ đo, tái lập và giúp xác định phần nào đáng thử AI."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi category đáng tin và mapping ổn định, baseline nào hợp lý?",
+          "back": "Bảng luật ánh xạ category sang queue"
+        },
+        {
+          "id": "fc2",
+          "front": "Khi nào classifier cần soi riêng lớp hiếm?",
+          "back": "Mapping trực tiếp dễ đo, tái lập và giúp xác định phần nào đáng thử AI."
+        }
+      ]
+    },
+    {
+      "id": "fde-12-l02",
+      "title": "Thiết kế điểm duyệt và fallback",
+      "summary": "Kiểm soát tác động của đề xuất sai.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nTách đầu ra gợi ý khỏi hành động ghi. Đề xuất có ID, nhãn, lý do, phiên bản và trạng thái; người duyệt thấy dữ kiện được dùng và có thể sửa hoặc bỏ. Hết thời gian, thiếu căn cứ hay lỗi parse đều phải quay về đường thủ công. Giữ trạng thái ticket khi đường hỗ trợ bị tắt.\n\n## Áp dụng vào dự án\n\nĐưa trạng thái pending review vào queue trong dashboard. Khi một ticket đã được đổi queue từ tab khác, kiểm version trước khi ghi. Ghi lại cả ý kiến đề xuất và quyết định cuối để dùng tập đánh giá sau khi được phép.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Khi ticket đã đổi version lúc chờ duyệt thì làm gì?",
+          "options": [
+            "Tiếp tục ghi theo version cũ",
+            "Tự chọn người duyệt khác",
+            "Xóa ticket và nhập lại",
+            "Nạp trạng thái mới và yêu cầu kiểm tra lại đề xuất"
+          ],
+          "answerIndex": 3,
+          "explanation": "Kiểm version khi thực thi bảo vệ cập nhật mới và giữ bất biến audit."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi ticket đã đổi version lúc chờ duyệt thì làm gì?",
+          "back": "Nạp trạng thái mới và yêu cầu kiểm tra lại đề xuất"
+        },
+        {
+          "id": "fc2",
+          "front": "Đường tay nên làm gì khi adapter timeout?",
+          "back": "Kiểm version khi thực thi bảo vệ cập nhật mới và giữ bất biến audit."
+        }
+      ]
+    },
+    {
+      "id": "fde-12-l03",
+      "title": "Lab · Luồng gợi ý và fallback",
+      "summary": "Nộp sơ đồ và bảng sáu ca kiểm, kèm log một thao tác tay.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nTicket thiếu category nhập hàng thủ công. Hai người cùng nhìn thấy đề xuất điều chuyển.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm run lab -- tickets\n```\n\n## Thực hiện\n\n1. Chạy fixture tickets, tìm event missing-category bị từ chối, rồi lấy t102 ở manual queue để diễn tập đề xuất.\n2. Vẽ trạng thái nhận, gợi ý, duyệt, thao tác tay và lỗi. Tạo payload ví dụ có expectedVersion.\n3. Viết các ca hết thời gian, schema lỗi, chỉnh sửa đồng thời và tắt tính năng. Diễn tập bằng workbench và ghi rõ bước mô phỏng.\n\n## Bài nộp\n\nNộp sơ đồ và bảng sáu ca kiểm, kèm log một thao tác tay.\n\n## Điều kiện đạt\n\nĐường tay có thể thao tác khi adapter lỗi. Phê duyệt gọi quyền đúng tenant. Một cập nhật cũ bị phát hiện.\n",
+      "solutionMarkdown": "Fixture từ chối missing-category ở ingestion. T102 là ca đã nhập hợp lệ với category other, có thể dùng làm đầu vào hàng manual trước khi điều chuyển. Việc tiếp nhận ticket thiếu category vào luồng tay là phần cần bổ sung trong bài. Đề xuất queue là dữ liệu riêng. Khi version đổi sau duyệt, từ chối cập nhật và hủy hiệu lực đề xuất cũ. Mở lại ticket theo trạng thái hiện tại.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Luồng xử lý nào phải tiếp tục khi adapter hỏng?",
+          "options": [
+            "Intake và phân luồng tay",
+            "Tự duyệt",
+            "Ghi toàn bộ prompt",
+            "Phát hành đồng loạt"
+          ],
+          "answerIndex": 0,
+          "explanation": "Workflow nghiệp vụ phải giữ hoạt động khi thành phần tùy chọn lỗi."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Luồng xử lý nào phải tiếp tục khi adapter hỏng?",
+          "back": "Intake và phân luồng tay"
+        },
+        {
+          "id": "fc2",
+          "front": "Ghi gì để đánh giá tỉ lệ sửa đề xuất?",
+          "back": "Workflow nghiệp vụ phải giữ hoạt động khi thành phần tùy chọn lỗi."
+        }
+      ]
+    }
+  ]
+}

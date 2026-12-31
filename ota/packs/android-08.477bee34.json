@@ -1,0 +1,148 @@
+{
+  "packId": "android-08",
+  "course": {
+    "id": "android-native",
+    "title": "Lập trình Android native với Kotlin và Jetpack Compose",
+    "chapter": 8
+  },
+  "subject": "Android",
+  "title": "Chương 8 · Đồ án Lịch học cá nhân",
+  "description": "Ghép ứng dụng Android dùng Compose, ViewModel, Room và bộ tiêu chí nghiệm thu.",
+  "lessons": [
+    {
+      "id": "android-08-l01",
+      "title": "Đồ án 1 · Quy tắc và kho Room",
+      "summary": "Chuẩn bị project, viết model và cài đọc/ghi phiên học.",
+      "minutes": 70,
+      "bodyMarkdown": "## Yêu cầu của đồ án\n\nỨng dụng cần tạo phiên có tên và thời lượng 1–240 phút, đánh dấu hoàn thành, lọc, xác nhận xóa và mở lại mà giữ dữ liệu. Bản cơ sở dùng một thiết bị, hoạt động ngoại tuyến và không yêu cầu đăng nhập. Nhánh cần backend có thể mở rộng sau khi triển khai đúng lưu trữ cục bộ.\n\nTạo Empty Activity tên StudyPlanner, dùng package `com.example.studyplanner`, minSdk 23 trở lên. Giữ Compose plugin, BOM và Activity Compose từ template. Bổ sung các thư viện Lifecycle Runtime Compose, ViewModel Compose, ViewModel KTX theo cùng phiên bản Lifecycle. Áp dụng plugin KSP tương thích với toolchain theo hướng dẫn KSP chính thức. Thêm Room runtime/compiler cùng phiên bản. Tạo thư mục schema trong module app qua tùy chọn KSP.\n\n```kotlin\n// Bổ sung vào app/build.gradle.kts. Giữ dependencies của template.\ndependencies {\n    val roomVersion = \"2.8.4\"\n    implementation(\"androidx.room:room-runtime:$roomVersion\")\n    ksp(\"androidx.room:room-compiler:$roomVersion\")\n}\nksp {\n    arg(\"room.schemaLocation\", \"$projectDir/schemas\")\n}\n```\n\nKhai báo hoặc chọn các artifact `androidx.lifecycle:lifecycle-runtime-compose`, `androidx.lifecycle:lifecycle-viewmodel-compose`, `androidx.lifecycle:lifecycle-viewmodel-ktx` bằng version catalog. Dùng một dòng Lifecycle tương thích với nền tảng đã chọn. Room 2.8.x cần API 23 trở lên. Không chạy hai bộ xử lý annotation cho cùng Room compiler.\n\nĐặt đoạn đầu vào `PlannerRules.kt`. Tệp này thuần Kotlin, dùng lại trong unit test.\n\n```kotlin\npackage com.example.studyplanner\n\ndata class Session(\n    val id: Long,\n    val title: String,\n    val minutes: Int,\n    val done: Boolean,\n)\n\ndata class SessionInput(val title: String, val minutes: Int)\n\nenum class SessionFilter { ALL, OPEN, DONE }\n\nfun parseSession(title: String, minutesText: String): SessionInput? {\n    val name = title.trim()\n    val minutes = minutesText.trim().toIntOrNull() ?: return null\n    if (name.isEmpty() || minutes !in 1..240) return null\n    return SessionInput(name, minutes)\n}\n\nfun filterSessions(sessions: List<Session>, filter: SessionFilter): List<Session> =\n    when (filter) {\n        SessionFilter.ALL -> sessions\n        SessionFilter.OPEN -> sessions.filterNot { it.done }\n        SessionFilter.DONE -> sessions.filter { it.done }\n    }\n```\n\nĐặt đoạn sau vào `PlannerDatabase.kt`. Màn hình chỉ đọc model Session ở interface repository. Room có thể phát lại danh sách mới khi DAO ghi.\n\n```kotlin\npackage com.example.studyplanner\n\nimport androidx.room.Dao\nimport androidx.room.Database\nimport androidx.room.Entity\nimport androidx.room.Insert\nimport androidx.room.PrimaryKey\nimport androidx.room.Query\nimport androidx.room.RoomDatabase\nimport kotlinx.coroutines.flow.Flow\nimport kotlinx.coroutines.flow.map\n\n@Entity(tableName = \"sessions\")\ndata class SessionEntity(\n    @PrimaryKey(autoGenerate = true) val id: Long = 0,\n    val title: String,\n    val minutes: Int,\n    val done: Boolean = false,\n)\n\n@Dao\ninterface SessionDao {\n    @Query(\"SELECT * FROM sessions ORDER BY id DESC\")\n    fun observe(): Flow<List<SessionEntity>>\n\n    @Insert\n    suspend fun add(session: SessionEntity)\n\n    @Query(\"UPDATE sessions SET done = :done WHERE id = :id\")\n    suspend fun setDone(id: Long, done: Boolean)\n\n    @Query(\"DELETE FROM sessions WHERE id = :id\")\n    suspend fun delete(id: Long)\n}\n\n@Database(entities = [SessionEntity::class], version = 1, exportSchema = true)\nabstract class PlannerDatabase : RoomDatabase() {\n    abstract fun sessions(): SessionDao\n}\n\ninterface PlannerRepository {\n    fun observe(): Flow<List<Session>>\n    suspend fun add(input: SessionInput)\n    suspend fun setDone(id: Long, done: Boolean)\n    suspend fun delete(id: Long)\n}\n\nclass RoomPlannerRepository(private val dao: SessionDao) : PlannerRepository {\n    override fun observe() = dao.observe().map { rows ->\n        rows.map { Session(it.id, it.title, it.minutes, it.done) }\n    }\n\n    override suspend fun add(input: SessionInput) {\n        dao.add(SessionEntity(title = input.title, minutes = input.minutes))\n    }\n\n    override suspend fun setDone(id: Long, done: Boolean) = dao.setDone(id, done)\n\n    override suspend fun delete(id: Long) = dao.delete(id)\n}\n```\n\n### Thực hành\n\nSo sánh `parseSession(\"  Ôn Kotlin \", \"25\")` với dữ liệu sai như \"0\". Phác thảo đường đi khi tích checkbox: UI → ViewModel → Repository → DAO → Flow → UI. Thử build sau khi gắn MainActivity ở bài tiếp theo. Đồng bộ Gradle và kiểm schema export sau build.\n\n[Room setup](https://developer.android.com/jetpack/androidx/releases/room) · [KSP quickstart](https://kotlinlang.org/docs/ksp-quickstart.html)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Tại sao UI nhận Session thay vì trực tiếp cập nhật SessionEntity?",
+          "options": [
+            "Tách hợp đồng UI khỏi cách lưu dữ liệu Room",
+            "Để tránh dùng Kotlin",
+            "Để số phút không thể kiểm tra",
+            "Để không cần ViewModel"
+          ],
+          "answerIndex": 0,
+          "explanation": "Repository ánh xạ dữ liệu thành model ứng dụng."
+        },
+        {
+          "id": "q2",
+          "question": "Điều gì làm danh sách cập nhật sau khi DAO ghi?",
+          "options": [
+            "Flow của truy vấn Room phát dữ liệu mới",
+            "UI tự tăng số lượng ngẫu nhiên",
+            "Chu kỳ phát hành AAB",
+            "SDK Manager"
+          ],
+          "answerIndex": 0,
+          "explanation": "Room thông báo thay đổi bảng và cập nhật kết quả quan sát."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Kho chính của đồ án là gì?",
+          "back": "Room SQLite cục bộ với bảng phiên học."
+        },
+        {
+          "id": "fc2",
+          "front": "Vì sao để parseSession trong tệp thuần Kotlin?",
+          "back": "Dễ kiểm tra JVM và dùng lại giữa mọi UI gọi quy tắc nhập."
+        }
+      ]
+    },
+    {
+      "id": "android-08-l02",
+      "title": "Đồ án 2 · Nối ViewModel, UI và hành động",
+      "summary": "Lắp màn hình hoàn chỉnh với kiểm lỗi nhập, bộ lọc và xác nhận xóa.",
+      "minutes": 95,
+      "bodyMarkdown": "## Chuẩn bị điểm vào\n\nGiữ package `com.example.studyplanner`. Trong manifest, thêm hoặc hợp nhất thuộc tính `android:name=\".PlannerApplication\"` vào thẻ application có sẵn. Giữ MainActivity launcher của template. Application tạo một database cho cả process. ViewModel nhận repository qua factory; UI cập nhật bằng StateFlow lifecycle-aware.\n\nLưu đoạn sau vào `PlannerViewModel.kt`.\n\n```kotlin\npackage com.example.studyplanner\n\nimport androidx.lifecycle.ViewModel\nimport androidx.lifecycle.viewModelScope\nimport kotlinx.coroutines.CancellationException\nimport kotlinx.coroutines.Job\nimport kotlinx.coroutines.flow.MutableStateFlow\nimport kotlinx.coroutines.flow.asStateFlow\nimport kotlinx.coroutines.flow.update\nimport kotlinx.coroutines.launch\n\ndata class PlannerState(\n    val sessions: List<Session> = emptyList(),\n    val loading: Boolean = true,\n    val readError: Boolean = false,\n    val saving: Boolean = false,\n    val writeError: String? = null,\n    val title: String = \"\",\n    val minutes: String = \"\",\n    val attempted: Boolean = false,\n    val filter: SessionFilter = SessionFilter.ALL,\n)\n\nclass PlannerViewModel(private val repository: PlannerRepository) : ViewModel() {\n    private val mutableState = MutableStateFlow(PlannerState())\n    val state = mutableState.asStateFlow()\n    private var reader: Job? = null\n\n    init {\n        reload()\n    }\n\n    fun reload() {\n        reader?.cancel()\n        mutableState.update { it.copy(loading = true, readError = false) }\n        reader = viewModelScope.launch {\n            try {\n                repository.observe().collect { sessions ->\n                    mutableState.update { it.copy(sessions = sessions, loading = false) }\n                }\n            } catch (cancelled: CancellationException) {\n                throw cancelled\n            } catch (_: Exception) {\n                mutableState.update { it.copy(loading = false, readError = true) }\n            }\n        }\n    }\n\n    fun titleChanged(title: String) = mutableState.update { it.copy(title = title) }\n\n    fun minutesChanged(minutes: String) = mutableState.update { it.copy(minutes = minutes) }\n\n    fun filterChanged(filter: SessionFilter) = mutableState.update { it.copy(filter = filter) }\n\n    fun add() {\n        val current = state.value\n        val input = parseSession(current.title, current.minutes)\n        if (input == null) {\n            mutableState.update { it.copy(attempted = true) }\n            return\n        }\n        write {\n            repository.add(input)\n            mutableState.update {\n                it.copy(title = \"\", minutes = \"\", attempted = false, filter = SessionFilter.ALL)\n            }\n        }\n    }\n\n    fun setDone(id: Long, done: Boolean) = write { repository.setDone(id, done) }\n\n    fun delete(id: Long) = write { repository.delete(id) }\n\n    private fun write(action: suspend () -> Unit) {\n        val current = state.value\n        if (current.loading || current.readError || current.saving) return\n        mutableState.update { it.copy(saving = true, writeError = null) }\n        viewModelScope.launch {\n            try {\n                action()\n            } catch (cancelled: CancellationException) {\n                throw cancelled\n            } catch (_: Exception) {\n                mutableState.update { it.copy(writeError = \"Không lưu được. Hãy thử lại.\") }\n            } finally {\n                mutableState.update { it.copy(saving = false) }\n            }\n        }\n    }\n}\n```\n\nThay `MainActivity.kt` bằng mã dưới. Màn dùng một LazyColumn bao gồm form và danh sách để hỗ trợ màn nhỏ lẫn bàn phím. Với app sản phẩm, tách màn theo route và đưa chuỗi ra resources khi phạm vi màn tăng.\n\n```kotlin\npackage com.example.studyplanner\n\nimport android.app.Application\nimport android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.activity.enableEdgeToEdge\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.lazy.LazyColumn\nimport androidx.compose.foundation.lazy.items\nimport androidx.compose.foundation.text.KeyboardOptions\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\nimport androidx.compose.runtime.saveable.rememberSaveable\nimport androidx.compose.ui.Alignment\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.semantics.contentDescription\nimport androidx.compose.ui.semantics.semantics\nimport androidx.compose.ui.text.input.KeyboardType\nimport androidx.compose.ui.unit.dp\nimport androidx.lifecycle.compose.collectAsStateWithLifecycle\nimport androidx.lifecycle.viewmodel.compose.viewModel\nimport androidx.lifecycle.viewmodel.initializer\nimport androidx.lifecycle.viewmodel.viewModelFactory\nimport androidx.room.Room\n\nclass PlannerApplication : Application() {\n    val repository: PlannerRepository by lazy {\n        val database = Room.databaseBuilder(this, PlannerDatabase::class.java, \"study-planner.db\")\n            .build()\n        RoomPlannerRepository(database.sessions())\n    }\n}\n\nclass MainActivity : ComponentActivity() {\n    override fun onCreate(savedInstanceState: Bundle?) {\n        super.onCreate(savedInstanceState)\n        enableEdgeToEdge()\n        val repository = (application as PlannerApplication).repository\n        val factory = viewModelFactory { initializer { PlannerViewModel(repository) } }\n        setContent {\n            MaterialTheme {\n                val model: PlannerViewModel = viewModel(factory = factory)\n                val state by model.state.collectAsStateWithLifecycle()\n                Scaffold { insets ->\n                    PlannerScreen(state, model, Modifier.padding(insets).imePadding())\n                }\n            }\n        }\n    }\n}\n\n@OptIn(ExperimentalLayoutApi::class)\n@Composable\nprivate fun PlannerScreen(\n    state: PlannerState,\n    model: PlannerViewModel,\n    modifier: Modifier = Modifier,\n) {\n    val enabled = !state.saving && !state.loading && !state.readError\n    val visible = filterSessions(state.sessions, state.filter)\n    val invalidTitle = state.attempted && state.title.isBlank()\n    val invalidMinutes = state.attempted &&\n        (state.minutes.trim().toIntOrNull()?.let { it in 1..240 } != true)\n    var deleting by rememberSaveable { mutableStateOf<Long?>(null) }\n    val selection = state.sessions.firstOrNull { it.id == deleting }\n\n    LazyColumn(\n        modifier = modifier.fillMaxSize(),\n        contentPadding = PaddingValues(16.dp),\n        verticalArrangement = Arrangement.spacedBy(10.dp),\n    ) {\n        item {\n            Text(\"Lịch học cá nhân\", style = MaterialTheme.typography.headlineMedium)\n        }\n        item {\n            OutlinedTextField(\n                value = state.title,\n                onValueChange = model::titleChanged,\n                enabled = enabled,\n                label = { Text(\"Tên phiên học\") },\n                isError = invalidTitle,\n                singleLine = true,\n                modifier = Modifier.fillMaxWidth(),\n            )\n            if (invalidTitle) Text(\"Nhập tên phiên học.\")\n        }\n        item {\n            OutlinedTextField(\n                value = state.minutes,\n                onValueChange = model::minutesChanged,\n                enabled = enabled,\n                label = { Text(\"Số phút\") },\n                isError = invalidMinutes,\n                singleLine = true,\n                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),\n                modifier = Modifier.fillMaxWidth(),\n            )\n            if (invalidMinutes) Text(\"Số phút phải từ 1 đến 240.\")\n        }\n        item {\n            Button(onClick = model::add, enabled = enabled) { Text(\"Thêm phiên\") }\n            if (state.saving) Text(\"Đang lưu…\")\n            state.writeError?.let { Text(it, color = MaterialTheme.colorScheme.error) }\n        }\n        item {\n            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {\n                val labels = listOf(\n                    SessionFilter.ALL to \"Tất cả\",\n                    SessionFilter.OPEN to \"Đang mở\",\n                    SessionFilter.DONE to \"Đã xong\",\n                )\n                for ((filter, label) in labels) {\n                    FilterChip(\n                        selected = state.filter == filter,\n                        onClick = { model.filterChanged(filter) },\n                        label = { Text(label) },\n                    )\n                }\n            }\n        }\n        if (state.loading) item { CircularProgressIndicator() }\n        if (state.readError) item {\n            Text(\"Không đọc được các phiên học.\")\n            TextButton(onClick = model::reload) { Text(\"Thử lại\") }\n        }\n        if (!state.loading && !state.readError && visible.isEmpty()) item {\n            Text(\"Không có phiên học trong mục này.\")\n        }\n        items(visible, key = { it.id }) { session ->\n            Row(verticalAlignment = Alignment.CenterVertically) {\n                val checkboxLabel = \"Hoàn thành ${session.title}\"\n                Checkbox(\n                    checked = session.done,\n                    enabled = enabled,\n                    onCheckedChange = { model.setDone(session.id, it) },\n                    modifier = Modifier.semantics { contentDescription = checkboxLabel },\n                )\n                Column(Modifier.weight(1f)) {\n                    Text(session.title, style = MaterialTheme.typography.titleMedium)\n                    Text(\"${session.minutes} phút\")\n                }\n                TextButton(onClick = { deleting = session.id }, enabled = enabled) {\n                    Text(\"Xóa\")\n                }\n            }\n        }\n    }\n\n    if (selection != null) {\n        AlertDialog(\n            onDismissRequest = { deleting = null },\n            title = { Text(\"Xóa phiên học?\") },\n            text = { Text(selection.title) },\n            confirmButton = {\n                TextButton(onClick = {\n                    deleting = null\n                    model.delete(selection.id)\n                }, enabled = enabled) { Text(\"Xóa\") }\n            },\n            dismissButton = {\n                TextButton(onClick = { deleting = null }) { Text(\"Hủy\") }\n            },\n        )\n    }\n}\n```\n\n### Chạy thử\n\n1. Bấm Run, kiểm tra lần đầu có trạng thái rỗng.\n2. Bấm Thêm phiên với tên trắng và phút 0. Kiểm tra hai lỗi nhập.\n3. Tạo “Ôn Compose” 25 phút và “Luyện Room” 40 phút. Đánh dấu mục đầu đã xong, chuyển giữa ba bộ lọc.\n4. Bấm Xóa rồi Hủy. Lặp lại và xác nhận. Dữ liệu còn lại phải đúng.\n5. Force-stop app lab, mở lại và kiểm tra dữ liệu vẫn nằm trên thiết bị. Bật chế độ máy bay rồi thêm mục mới để xác minh đồ án làm việc không cần mạng.\n\nĐiều kiện nghiệm thu khi lỗi ghi: form giữ bản nhập, UI báo lỗi và không thêm bản ghi giả. Khi lỗi đọc, tạm khóa ghi đến khi tải lại thành công. Bản nháp của ViewModel sống qua xoay máy, còn bài mở rộng dùng SavedStateHandle nếu cần lưu bản nháp nhỏ qua process death.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Khi insert thất bại, UI nên làm gì?",
+          "options": [
+            "Giữ bản nháp, báo lỗi và cho thử lại",
+            "Xóa form và báo thành công",
+            "Luôn làm trống DB",
+            "Đổi sang trạng thái đã hoàn thành"
+          ],
+          "answerIndex": 0,
+          "explanation": "Mã chỉ xóa form sau khi ghi thành công."
+        },
+        {
+          "id": "q2",
+          "question": "Vì sao Application giữ một DB instance?",
+          "options": [
+            "Để các màn dùng chung kho trong process",
+            "Để tạo một file DB mỗi recomposition",
+            "Để app buộc cần mạng",
+            "Để biến DAO thành Activity"
+          ],
+          "answerIndex": 0,
+          "explanation": "Instance ở phạm vi ứng dụng phù hợp cho database dùng chung."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Cờ saving ngăn điều gì?",
+          "back": "Ghi chồng lấn hoặc vô tình gửi lại khi tác vụ trước chưa hoàn thành."
+        },
+        {
+          "id": "fc2",
+          "front": "Tại sao dùng imePadding?",
+          "back": "Chừa không gian cho bàn phím để các điều khiển còn truy cập được."
+        }
+      ]
+    },
+    {
+      "id": "android-08-l03",
+      "title": "Đồ án 3 · Kiểm thử, bàn giao và rubric",
+      "summary": "Chạy test, kiểm chứng lưu dữ liệu trên thiết bị và chấm bài theo tiêu chí.",
+      "minutes": 65,
+      "bodyMarkdown": "## Kiểm thử tự động\n\nĐặt mã sau vào `app/src/test/java/com/example/studyplanner/PlannerRulesTest.kt`. Nếu dự án chưa khai báo JUnit 4 thì thêm `testImplementation(\"junit:junit:4.13.2\")`.\n\n```kotlin\npackage com.example.studyplanner\n\nimport org.junit.Assert.assertEquals\nimport org.junit.Assert.assertNull\nimport org.junit.Test\n\nclass PlannerRulesTest {\n    @Test\n    fun parsesTitleAndMinutes() {\n        assertEquals(SessionInput(\"Ôn Android\", 25), parseSession(\"  Ôn Android \", \" 25 \"))\n        assertEquals(SessionInput(\"Một phút\", 1), parseSession(\"Một phút\", \"1\"))\n        assertEquals(SessionInput(\"Bốn giờ\", 240), parseSession(\"Bốn giờ\", \"240\"))\n        assertNull(parseSession(\" \", \"25\"))\n        for (invalid in listOf(\"\", \"0\", \"241\", \"-3\", \"2.5\", \"999999999999\")) {\n            assertNull(parseSession(\"Compose\", invalid))\n        }\n    }\n\n    @Test\n    fun filtersWithoutDeletingSessions() {\n        val sessions = listOf(\n            Session(1, \"Room\", 20, done = false),\n            Session(2, \"Kotlin\", 30, done = true),\n        )\n        assertEquals(listOf(1L), filterSessions(sessions, SessionFilter.OPEN).map { it.id })\n        assertEquals(listOf(2L), filterSessions(sessions, SessionFilter.DONE).map { it.id })\n        assertEquals(sessions, filterSessions(sessions, SessionFilter.ALL))\n        assertEquals(emptyList<Session>(), filterSessions(emptyList(), SessionFilter.DONE))\n    }\n}\n```\n\n```sh\n./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug\n```\n\nDùng APK ở `app/build/outputs/apk/debug/` cho lượt bàn giao thử. Tách kiểm thử thuần Kotlin với kiểm thử Room và Compose trên thiết bị. Unit test bên trên chứng minh parser và lọc. Nó chưa chứng minh vòng đời, migration hay lưu bền. Lập bằng chứng cho các mục đó bằng test Room, kiểm thử UI hoặc thao tác tay có ghi lại.\n\n## Ma trận nghiệm thu\n\n| Mục | Điểm | Bằng chứng |\n| --- | ---: | --- |\n| Nghiệp vụ | 30 | Nhập hợp lệ, toggle, lọc, xóa có xác nhận. |\n| Lưu dữ liệu | 25 | Mở lại sau force-stop, dùng được offline, lỗi ghi giữ draft. |\n| Kiến trúc | 15 | UI → ViewModel → Repository → DAO, DAO phát Flow, tránh block Main. |\n| UI và trợ năng | 15 | Màn nhỏ, bàn phím, chữ lớn, nhãn hành động rõ. |\n| Kiểm thử và bàn giao | 15 | Unit tests, ma trận thiết bị, APK, README và lệnh tái tạo. |\n\n### Nâng cấp tự chọn\n\nThêm màn chi tiết bằng Navigation 3, truyền ID. Viết migration khi thêm ngày hẹn. Thêm tùy chọn sắp xếp vào DataStore. Nếu thêm dữ liệu qua API, dùng Room làm nguồn UI và kiểm thử cache còn nguyên khi mất mạng.\n\n### Bài nộp\n\nNộp mã, APK debug hoặc AAB ký cho kênh thử nội bộ, kết quả test, và ghi chú về đích đã chạy. Trình bày một ca lỗi bạn đã tái hiện và cách đối chiếu bản sửa. Nếu chưa chạy một đích nào, ghi rõ đích đó chưa xác minh.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Cách kiểm tra lưu bền phù hợp là gì?",
+          "options": [
+            "Ghi, đóng hoặc force-stop, mở lại và đối chiếu",
+            "Chỉ nhìn Text hiện lúc đang mở app",
+            "Chỉ chạy linter",
+            "Tải lại website Studi"
+          ],
+          "answerIndex": 0,
+          "explanation": "Mở lại kiểm chứng dữ liệu trên thiết bị đã được lưu."
+        },
+        {
+          "id": "q2",
+          "question": "Unit test được cung cấp xác minh phần nào?",
+          "options": [
+            "Parser và bộ lọc Kotlin",
+            "Mọi tính năng Room và UI trên tất cả thiết bị",
+            "Play App Signing",
+            "Khả năng kết nối API production"
+          ],
+          "answerIndex": 0,
+          "explanation": "Unit test thuần Kotlin không dùng database hay framework UI."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Artifact thử nghiệm cơ bản của đồ án là gì?",
+          "back": "APK debug có thể cài lên thiết bị thử."
+        },
+        {
+          "id": "fc2",
+          "front": "Khi thêm ngày hẹn vào bảng cần nghĩ tới gì?",
+          "back": "Cập nhật schema, migration giữ dữ liệu và test nâng cấp từ bản cũ."
+        }
+      ]
+    }
+  ]
+}

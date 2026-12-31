@@ -1,0 +1,396 @@
+{
+  "contentVersion": "2026-12-31T07:53:53.497Z",
+  "minAppVersion": "1.0.0",
+  "packs": {
+    "android-01": {
+      "hash": "50649de1ea30cf623ec18e4825c2bac1d152fa27411728d8fb553fb9056cb56a",
+      "url": "./ota/packs/android-01.50649de1.json",
+      "sizeBytes": 12268
+    },
+    "android-02": {
+      "hash": "1ffa708380f52586ee5bbd545ef4026c5c610f601ea251d63ecc21c2368c4ea2",
+      "url": "./ota/packs/android-02.1ffa7083.json",
+      "sizeBytes": 10501
+    },
+    "android-03": {
+      "hash": "1700f23f49fc3a5bc4c8e6bc4f21421829b7c0134dacf2f501a7795df9e70938",
+      "url": "./ota/packs/android-03.1700f23f.json",
+      "sizeBytes": 11589
+    },
+    "android-04": {
+      "hash": "6c0a05e6e092e072d4e8a5f39e81fa46807297f77e76a0d0187a272a9fa43426",
+      "url": "./ota/packs/android-04.6c0a05e6.json",
+      "sizeBytes": 11739
+    },
+    "android-05": {
+      "hash": "2eff415798e5d838b2a96d4b6f9f979afdd5ca3889861410af5b6ce8e491a6df",
+      "url": "./ota/packs/android-05.2eff4157.json",
+      "sizeBytes": 12609
+    },
+    "android-06": {
+      "hash": "c4d68d5284443b4310194813fe83a37dcc839e6ee231fe62278ca5847c3b88bd",
+      "url": "./ota/packs/android-06.c4d68d52.json",
+      "sizeBytes": 11900
+    },
+    "android-07": {
+      "hash": "6be8c1daf970440f3eeaeecfe524bf0a6da2f7905a650c2a8147316fd5a6bf5a",
+      "url": "./ota/packs/android-07.6be8c1da.json",
+      "sizeBytes": 11601
+    },
+    "android-08": {
+      "hash": "477bee348f5258af4ff6ac5e9eeac23810768b413cbb7af572eb2688fc2fecc1",
+      "url": "./ota/packs/android-08.477bee34.json",
+      "sizeBytes": 25329
+    },
+    "english-01": {
+      "hash": "88175a6969362556d908c4c8978b454103b1234db1861b7a068dec26e6900234",
+      "url": "./ota/packs/english-01.88175a69.json",
+      "sizeBytes": 309918
+    },
+    "english-02": {
+      "hash": "4716da2b89cc89c79b0a1dd4143ea5e57f939bea32cc2f099d6fd7e9045b21e9",
+      "url": "./ota/packs/english-02.4716da2b.json",
+      "sizeBytes": 264614
+    },
+    "english-03": {
+      "hash": "1c31a05343668eb7c1b426dd473fffc1d9f21089d5af69796171d4bba5c4bb13",
+      "url": "./ota/packs/english-03.1c31a053.json",
+      "sizeBytes": 291631
+    },
+    "english-04": {
+      "hash": "62265b1ddcc93f26dc892a5e08b7696b4002c13ca5200198e4827ab79f3b4899",
+      "url": "./ota/packs/english-04.62265b1d.json",
+      "sizeBytes": 308616
+    },
+    "english-05": {
+      "hash": "5d9703f3a36a1eae4766a0d3bfcda26b959001410aa8721f50a08fb41116c58c",
+      "url": "./ota/packs/english-05.5d9703f3.json",
+      "sizeBytes": 295739
+    },
+    "english-06": {
+      "hash": "01a74b3ac461e8cc8e65cfce46a34eadb94a7fa613a15240456ac7088db027e4",
+      "url": "./ota/packs/english-06.01a74b3a.json",
+      "sizeBytes": 222469
+    },
+    "english-07": {
+      "hash": "646bb540fbfba3890c3a2fad5be78e9006a31c48e95fb4eeef4914e4ac038a7c",
+      "url": "./ota/packs/english-07.646bb540.json",
+      "sizeBytes": 310222
+    },
+    "english-08": {
+      "hash": "c47b1e2ac5f8a5d1ec7ecace30926a6e7b1bb02fe799d4babab35360c5dcc03f",
+      "url": "./ota/packs/english-08.c47b1e2a.json",
+      "sizeBytes": 323279
+    },
+    "fde-01": {
+      "hash": "7cd6ccb20499a09bf59a23cbb85148b4d49d04a2deef02e8aa5430609cdd1051",
+      "url": "./ota/packs/fde-01.7cd6ccb2.json",
+      "sizeBytes": 112371
+    },
+    "fde-02": {
+      "hash": "8bfbeebf747afcd973544f0328284c82afc26b4958e5783c33293061c95c12b1",
+      "url": "./ota/packs/fde-02.8bfbeebf.json",
+      "sizeBytes": 95139
+    },
+    "fde-03": {
+      "hash": "5da8a1b3417f39f42da4c3baab2acb010839604bd917bfd356ca73085c357dca",
+      "url": "./ota/packs/fde-03.5da8a1b3.json",
+      "sizeBytes": 121662
+    },
+    "fde-04": {
+      "hash": "3ffc9db5b9f6ab8f35d00ba141a698f2bd82a0c02327457a4c2fbebb3f531ce6",
+      "url": "./ota/packs/fde-04.3ffc9db5.json",
+      "sizeBytes": 204717
+    },
+    "fde-05": {
+      "hash": "646de4ab1f2fc36c6bc3061828a325b1f5ae567b559cbc7349076a248da7d1c7",
+      "url": "./ota/packs/fde-05.646de4ab.json",
+      "sizeBytes": 183121
+    },
+    "fde-06": {
+      "hash": "ccef54db5434dc59bbadc1fbf44060f5f2b612b097b47ad4951c1fd5ed399737",
+      "url": "./ota/packs/fde-06.ccef54db.json",
+      "sizeBytes": 146114
+    },
+    "fde-07": {
+      "hash": "4e273ac2f5cc11bdcfe9f56fd11a8f2f4287dde368b0ab84db9b791e93d8f51d",
+      "url": "./ota/packs/fde-07.4e273ac2.json",
+      "sizeBytes": 125423
+    },
+    "fde-08": {
+      "hash": "8e63418c9e53892d3b411bbe7c10c67e00c4486a334ad364181ea669b8f57091",
+      "url": "./ota/packs/fde-08.8e63418c.json",
+      "sizeBytes": 6871
+    },
+    "fde-09": {
+      "hash": "1f7be8934f07e6a18607b046dca8f0d2ada8ecc64f4e444b3ffde80921d1f13a",
+      "url": "./ota/packs/fde-09.1f7be893.json",
+      "sizeBytes": 8294
+    },
+    "fde-10": {
+      "hash": "b6f809c0e8017a9eaaf11bdc67b333f0034df9467353625c255c9fd0dc3f6f7f",
+      "url": "./ota/packs/fde-10.b6f809c0.json",
+      "sizeBytes": 6333
+    },
+    "fde-11": {
+      "hash": "435c53d0639278ffde62d505d50141a7456d6cc8536c36928ea358da5bb90ec6",
+      "url": "./ota/packs/fde-11.435c53d0.json",
+      "sizeBytes": 8023
+    },
+    "fde-12": {
+      "hash": "c538049c2d656dc461b4394996b1db7c068f0d9b0a2665cc81d1b7f9bda4cf5c",
+      "url": "./ota/packs/fde-12.c538049c.json",
+      "sizeBytes": 7202
+    },
+    "fde-13": {
+      "hash": "94a84e7167a47c3874273e33686513e69741a95cef61758c09986f1fdec4506b",
+      "url": "./ota/packs/fde-13.94a84e71.json",
+      "sizeBytes": 6323
+    },
+    "fde-14": {
+      "hash": "4616e5906853430776c146f6a6d1e0ad64c4cfeac2e3ca26f28e52f80d98dff9",
+      "url": "./ota/packs/fde-14.4616e590.json",
+      "sizeBytes": 6565
+    },
+    "fde-15": {
+      "hash": "d656da682dcaaaba99ed8ad2112e383547d129e037ccb0642d85752a276144b9",
+      "url": "./ota/packs/fde-15.d656da68.json",
+      "sizeBytes": 6636
+    },
+    "fde-16": {
+      "hash": "7e703d8ab097d1d28043483a47df8b9ffa5bded5881cad9907692bd4f416a418",
+      "url": "./ota/packs/fde-16.7e703d8a.json",
+      "sizeBytes": 7615
+    },
+    "fde-17": {
+      "hash": "5762a79907f5e556ad9abd2e4b99412a28db8171375a38f83eee5c1e48a15e7f",
+      "url": "./ota/packs/fde-17.5762a799.json",
+      "sizeBytes": 10268
+    },
+    "fde-18": {
+      "hash": "9cca00a704d8cdbcc63ff6394aeea9422a7384bf5cc38fb9041d6197db4ca3d4",
+      "url": "./ota/packs/fde-18.9cca00a7.json",
+      "sizeBytes": 7992
+    },
+    "fde-19": {
+      "hash": "634d8efa83e3363569144a3faf5bb6344b9df32c55a5ee6b2a9b224cdd003e2c",
+      "url": "./ota/packs/fde-19.634d8efa.json",
+      "sizeBytes": 11191
+    },
+    "fde-20": {
+      "hash": "beff45d70146b40769199cea3404681ead1c130df7734c4ac92955e8132aabea",
+      "url": "./ota/packs/fde-20.beff45d7.json",
+      "sizeBytes": 7378
+    },
+    "fde-21": {
+      "hash": "737b2c5ff50db38a432b803b47c10e63530e5bcc1867a83b90aac4e18fa71b90",
+      "url": "./ota/packs/fde-21.737b2c5f.json",
+      "sizeBytes": 10834
+    },
+    "fde-22": {
+      "hash": "57aac958b548e6d992f079355ce4e347ff54050d0551d7c988f4195cb6dda2a9",
+      "url": "./ota/packs/fde-22.57aac958.json",
+      "sizeBytes": 18760
+    },
+    "fde-23": {
+      "hash": "f5cd6d39a04ca44526defc08b46cf9eb07d27039c17324a9255bb8c56f3d1e6f",
+      "url": "./ota/packs/fde-23.f5cd6d39.json",
+      "sizeBytes": 6766
+    },
+    "fde-24": {
+      "hash": "793dc8ac2162f137b4e99e78746ec94d4293b7ba075c2d59c41848c24d4a4fd6",
+      "url": "./ota/packs/fde-24.793dc8ac.json",
+      "sizeBytes": 6840
+    },
+    "fde-25": {
+      "hash": "30f6712e257ccee71f0834607e41e5fdd612a775611f796bf996bd941577da3c",
+      "url": "./ota/packs/fde-25.30f6712e.json",
+      "sizeBytes": 6375
+    },
+    "fde-26": {
+      "hash": "8a3bd76189927f476700bdf5da51bfc803315b0f5ad5678ef1874a0719046671",
+      "url": "./ota/packs/fde-26.8a3bd761.json",
+      "sizeBytes": 7903
+    },
+    "fde-27": {
+      "hash": "01a25ef555f7cdcd18e42c449f83e89b748ba1477f54266bed5bcb090da6f945",
+      "url": "./ota/packs/fde-27.01a25ef5.json",
+      "sizeBytes": 6915
+    },
+    "fde-28": {
+      "hash": "9d7f8e6fe4091314ed3d3bced43ddd89bf6c46be010514f65aaa25623e4cede4",
+      "url": "./ota/packs/fde-28.9d7f8e6f.json",
+      "sizeBytes": 7513
+    },
+    "fde-29": {
+      "hash": "1b1a2bad88f26b8f752edf34cd06be62ead38fb9cec63a1f8c167e7dc3f0c25a",
+      "url": "./ota/packs/fde-29.1b1a2bad.json",
+      "sizeBytes": 11441
+    },
+    "fde-30": {
+      "hash": "6950d63eb9d44a90b7b34ea7a49f1abd1325e65ca65e3242c351cd9881c6b8ab",
+      "url": "./ota/packs/fde-30.6950d63e.json",
+      "sizeBytes": 11476
+    },
+    "fde-31": {
+      "hash": "8251af269dbc4941e0369908bf5765e8ecf2e0d3b6b1dcaf3cfb9d8f500f9670",
+      "url": "./ota/packs/fde-31.8251af26.json",
+      "sizeBytes": 6514
+    },
+    "fde-32": {
+      "hash": "8994814d7580b67843b2e262cc2212abd2d6793b7ee73551965831ec0efbb0bd",
+      "url": "./ota/packs/fde-32.8994814d.json",
+      "sizeBytes": 7852
+    },
+    "fde-33": {
+      "hash": "a7b6d13a18915fd82f07d148c7caa0691afddab675b5d431d92666ff22aa79be",
+      "url": "./ota/packs/fde-33.a7b6d13a.json",
+      "sizeBytes": 7306
+    },
+    "fde-34": {
+      "hash": "4d88e7e92fe6d77f7942c9ec25b0a314c0323db713a7109a3ea41f3efd14e5ab",
+      "url": "./ota/packs/fde-34.4d88e7e9.json",
+      "sizeBytes": 6658
+    },
+    "fde-35": {
+      "hash": "55f8650df47d3f98060d51b806014e311e466dfec5f802fbd760770b8af1db2d",
+      "url": "./ota/packs/fde-35.55f8650d.json",
+      "sizeBytes": 6749
+    },
+    "fde-36": {
+      "hash": "a0c3b95032e0ec35deded8bfbfa31028d3e784ffcf9bd733f5aa50c738eec84a",
+      "url": "./ota/packs/fde-36.a0c3b950.json",
+      "sizeBytes": 10685
+    },
+    "flutter-01": {
+      "hash": "9741a8dffac93d73e294445451349aea4e95267018052344c253f3ff48b712be",
+      "url": "./ota/packs/flutter-01.9741a8df.json",
+      "sizeBytes": 10816
+    },
+    "flutter-02": {
+      "hash": "8510179e3ff9c9dcffc16186bcf2468adfa02641991f4cdb5681c2666282206a",
+      "url": "./ota/packs/flutter-02.8510179e.json",
+      "sizeBytes": 9849
+    },
+    "flutter-03": {
+      "hash": "aef0c8bbaaffabb2c4160df29ebfb1c5a6d3a242c0ec2c11284a4552810ef22b",
+      "url": "./ota/packs/flutter-03.aef0c8bb.json",
+      "sizeBytes": 10594
+    },
+    "flutter-04": {
+      "hash": "697daa13973704620b30744bd62c9f965bfc35f9e538eeec5da5fd1471d77adf",
+      "url": "./ota/packs/flutter-04.697daa13.json",
+      "sizeBytes": 10974
+    },
+    "flutter-05": {
+      "hash": "538ab2d32cb461deb9902583053a69beb75e614ff8698e80dfaff8647ab79cd3",
+      "url": "./ota/packs/flutter-05.538ab2d3.json",
+      "sizeBytes": 11659
+    },
+    "flutter-06": {
+      "hash": "16d71f7d34542eb0cc86cca6742b1aacb2bbdbc70da68468a376be6c8f950b22",
+      "url": "./ota/packs/flutter-06.16d71f7d.json",
+      "sizeBytes": 11024
+    },
+    "flutter-07": {
+      "hash": "22d114918696c753d8501a0d2ec0b43e617088fff3589e384d5078f8ce8e9249",
+      "url": "./ota/packs/flutter-07.22d11491.json",
+      "sizeBytes": 13659
+    },
+    "flutter-08": {
+      "hash": "90e489751b8f88628d9b6bee3e0657b6c380ab9d1559d4ec19d18a54dce2abc1",
+      "url": "./ota/packs/flutter-08.90e48975.json",
+      "sizeBytes": 11243
+    },
+    "flutter-09": {
+      "hash": "c2fce2be26c08b54c1e6fc0b92aea18ed9f220ed453f467601025fa432008745",
+      "url": "./ota/packs/flutter-09.c2fce2be.json",
+      "sizeBytes": 11992
+    },
+    "flutter-10": {
+      "hash": "352afacf5516976944e71abb0fbd9cbecbc1616ef6eca79fe38ec5b233fae2cf",
+      "url": "./ota/packs/flutter-10.352afacf.json",
+      "sizeBytes": 25822
+    },
+    "ios-01": {
+      "hash": "bf6db56ca57b5e7f0995d90d0f9878b03a3356822c3be0cefabfb4d07ab07e56",
+      "url": "./ota/packs/ios-01.bf6db56c.json",
+      "sizeBytes": 11101
+    },
+    "ios-02": {
+      "hash": "2364daf3f3895c47da0bca475118c4ecd4dbc2b747e1d773d4e7df5e42dd66df",
+      "url": "./ota/packs/ios-02.2364daf3.json",
+      "sizeBytes": 10555
+    },
+    "ios-03": {
+      "hash": "1225702a4b78de0fa083f75926be21e8235055ba3ab1ecf054ffc951cd9a7561",
+      "url": "./ota/packs/ios-03.1225702a.json",
+      "sizeBytes": 11716
+    },
+    "ios-04": {
+      "hash": "7e05e8aebc59e2de1c285dce21c80578ad09b31689191532b311266af9ecfefb",
+      "url": "./ota/packs/ios-04.7e05e8ae.json",
+      "sizeBytes": 11694
+    },
+    "ios-05": {
+      "hash": "3732b4159fe000a9e902874833ff8bf8c12c3b1e1027664c3cbf7eb638bd663b",
+      "url": "./ota/packs/ios-05.3732b415.json",
+      "sizeBytes": 12431
+    },
+    "ios-06": {
+      "hash": "6df908908ef17b8c7baac6c19a462deaeddff9800bdba730c8e20d4aaf6ade8e",
+      "url": "./ota/packs/ios-06.6df90890.json",
+      "sizeBytes": 12284
+    },
+    "ios-07": {
+      "hash": "8fcb1e9662b2cbad3e019d0bbf40ec4cfbe00f6d7b516d4faba263a507c61f67",
+      "url": "./ota/packs/ios-07.8fcb1e96.json",
+      "sizeBytes": 11655
+    },
+    "ios-08": {
+      "hash": "8c267d1d627997b44e9c9b5cf1e346df655cf596e8436b90d0def1dc18853270",
+      "url": "./ota/packs/ios-08.8c267d1d.json",
+      "sizeBytes": 21560
+    },
+    "react-native-01": {
+      "hash": "108e408773456bab3d6364ddec0eb54976fe5e639eca4f8d189f323a7fefc67e",
+      "url": "./ota/packs/react-native-01.108e4087.json",
+      "sizeBytes": 11342
+    },
+    "react-native-02": {
+      "hash": "7180c7f498fb0b54084bbe4d59bacaf345307305abad43c67706df92e69f0671",
+      "url": "./ota/packs/react-native-02.7180c7f4.json",
+      "sizeBytes": 11115
+    },
+    "react-native-03": {
+      "hash": "7eb0008529276d4daa0f305e56d4764abc2eb0963f4e87ad4eef0f7a57e06503",
+      "url": "./ota/packs/react-native-03.7eb00085.json",
+      "sizeBytes": 11299
+    },
+    "react-native-04": {
+      "hash": "f7fd4f09fbce17108b16479d4a8c7f840c3ed4a209c6183f0737a66ed49a10a7",
+      "url": "./ota/packs/react-native-04.f7fd4f09.json",
+      "sizeBytes": 11957
+    },
+    "react-native-05": {
+      "hash": "3803419793d09ddcd41490c757362e7e78cb3b5e663c2db6abd98259a033694f",
+      "url": "./ota/packs/react-native-05.38034197.json",
+      "sizeBytes": 12167
+    },
+    "react-native-06": {
+      "hash": "549dd6c2b9ec96f02962bd100f211614e7485ae834319f3246a7862494d312e1",
+      "url": "./ota/packs/react-native-06.549dd6c2.json",
+      "sizeBytes": 11878
+    },
+    "react-native-07": {
+      "hash": "ffff19a9a105b04cf080e16234f2e14f4dadcf940097a0ae33be185a86c9def1",
+      "url": "./ota/packs/react-native-07.ffff19a9.json",
+      "sizeBytes": 12015
+    },
+    "react-native-08": {
+      "hash": "d0759a03cc571cfe43ea0642a7a83c06d3ff0587014a3dc0e17fad038caa964a",
+      "url": "./ota/packs/react-native-08.d0759a03.json",
+      "sizeBytes": 26259
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "packId": "ios-05",
+  "course": {
+    "id": "ios-native",
+    "title": "Lập trình iOS native với Swift và SwiftUI",
+    "chapter": 5
+  },
+  "subject": "iOS",
+  "title": "Chương 5 · HTTP, SwiftData và offline-first",
+  "description": "Lấy dữ liệu bằng URLSession, lưu có schema và quản lý cache cục bộ.",
+  "lessons": [
+    {
+      "id": "ios-05-l01",
+      "title": "URLSession, Codable và lỗi mạng",
+      "summary": "Tải JSON, kiểm tra HTTP response và đưa dữ liệu vào model có kiểu.",
+      "minutes": 55,
+      "bodyMarkdown": "## Lớp mạng nhận và kiểm tra dữ liệu\n\nDùng HTTPS với URLSession. `URLSession.data(for:)` trả cả dữ liệu và response. Kiểm tra status trước khi decode. DTO có thể khác model trên màn hình. Chuyển đổi và xác thực ở lớp dữ liệu, để UI không phải đoán server đã trả gì.\n\n```swift\nimport Foundation\n\nstruct PostDTO: Decodable, Sendable {\n    let id: Int\n    let title: String\n}\n\nenum APIError: Error {\n    case unexpectedResponse\n    case status(Int)\n}\n\nfunc loadPostTitles(session: URLSession = .shared) async throws -> [PostDTO] {\n    guard let url = URL(string: \"https://jsonplaceholder.typicode.com/posts?_limit=3\") else {\n        throw APIError.unexpectedResponse\n    }\n\n    var request = URLRequest(url: url)\n    request.timeoutInterval = 8\n    request.setValue(\"application/json\", forHTTPHeaderField: \"Accept\")\n    let (data, response) = try await session.data(for: request)\n\n    guard let http = response as? HTTPURLResponse else {\n        throw APIError.unexpectedResponse\n    }\n    guard (200..<300).contains(http.statusCode) else {\n        throw APIError.status(http.statusCode)\n    }\n\n    return try JSONDecoder().decode([PostDTO].self, from: data)\n}\n```\n\nAPI công khai ở ví dụ là dữ liệu thử. Trong test có thể inject URLSession dùng URLProtocol giả hoặc inject loader trả DTO. Timeout và HTTP lỗi khác dữ liệu rỗng. Ở UI, hiện loading, rỗng, lỗi có nút thử lại, và kết quả. Khi đọc lại, phân biệt lỗi tạm thời với dữ liệu sai hợp đồng. Không tự lặp thao tác ghi nếu server chưa có cơ chế idempotency.\n\n### Thực hành\n\nDùng một fake trả ba tiêu đề, fake trả mảng rỗng, và fake ném APIError.status(500). Kiểm tra từng nhánh UI. Thêm một test giải mã JSON thiếu title. Bạn phải thấy lỗi thay vì đưa dòng rỗng khó hiểu vào danh sách.\n\n[URLSession](https://developer.apple.com/documentation/foundation/urlsession) · [Encoding and decoding custom types](https://developer.apple.com/documentation/foundation/archives_and_serialization/encoding_and_decoding_custom_types)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Nên kiểm tra HTTP status khi nào?",
+          "options": [
+            "Trước khi decode dữ liệu thành kết quả thành công",
+            "Chỉ khi app crash",
+            "Sau khi đã ghi đè cache",
+            "Chỉ lúc phát hành"
+          ],
+          "answerIndex": 0,
+          "explanation": "Lỗi HTTP có thể trả JSON khác schema thành công."
+        },
+        {
+          "id": "q2",
+          "question": "Inject nguồn tải giúp test gì?",
+          "options": [
+            "Thử kết quả và lỗi mà không gọi mạng thật",
+            "Gửi request định kỳ bắt buộc",
+            "Ký app tự động",
+            "Tăng versionCode"
+          ],
+          "answerIndex": 0,
+          "explanation": "Nguồn giả giúp kiểm thử có kết quả xác định."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "DTO là gì?",
+          "back": "Kiểu dữ liệu dành riêng cho hợp đồng trao đổi với bên ngoài."
+        },
+        {
+          "id": "fc2",
+          "front": "HTTP thành công nhưng response rỗng khác lỗi thế nào?",
+          "back": "Rỗng có thể là dữ liệu hợp lệ. Lỗi cần nhánh phục hồi và thông báo riêng."
+        }
+      ]
+    },
+    {
+      "id": "ios-05-l02",
+      "title": "SwiftData, @Query, lưu và migration",
+      "summary": "Khai báo model, gắn container và ghi dữ liệu có xử lý lỗi.",
+      "minutes": 55,
+      "bodyMarkdown": "## Ba phần của SwiftData\n\n`@Model` mô tả dữ liệu có thể lưu. ModelContainer giữ schema và kết nối store. ModelContext tạo, theo dõi, xóa và lưu thay đổi. Trong SwiftUI, gắn container vào scene hoặc view gốc và lấy context qua môi trường. `@Query` liên kết dữ liệu truy vấn với UI.\n\n```swift\nimport Foundation\nimport SwiftData\nimport SwiftUI\n\n@Model\nfinal class LabNote {\n    var title: String\n\n    init(title: String) {\n        self.title = title\n    }\n}\n\nstruct NotesDemo: View {\n    @Environment(\\.modelContext) private var context\n    @Query(sort: \\LabNote.title) private var notes: [LabNote]\n    @State private var saveError = false\n\n    var body: some View {\n        List {\n            ForEach(notes) { note in\n                Text(note.title)\n            }\n            Button(\"Thêm ghi chú\") {\n                context.insert(LabNote(title: \"Ôn SwiftData\"))\n                do {\n                    try context.save()\n                } catch {\n                    context.rollback()\n                    saveError = true\n                }\n            }\n        }\n        .alert(\"Không lưu được\", isPresented: $saveError) {\n            Button(\"Đóng\", role: .cancel) {}\n        }\n    }\n}\n```\n\nTrong dự án lab gắn `NotesDemo().modelContainer(for: LabNote.self)`. Context của màn này chỉ phục vụ thao tác mẫu. Rollback có thể hủy thay đổi chưa lưu khác cùng context, nên giới hạn phạm vi thay đổi và thiết kế rõ nhóm thao tác cần lưu chung. Không dùng một đối tượng mutable đang được context quản lý ở nhiều actor vô tội vạ.\n\nKhi app đã có người dùng, cập nhật schema là vấn đề tương thích dữ liệu. Với thay đổi không tự chuyển được, mô hình hóa các phiên bản bằng VersionedSchema và SchemaMigrationPlan. Kiểm thử mở store cũ có dữ liệu đại diện và so sánh với store tạo mới. Khi lỗi mở kho, không âm thầm xóa dữ liệu cũ.\n\n### Thực hành\n\nTạo hai ghi chú thật, đóng mở app và kiểm chứng. Dựng preview dùng container in-memory để demo không chạm kho đang dùng. Viết kịch bản thêm thuộc tính thời lượng hoặc đổi tên thuộc tính ở phiên bản sau. Nêu dữ liệu nào cần kiểm trước khi công bố bản mới.\n\n[Preserving model data](https://developer.apple.com/documentation/swiftdata/preserving-your-apps-model-data-across-launches) · [SchemaMigrationPlan](https://developer.apple.com/documentation/swiftdata/schemamigrationplan)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Đối tượng nào insert và save dữ liệu SwiftData?",
+          "options": [
+            "ModelContext",
+            "NavigationPath",
+            "SwiftUI Font",
+            "SF Symbol"
+          ],
+          "answerIndex": 0,
+          "explanation": "Context quản lý thay đổi và ghi model vào store."
+        },
+        {
+          "id": "q2",
+          "question": "Điều gì cần kiểm trước khi phát hành schema mới?",
+          "options": [
+            "Mở store cũ đã có dữ liệu và xác minh bản ghi còn",
+            "Chỉ tạo app mới",
+            "Xóa store cũ trong mọi trường hợp",
+            "Chỉ xem file App Icon"
+          ],
+          "answerIndex": 0,
+          "explanation": "Cài mới không chứng minh luồng nâng cấp từ phiên bản trước."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "@Query có vai trò gì?",
+          "back": "Cung cấp kết quả truy vấn và cập nhật SwiftUI khi dữ liệu liên quan đổi."
+        },
+        {
+          "id": "fc2",
+          "front": "Container in-memory dùng tốt cho gì?",
+          "back": "Preview và test cần store riêng, có thể bỏ sau lần chạy."
+        }
+      ]
+    },
+    {
+      "id": "ios-05-l03",
+      "title": "AppStorage, cache và nguồn dữ liệu cục bộ",
+      "summary": "Tách thiết lập nhỏ khỏi nội dung học và bảo toàn cache khi làm mới thất bại.",
+      "minutes": 50,
+      "bodyMarkdown": "## Chọn nơi lưu theo loại dữ liệu\n\n`@AppStorage` nối state UI với UserDefaults, hợp cho bộ lọc mặc định hay lựa chọn giao diện. SwiftData phù hợp với bản ghi cần query hoặc quan hệ. Keychain dùng cho bí mật mà app cần lưu theo use case phù hợp. Không lưu access token trong UserDefaults. Với file cache tự quản lý, ghi nguyên tử và định nghĩa cách nhận ra dữ liệu cũ/hỏng.\n\n```swift\nimport SwiftUI\n\nstruct StudySettings: View {\n    @AppStorage(\"study.showCompleted\") private var showCompleted = true\n\n    var body: some View {\n        Form {\n            Toggle(\"Hiện phiên đã hoàn thành\", isOn: $showCompleted)\n        }\n    }\n}\n```\n\n## Một luồng offline-first\n\nUI đọc từ local store qua repository. Trước refresh, tiếp tục hiện cache. Khi cloud trả dữ liệu hợp lệ, cập nhật snapshot có kiểm tra rồi lần lượt công bố kết quả. Nếu refresh lỗi, vẫn giữ dữ liệu đã đọc và hiển thị thông báo. Nếu thêm thao tác sửa offline rồi đẩy lên máy chủ, cần outbox và ID thao tác để retry không nhân đôi. Đồ án chỉ ghi vào một kho cục bộ nên chưa cần cơ chế đồng bộ nhiều thiết bị.\n\n| Kịch bản | Kết quả mong đợi |\n| --- | --- |\n| Có dữ liệu cục bộ, mất mạng | Dữ liệu hiện, trạng thái refresh có thể thất bại. |\n| Lần đầu, mất mạng | Hiện nhánh lỗi hoặc chưa có dữ liệu với lối thử lại. |\n| Remote trả rỗng hợp lệ | Ghi snapshot rỗng thật theo quy tắc của repository. |\n| Remote/parse hỏng | Không xoá cache đã xác nhận trước đó. |\n\n### Thực hành\n\nĐổi toggle rồi đóng và mở app. Xác minh tùy chọn được giữ. Mô phỏng repository với ba kết quả ở bảng. Viết test kiểm tra tải lỗi không làm mất cache. Mở rộng bằng timestamp cho lần đồng bộ thành công gần nhất.\n\n[AppStorage](https://developer.apple.com/documentation/swiftui/appstorage) · [Keychain Services](https://developer.apple.com/documentation/security/keychain-services)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Nên dùng gì cho một tùy chọn bật/tắt đơn giản?",
+          "options": [
+            "AppStorage",
+            "Một bảng mỗi giá trị",
+            "Một request mạng bắt buộc",
+            "Một keychain item cho mỗi widget"
+          ],
+          "answerIndex": 0,
+          "explanation": "AppStorage phù hợp với tùy chọn không nhạy cảm và nhỏ."
+        },
+        {
+          "id": "q2",
+          "question": "Refresh thất bại khi đang có cache, nên làm gì?",
+          "options": [
+            "Giữ dữ liệu cũ và báo lỗi làm mới",
+            "Xóa dữ liệu",
+            "Giả báo đồng bộ thành công",
+            "Luôn đợi vô hạn"
+          ],
+          "answerIndex": 0,
+          "explanation": "Cache giữ app hữu dụng trong khi mạng gián đoạn."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Outbox là gì?",
+          "back": "Nơi lưu thay đổi cục bộ để có thể gửi lại khi đồng bộ được."
+        },
+        {
+          "id": "fc2",
+          "front": "Khi nào lưu bằng SwiftData thay vì AppStorage?",
+          "back": "Khi dữ liệu có nhiều bản ghi, cần truy vấn, quan hệ và quản lý vòng đời."
+        }
+      ]
+    }
+  ]
+}

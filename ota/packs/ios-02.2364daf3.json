@@ -1,0 +1,148 @@
+{
+  "packId": "ios-02",
+  "course": {
+    "id": "ios-native",
+    "title": "Lập trình iOS native với Swift và SwiftUI",
+    "chapter": 2
+  },
+  "subject": "iOS",
+  "title": "Chương 2 · Swift và concurrency",
+  "description": "Nắm kiểu dữ liệu, mô hình giá trị, async/await và cô lập trạng thái.",
+  "lessons": [
+    {
+      "id": "ios-02-l01",
+      "title": "Kiểu, optional và kiểm tra đầu vào",
+      "summary": "Đọc dữ liệu nhập mà tránh force unwrap.",
+      "minutes": 45,
+      "bodyMarkdown": "## Thực hành với kiểu tĩnh\n\n`let` tạo binding không thể gán lại, `var` tạo binding có thể thay đổi. `Int?` có thể chứa Int hoặc nil. Dùng `guard let` khi muốn kết thúc sớm nếu dữ liệu không có. Dùng `??` khi một giá trị mặc định có ý nghĩa. Tránh `!` với dữ liệu nhập, vì nil bị ép mở sẽ gây crash.\n\n```swift\nimport Foundation\n\nfunc parseMinutes(_ raw: String) -> Int? {\n    let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)\n    guard let value = Int(text), (1...240).contains(value) else {\n        return nil\n    }\n    return value\n}\n\nlet samples = [\" 25 \", \"\", \"0\", \"241\", \"2.5\", \"999999999999999999999999\"]\nfor sample in samples {\n    print(parseMinutes(sample).map(String.init) ?? \"Không hợp lệ\")\n}\n```\n\nBạn có thể chạy file riêng bằng `swift TênTệp.swift`. Trong app, để phần vòng lặp minh họa ở playground hoặc bỏ đi, giữ hàm để test. Optional chaining như `user?.name` truyền nil nếu đối tượng không tồn tại. `map` trên optional chỉ biến đổi khi có giá trị.\n\n### Thực hành\n\nThêm test cho giá trị biên 1 và 240. Viết `normalizeTitle` trả nil nếu tiêu đề chỉ có dấu cách. Thử các chuỗi có dấu tiếng Việt, ký tự xuống dòng ở đầu/cuối và chuỗi rỗng. Một chuỗi có khoảng trắng giữa từ phải giữ nguyên.\n\n[Swift Language Guide](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/thebasics/)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Int(\"hai\") trả gì?",
+          "options": [
+            "0",
+            "nil",
+            "Luôn ném lỗi",
+            "Chuỗi \"hai\""
+          ],
+          "answerIndex": 1,
+          "explanation": "Initializer trả optional và cho nil khi không đổi được sang Int."
+        },
+        {
+          "id": "q2",
+          "question": "guard let hay dùng trong trường hợp nào?",
+          "options": [
+            "Cần thoát sớm nếu không có giá trị hợp lệ",
+            "Cần bỏ mọi kiểm tra nil",
+            "Cần ký app",
+            "Cần mở URL mà không có dữ liệu"
+          ],
+          "answerIndex": 0,
+          "explanation": "Guard làm rõ điều kiện cần để tiếp tục."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Toán tử ?? dùng khi nào?",
+          "back": "Khi cần giá trị thay thế hợp lý cho nil."
+        },
+        {
+          "id": "fc2",
+          "front": "Vì sao hạn chế force unwrap?",
+          "back": "Ép mở nil gây lỗi lúc chạy và che mất đường xử lý dữ liệu thiếu."
+        }
+      ]
+    },
+    {
+      "id": "ios-02-l02",
+      "title": "Struct, enum, protocol và collection",
+      "summary": "Dựng model phiên học và biểu diễn được các trạng thái riêng.",
+      "minutes": 45,
+      "bodyMarkdown": "## Tách dữ liệu khỏi giao diện\n\nStruct có ngữ nghĩa giá trị. Class có ngữ nghĩa tham chiếu. Dùng struct cho giá trị nghiệp vụ nhỏ, enum cho tập trạng thái hữu hạn và protocol cho hợp đồng có nhiều triển khai. Array giữ thứ tự, Set phục vụ kiểm tra thành viên, Dictionary dùng để tra theo khóa.\n\n```swift\nimport Foundation\n\nstruct StudySession: Identifiable, Equatable, Sendable {\n    let id: UUID\n    let title: String\n    let minutes: Int\n    var isDone: Bool\n}\n\nenum SessionFilter {\n    case all, open, completed\n}\n\nfunc visibleSessions(_ sessions: [StudySession], filter: SessionFilter) -> [StudySession] {\n    switch filter {\n    case .all: sessions\n    case .open: sessions.filter { !$0.isDone }\n    case .completed: sessions.filter(\\.isDone)\n    }\n}\n\nprotocol SessionSource: Sendable {\n    func fetch() async throws -> [StudySession]\n}\n\nenum SessionLoadState {\n    case loading\n    case ready([StudySession])\n    case failed(String)\n}\n```\n\nĐánh dấu `Sendable` khi dữ liệu phải đi qua isolation boundary và compiler có thể xác nhận an toàn. `ready([])` vẫn là lượt tải thành công. Với dữ liệu trình bày, giữ một nguồn gốc và tính danh sách lọc từ đó. Dùng ID ổn định để nhớ lựa chọn dù sắp thứ tự lại.\n\n### Thực hành\n\nTạo 3 phiên, đánh dấu 1 phiên đã xong và tính tổng phút cho từng bộ lọc bằng reduce. Sao chép một struct sang biến khác rồi thay isDone. Đối chiếu struct ban đầu và ID trên bản sao. Dùng fake `SessionSource` trả danh sách hai phần tử cho bài sau.\n\n[Structures and classes](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/classesandstructures/) · [Protocols](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/protocols/)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Trạng thái diễn đạt tải thành công nhưng danh sách rỗng?",
+          "options": [
+            "failed",
+            "loading",
+            "ready([])",
+            "nil bắt buộc"
+          ],
+          "answerIndex": 2,
+          "explanation": "Kết quả rỗng khác một lỗi tải dữ liệu."
+        },
+        {
+          "id": "q2",
+          "question": "Tại sao dùng protocol cho nguồn dữ liệu?",
+          "options": [
+            "Có thể thay nguồn thật bằng fake giữ nguyên hợp đồng",
+            "Tự tạo file IPA",
+            "Xóa nhu cầu định nghĩa kiểu",
+            "Buộc mọi model là class"
+          ],
+          "answerIndex": 0,
+          "explanation": "Protocol giảm phụ thuộc vào một triển khai cụ thể."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Struct dùng ngữ nghĩa gì?",
+          "back": "Ngữ nghĩa giá trị khi gán hoặc truyền."
+        },
+        {
+          "id": "fc2",
+          "front": "ID ổn định hữu ích thế nào?",
+          "back": "Giữ định danh một phiên qua lọc, sắp xếp và điều hướng."
+        }
+      ]
+    },
+    {
+      "id": "ios-02-l03",
+      "title": "async/await, Task, MainActor và hủy",
+      "summary": "Điều phối tác vụ không chặn UI và hiểu phạm vi actor.",
+      "minutes": 55,
+      "bodyMarkdown": "## Chờ kết quả mà không chặn giao diện\n\n`await` đánh dấu điểm tác vụ có thể tạm dừng. Mã đồng bộ CPU nặng vẫn có thể chặn actor đang chạy. `MainActor` cô lập state điều khiển UI. Dùng actor riêng khi nhiều tác vụ cần đọc/ghi state dùng chung. Tránh dùng Task.detached để đổi luồng một cách máy móc.\n\n```swift\nimport Foundation\n\nactor SessionCounter {\n    private var values: [Int] = []\n\n    func append(_ minutes: Int) {\n        values.append(minutes)\n    }\n\n    func total() -> Int {\n        values.reduce(0, +)\n    }\n}\n\nfunc loadMinutes(_ value: Int) async throws -> Int {\n    try await Task.sleep(for: .milliseconds(80))\n    try Task.checkCancellation()\n    return value\n}\n\nfunc loadTotal() async throws -> Int {\n    async let morning = loadMinutes(20)\n    async let evening = loadMinutes(30)\n    return try await morning + evening\n}\n```\n\n`async let` phù hợp hai tác vụ độc lập. Nếu kết quả sau cần dữ liệu từ trước, await theo thứ tự. Khi UI thay từ khóa hay rời màn, hủy có thể xảy ra. Xử lý hủy như kết thúc lượt hiện tại, không như lỗi người dùng. Sau `await`, kiểm tra lượt tác vụ còn hợp lệ trước khi áp kết quả khi có khả năng request cũ về muộn.\n\n### Thực hành\n\nTrong một Task, gọi loadTotal và đối chiếu 50. Tạo tác vụ chạy loadTotal, hủy nó trước khi thời gian chờ hết, xác nhận nhận lỗi hủy. Mô phỏng hai lượt tìm kiếm với thời gian khác nhau. Thiết kế để kết quả mới không bị lượt cũ ghi đè. Dùng `.task(id: query)` ở SwiftUI để thử đổi key.\n\n[Swift concurrency](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency/) · [MainActor](https://developer.apple.com/documentation/swift/mainactor)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "async tự động chuyển tính toán đồng bộ nặng sang nơi khác không?",
+          "options": [
+            "Có mọi lúc",
+            "Không, cần thiết kế phạm vi thực thi phù hợp",
+            "Chỉ khi ký release",
+            "Chỉ đối với Int"
+          ],
+          "answerIndex": 1,
+          "explanation": "async cho phép tạm dừng, không tự làm mọi mã blocking trở thành song song."
+        },
+        {
+          "id": "q2",
+          "question": "MainActor phù hợp cho loại state nào?",
+          "options": [
+            "State điều khiển UI",
+            "Mọi tác vụ truy xuất ổ đĩa blocking",
+            "Mọi tensor CPU nặng",
+            "Một file AAB"
+          ],
+          "answerIndex": 0,
+          "explanation": "MainActor cô lập thao tác UI và dữ liệu dùng để cập nhật giao diện."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi nào dùng async let?",
+          "back": "Khi vài tác vụ con độc lập có thể tiến triển đồng thời."
+        },
+        {
+          "id": "fc2",
+          "front": "Tại sao kiểm cancellation trước khi hiện kết quả?",
+          "back": "Để lượt đã hủy hoặc màn đã rời không áp kết quả lỗi thời."
+        }
+      ]
+    }
+  ]
+}

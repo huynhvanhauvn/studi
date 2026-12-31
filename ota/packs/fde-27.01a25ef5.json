@@ -1,0 +1,113 @@
+{
+  "packId": "fde-27",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 27
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 27 · Sự cố đa nhóm và nhiều khách hàng",
+  "description": "Dự án 3. Điều phối sự cố có tác động cao khi lịch pilot xung đột.",
+  "lessons": [
+    {
+      "id": "fde-27-l01",
+      "title": "Điều phối nhiều nhóm với bằng chứng chung",
+      "summary": "Thiết lập chỉ huy, người phụ thuộc và nhịp liên lạc.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nMột sự cố nhiều bên cần một timeline nguồn, người dẫn, đại diện từng hệ thống và mốc cập nhật. Phân quyền thay đổi hệ thống, yêu cầu duyệt và phản hồi cho khách hàng. Tách giai đoạn giảm tác động khỏi postmortem. Ghi giả thuyết có thể kiểm và quyết định với owner.\n\n## Áp dụng vào dự án\n\n08:45 tồn kho South chậm, đội nguồn vừa deploy; 09:00 sponsor của Lumen Policy Desk có demo policy. Giao một người giữ pilot và một người xử lý South. Khi nghi ngờ nguồn, xin batch ID và mốc phát hành trước khi đổi routing.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Một quyết định multi-team cần ghi những gì?",
+          "options": [
+            "Thời gian, tác động, bằng chứng, người quyết định và bước kế",
+            "Danh sách tất cả khách hàng",
+            "Mã nguồn toàn hệ thống",
+            "Chi tiết cá nhân của người bị lỗi"
+          ],
+          "answerIndex": 0,
+          "explanation": "Timeline chung giúp điều phối và kiểm lại thay đổi có thực sự giảm tác động."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Một quyết định multi-team cần ghi những gì?",
+          "back": "Thời gian, tác động, bằng chứng, người quyết định và bước kế"
+        },
+        {
+          "id": "fc2",
+          "front": "Ai được trao quyền thay config của khách hàng?",
+          "back": "Timeline chung giúp điều phối và kiểm lại thay đổi có thực sự giảm tác động."
+        }
+      ]
+    },
+    {
+      "id": "fde-27-l02",
+      "title": "Ưu tiên danh mục khách hàng và giao tiếp cấp lãnh đạo",
+      "summary": "Giao tiếp theo nhu cầu của từng đối tượng.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nXếp ưu tiên theo tác động hiện tại, tính đảo ngược, deadline và khả năng ủy quyền. Giữ nội dung riêng theo boundary. Kỹ thuật cần trace và owner; vận hành cần workaround và mốc; sponsor cần tác động, lựa chọn và quyết định. Dự trù người thay để giảm phụ thuộc một FDE.\n\n## Áp dụng vào dự án\n\nDành người trực có quyền cho sự cố South, chuyển demo Lumen Policy Desk sang dữ liệu business được phép hoặc dời với thời gian mới. Nêu điều đã biết, độ tin cậy và mốc kiểm lại. Không lộ dữ liệu tenant khác trong bản cập nhật.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Tin cho sponsor Lumen Policy Desk nên chứa gì?",
+          "options": [
+            "Tác động lên lịch của họ, lựa chọn và mốc cập nhật",
+            "Tên SKU riêng của South",
+            "Log toàn bộ incident",
+            "Mật khẩu lab"
+          ],
+          "answerIndex": 0,
+          "explanation": "Sponsor cần thông tin để ra quyết định trong phạm vi của họ."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Tin cho sponsor Lumen Policy Desk nên chứa gì?",
+          "back": "Tác động lên lịch của họ, lựa chọn và mốc cập nhật"
+        },
+        {
+          "id": "fc2",
+          "front": "Khi nào có thể giao demo cho người dự phòng?",
+          "back": "Sponsor cần thông tin để ra quyết định trong phạm vi của họ."
+        }
+      ]
+    },
+    {
+      "id": "fde-27-l03",
+      "title": "Lab · Hai khách hàng, một khoảng trống nguồn lực",
+      "summary": "Nộp timeline, thông báo ba nhóm và điểm leo thang.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\n08:50 phát hiện lag 25 phút tại South. 09:00 Lumen Policy Desk chờ pilot. 08:57 nhận thông tin nguồn có thể phát lại.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm run lab -- stock\n```\n\n## Thực hiện\n\n1. Vẽ vai trò, timeline và tác động. Chọn thứ tự can thiệp và người giữ pilot.\n2. Viết ba bản cập nhật ngắn, một bản tiếng Anh cho sponsor.\n3. Tại mốc nguồn cho phép replay, ghi tiêu chí an toàn và cập nhật quyết định.\n\n## Bài nộp\n\nNộp timeline, thông báo ba nhóm và điểm leo thang.\n\n## Điều kiện đạt\n\nGiữ ranh giới thông tin. Có owner mỗi hành động và mốc kiểm lại. Replay có checkpoint và đối chiếu.\n",
+      "solutionMarkdown": "Ưu tiên xử lý South, giữ demo Lumen Policy Desk bằng người dự phòng nếu đã có quyền và fixture. Yêu cầu xác nhận cutoff trước replay. Mẫu: We can run the pilot with the agreed test data at 09:00. I will confirm the production-readiness review time by 10:00.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Trước khi replay nên xác nhận gì?",
+          "options": [
+            "Demo đã bắt đầu chưa",
+            "Cutoff, checkpoint, phạm vi và khả năng đối chiếu",
+            "Tên người mở tab",
+            "Vite đã được cập nhật chưa"
+          ],
+          "answerIndex": 1,
+          "explanation": "Replay cần tránh mất hoặc lặp dữ liệu và giữ biên giới tenant."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Trước khi replay nên xác nhận gì?",
+          "back": "Cutoff, checkpoint, phạm vi và khả năng đối chiếu"
+        },
+        {
+          "id": "fc2",
+          "front": "Ba bản cập nhật khác nhau ở đối tượng và thông tin nào?",
+          "back": "Replay cần tránh mất hoặc lặp dữ liệu và giữ biên giới tenant."
+        }
+      ]
+    }
+  ]
+}

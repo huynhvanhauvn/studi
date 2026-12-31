@@ -1,0 +1,148 @@
+{
+  "packId": "android-07",
+  "course": {
+    "id": "android-native",
+    "title": "Lập trình Android native với Kotlin và Jetpack Compose",
+    "chapter": 7
+  },
+  "subject": "Android",
+  "title": "Chương 7 · Kiểm thử và phát hành Android",
+  "description": "Kiểm tra nghiệp vụ, tự động hóa thao tác UI và tạo APK/AAB đúng mục đích.",
+  "lessons": [
+    {
+      "id": "android-07-l01",
+      "title": "Unit test và fake repository",
+      "summary": "Kiểm tra quy tắc và dữ liệu ở JVM, với đầu vào xác định.",
+      "minutes": 50,
+      "bodyMarkdown": "## Phân biệt nơi chạy test\n\n`app/src/test` chạy unit test trên JVM. Đặt các hàm thuần Kotlin như parser và bộ lọc ở đây. `app/src/androidTest` chạy trên thiết bị hoặc emulator, phù hợp với Compose UI, Room/SQLite thật và hành vi Android cần framework.\n\nĐặt `testImplementation(\"junit:junit:4.13.2\")` trong module app nếu chưa có. Ví dụ sau dùng hàm và model chương 2, cùng package lab.\n\n```kotlin\npackage com.example.androidlab\n\nimport org.junit.Assert.assertEquals\nimport org.junit.Assert.assertNull\nimport org.junit.Test\n\nclass DurationTest {\n    @Test\n    fun rejectsInvalidMinutes() {\n        assertNull(parseMinutes(\"\"))\n        assertNull(parseMinutes(\"0\"))\n        assertNull(parseMinutes(\"241\"))\n        assertNull(parseMinutes(\"2.5\"))\n    }\n\n    @Test\n    fun acceptsBoundaries() {\n        assertEquals(1, parseMinutes(\"1\"))\n        assertEquals(240, parseMinutes(\" 240 \"))\n    }\n}\n```\n\n```sh\n./gradlew :app:testDebugUnitTest\n```\n\nDùng fake repository có danh sách dựng trước và Flow kiểm soát được. Với test ViewModel có `viewModelScope`, dùng `kotlinx-coroutines-test` cùng phiên bản họ coroutines đang dùng, đặt test dispatcher cho Main trước test và khôi phục sau test. Chia sẻ scheduler khi muốn dùng `advanceUntilIdle()`. Với \"WhileSubscribed\", nhớ tạo collector nếu muốn upstream bắt đầu.\n\n### Thực hành\n\nThêm test với giá trị Int bị overflow. Viết một test cho bộ lọc Done không làm mất mục đang mở trong danh sách nguồn. Với FakeRepository, kiểm tra ViewModel phát Ready hoặc Failed phù hợp. Bỏ thử một quy tắc parse và xác minh test bị đỏ rồi sửa lại.\n\n[Fundamentals of testing Android apps](https://developer.android.com/training/testing/fundamentals) · [Testing coroutines](https://developer.android.com/kotlin/coroutines/test)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Unit test nhỏ phù hợp với trường hợp nào?",
+          "options": [
+            "Hàm parseMinutes",
+            "Hộp quyền hệ thống thật",
+            "Cài AAB lên Play",
+            "Đo thông lượng GPU vật lý"
+          ],
+          "answerIndex": 0,
+          "explanation": "Hàm không phụ thuộc Android SDK có thể kiểm tra JVM nhanh."
+        },
+        {
+          "id": "q2",
+          "question": "Fake repository giúp test ViewModel điều gì?",
+          "options": [
+            "Ép đầu vào và lỗi theo kịch bản có thể tái lập",
+            "Buộc dùng dịch vụ production",
+            "Thay APK bằng ảnh GIF",
+            "Chạy máy thật cho mọi hàm"
+          ],
+          "answerIndex": 0,
+          "explanation": "Test biết chính xác dữ liệu nào ViewModel sẽ nhận."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Test dispatcher giúp gì?",
+          "back": "Kiểm soát thời điểm coroutine chạy và làm bài test có thể tái lập."
+        },
+        {
+          "id": "fc2",
+          "front": "Unit test nên đọc trực tiếp UI hay nghiệp vụ?",
+          "back": "Thường kiểm tra hàm, lớp hoặc quy tắc cụ thể với phụ thuộc được kiểm soát."
+        }
+      ]
+    },
+    {
+      "id": "android-07-l02",
+      "title": "Compose UI test và kiểm tra Room",
+      "summary": "Kiểm thử hành động qua semantics và xác minh dữ liệu trên thiết bị.",
+      "minutes": 55,
+      "bodyMarkdown": "## Kiểm thử từ góc người sử dụng\n\nThêm `androidx.compose.ui:ui-test-junit4` dưới androidTestImplementation và `androidx.compose.ui:ui-test-manifest` dưới debugImplementation, theo BOM Compose của dự án. Nếu cần, khai báo `androidx.test.runner.AndroidJUnitRunner` trong defaultConfig và AndroidX Test runner tương thích. Đặt file dưới `app/src/androidTest`.\n\n```kotlin\npackage com.example.androidlab\n\nimport androidx.compose.material3.MaterialTheme\nimport androidx.compose.ui.test.assertIsDisplayed\nimport androidx.compose.ui.test.junit4.createComposeRule\nimport androidx.compose.ui.test.onNodeWithText\nimport androidx.compose.ui.test.performClick\nimport org.junit.Assert.assertEquals\nimport org.junit.Rule\nimport org.junit.Test\n\nclass SessionCardTest {\n    @get:Rule\n    val compose = createComposeRule()\n\n    @Test\n    fun opensSelectedSession() {\n        var selected = false\n        compose.setContent {\n            MaterialTheme {\n                SessionCard(\"Ôn Compose\", 25, false, onClick = { selected = true })\n            }\n        }\n        compose.onNodeWithText(\"Ôn Compose\").assertIsDisplayed().performClick()\n        compose.runOnIdle { assertEquals(true, selected) }\n    }\n}\n```\n\nDùng `testTag` hoặc dựa trên semantics khi nhiều mục chung tên. Cố gắng kiểm tra hành vi mà người dùng cảm nhận được. Dùng `Room.inMemoryDatabaseBuilder` với context kiểm thử cho DAO. Đóng DB sau test. Với migration, dùng schema cũ và MigrationTestHelper để kiểm tra dữ liệu sau nâng cấp, thay vì chỉ tạo DB mới.\n\n```sh\n./gradlew :app:connectedDebugAndroidTest\n```\n\n### Thực hành\n\nThêm test form từ chối tên trống và xác nhận nút Lưu chỉ nhận giá trị hợp lệ. Viết kịch bản kiểm tra Room: insert một phiên, setDone rồi truy vấn lại. Đối chiếu cả dữ liệu lưu và trạng thái hiển thị. Chạy thêm một lượt thủ công với phông lớn và TalkBack.\n\n[Compose testing](https://developer.android.com/develop/ui/compose/testing) · [Test Room databases](https://developer.android.com/training/data-storage/room/testing-db)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Compose test tương tác thành phần qua lớp nào?",
+          "options": [
+            "Semantics",
+            "Tên biến local bắt buộc",
+            "Kích thước tệp APK",
+            "Số lần build Gradle"
+          ],
+          "answerIndex": 0,
+          "explanation": "Compose test API truy cập cây semantics để tìm và thao tác node."
+        },
+        {
+          "id": "q2",
+          "question": "Khi kiểm migration, điều quan trọng nhất là gì?",
+          "options": [
+            "Bắt đầu từ schema cũ có dữ liệu",
+            "Chỉ kiểm tạo DB mới",
+            "Tăng versionName",
+            "Tắt test trên emulator"
+          ],
+          "answerIndex": 0,
+          "explanation": "Nâng cấp schema cũ cần được thử bằng trạng thái trước nâng cấp."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "connectedDebugAndroidTest cần gì?",
+          "back": "Thiết bị Android hay emulator được kết nối."
+        },
+        {
+          "id": "fc2",
+          "front": "Vì sao dùng database in-memory cho DAO test?",
+          "back": "Mỗi test có kho tạm cô lập, không dùng dữ liệu người dùng."
+        }
+      ]
+    },
+    {
+      "id": "android-07-l03",
+      "title": "Hiệu năng, APK, AAB và bàn giao",
+      "summary": "Đo nút thắt, kiểm bản release và chuẩn bị kênh thử nghiệm.",
+      "minutes": 55,
+      "bodyMarkdown": "## Đo trước khi tối ưu\n\nDùng Android Studio Profiler hoặc công cụ đo frame để quan sát một thao tác tái hiện được, ví dụ cuộn danh sách 300 phiên. So sánh trên cùng đích và cấu hình. Dùng debug/lab để tìm lỗi, dùng bản có cấu hình gần release hoặc profileable cho phép đo hiệu năng đại diện. Khi có dấu hiệu chậm, xét công việc blocking trên Main, query nặng, kích thước ảnh và recomposition phạm vi lớn.\n\n## Build theo mục đích\n\n```sh\n./gradlew :app:lintDebug :app:testDebugUnitTest\n./gradlew :app:assembleDebug\n./gradlew :app:bundleRelease\n```\n\n| Artifact | Mục đích |\n| --- | --- |\n| Debug APK | Cài thử bằng Android Studio hoặc adb. Thường ra ở app/build/outputs/apk/debug/. |\n| Release AAB | Đưa lên kênh phân phối phù hợp sau khi đã cấu hình ký. Thường ở app/build/outputs/bundle/release/. |\n| Test report | Đưa kết quả regression theo phiên bản. Không nhúng bản ghi nhạy cảm. |\n\n`bundleRelease` có thể tạo bundle chưa ký nếu chưa cấu hình signing. Dùng **Generate Signed Bundle / APK** trong Android Studio hoặc cấu hình signing qua bí mật riêng của CI. Giữ khóa và mật khẩu ngoài repository. Tăng versionCode khi phát hành bản mới. GitHub Pages có thể chứa trang web khóa học, còn phân phối app Android là quy trình riêng qua APK hoặc Play Console.\n\n### Thực hành\n\nBuild debug APK, cài lên một đích thử, kiểm tra cài mới và cập nhật giữ dữ liệu. Ghi ma trận API/thiết bị đã thử. Khi thực hành Play Console, kiểm tra yêu cầu target API hiện hành, app signing và thông tin dữ liệu trước khi phát hành. Nếu chưa có tài khoản, bàn giao APK debug và ghi rõ đây là bản thử.\n\n[Build từ dòng lệnh](https://developer.android.com/build/building-cmdline) · [Sign your app](https://developer.android.com/studio/publish/app-signing)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Artifact nào có thể cài trực tiếp để thử ứng dụng?",
+          "options": [
+            "APK phù hợp",
+            "AAB gốc qua adb install",
+            "Tệp Gradle",
+            "Room schema JSON"
+          ],
+          "answerIndex": 0,
+          "explanation": "APK là gói cài đặt. AAB thường cần sinh APK tương ứng trước."
+        },
+        {
+          "id": "q2",
+          "question": "Khi bàn giao AAB cho Play, kiểm gì?",
+          "options": [
+            "Signing và yêu cầu phát hành hiện hành",
+            "Chỉ đổi tên file",
+            "Thêm token vào mã Kotlin",
+            "Chạy qua GitHub Pages"
+          ],
+          "answerIndex": 0,
+          "explanation": "Play yêu cầu bản đã ký phù hợp và các quy định phát hành áp dụng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "versionCode dùng làm gì?",
+          "back": "Số phiên bản nội bộ để hệ thống xác định thứ tự các bản phát hành."
+        },
+        {
+          "id": "fc2",
+          "front": "Khi nào đo bằng bản gần release?",
+          "back": "Khi cần kết quả hiệu năng đại diện cho ứng dụng người dùng sẽ chạy."
+        }
+      ]
+    }
+  ]
+}

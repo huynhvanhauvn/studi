@@ -1,0 +1,147 @@
+{
+  "packId": "fde-19",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 19
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 19 · CDC, backfill, SQL và hiệu năng",
+  "description": "Dự án 2. Chạy tiếp được sau gián đoạn mà vẫn giữ trạng thái nguồn đúng.",
+  "lessons": [
+    {
+      "id": "fde-19-l01",
+      "title": "Watermark, dedup và checkpoint",
+      "summary": "Bảo toàn thứ tự nguồn qua nhiều lần xử lý.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nChốt snapshot và điểm bắt đầu CDC nhất quán. Consumer lưu vị trí đã cam kết, áp dụng thay đổi và tiến checkpoint cùng transaction. Dùng khóa nghiệp vụ và source version; offset thứ tự luồng khác với version đối tượng. Gap có thể yêu cầu dừng và lấy lại phần thiếu. Ghi nhận reorder, khóa nguồn và thao tác xóa.\n\n## Áp dụng vào dự án\n\nFixture bắt đầu checkpoint 0, chạy ba sự kiện rồi khởi động lại. Giữ checkpoint đã commit và phát lại từ vị trí đã biết. Bản cập nhật version thấp không được ghi đè giá trị version cao, song vẫn cần xác nhận vị trí luồng đã xử lý theo hợp đồng.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Checkpoint nên tiến khi nào?",
+          "options": [
+            "Ngay khi đọc event",
+            "Cùng giao dịch ghi trạng thái đã xử lý",
+            "Khi UI mở trang",
+            "Khi client gửi lại"
+          ],
+          "answerIndex": 1,
+          "explanation": "Điều này loại cửa sổ checkpoint tiến nhưng nội dung chưa commit."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Checkpoint nên tiến khi nào?",
+          "back": "Cùng giao dịch ghi trạng thái đã xử lý"
+        },
+        {
+          "id": "fc2",
+          "front": "Offset khác record version thế nào?",
+          "back": "Điều này loại cửa sổ checkpoint tiến nhưng nội dung chưa commit."
+        }
+      ]
+    },
+    {
+      "id": "fde-19-l02",
+      "title": "Mô hình tồn kho và truy vấn có đo",
+      "summary": "Thiết kế khóa, chỉ mục và kiểm hiệu năng trên dữ liệu đại diện.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nKhóa logic gồm tenant, kho và SKU. Giữ đơn vị, version, timestamp nguồn và giá trị; tombstone nếu xóa có nghĩa. Chỉ mục theo đường lọc và sort thực tế. Dùng EXPLAIN ANALYZE trong môi trường thử, so actual rows, sort, I/O và thời gian. Đo giá ghi trước khi thêm chỉ mục.\n\n## Áp dụng vào dự án\n\nTạo thêm kho và SKU với phân bố lệch. So truy vấn tìm một SKU trong kho và truy vấn lấy danh sách SKU có lỗi. Kiểm thứ tự cột chỉ mục bằng trường được lọc trước. Giữ cùng dữ liệu, câu truy vấn, warm-up và số lần chạy.\n\n## Kế hoạch truy vấn mẫu\n\n```sql\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT warehouse, sku, available, version\nFROM stock\nWHERE tenant = 'lumen' AND warehouse = 'south'\nORDER BY sku;\n```\n\nDùng SQL schema trong archive để xác nhận tên cột và chỉ mục khóa chính. Tìm loại scan, rows dự kiến/thực tế và sort. So p50 qua nhiều lượt trên dữ liệu lớn hơn, ghi sự khác biệt giữa địa phương và máy production trước khi quyết định thêm chỉ mục.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Bằng chứng nào hỗ trợ thêm chỉ mục?",
+          "options": [
+            "Kế hoạch truy vấn và đo read/write cùng fixture",
+            "Tổng số bảng",
+            "Màu console",
+            "Tăng phiên bản CSS"
+          ],
+          "answerIndex": 0,
+          "explanation": "Chỉ mục đổi cả chi phí đọc và ghi, nên cần đo khối lượng thực tế."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Bằng chứng nào hỗ trợ thêm chỉ mục?",
+          "back": "Kế hoạch truy vấn và đo read/write cùng fixture"
+        },
+        {
+          "id": "fc2",
+          "front": "Khóa logic tồn kho cần ba trường nào?",
+          "back": "Chỉ mục đổi cả chi phí đọc và ghi, nên cần đo khối lượng thực tế."
+        }
+      ]
+    },
+    {
+      "id": "fde-19-window",
+      "title": "SQL nâng cao · JOIN, window functions và sai lệch tồn kho",
+      "summary": "Lấy phiên bản mới nhất trước khi đối chiếu và giải thích vì sao JOIN làm tăng số dòng.",
+      "minutes": 15,
+      "bodyMarkdown": "## Xác định một dòng đại diện cho gì\n\nBảng nguồn có nhiều phiên bản cho mỗi SKU. Bảng đích giữ một trạng thái hiện tại. JOIN trực tiếp theo SKU sẽ ghép nhiều phiên bản và có thể ghép nhầm kho. Khóa so sánh gồm tenant, kho và SKU. Chốt cutoff chung trước khi xếp hạng.\n\n## Truy vấn chạy độc lập trên PostgreSQL\n\n```sql\nWITH events(tenant,wh,sku,ver,event_id,qty) AS (\n  VALUES ('L','S','milk',1,10,17), ('L','S','milk',2,11,18),\n         ('L','S','coffee',1,12,3), ('O','S','milk',1,13,50)\n), target(tenant,wh,sku,qty) AS (\n  VALUES ('L','S','milk',20), ('L','S','tea',9)\n), ranked AS (\n  SELECT *,\n    row_number() OVER (\n      PARTITION BY tenant,wh,sku ORDER BY ver DESC,event_id DESC\n    ) AS rn,\n    lag(qty) OVER (\n      PARTITION BY tenant,wh,sku ORDER BY ver,event_id\n    ) AS previous_qty\n  FROM events WHERE tenant='L' AND event_id <= 12\n), latest AS (\n  SELECT * FROM ranked WHERE rn=1\n), actual AS (\n  SELECT * FROM target WHERE tenant='L'\n)\nSELECT wh,sku,l.qty AS expected,a.qty AS received,l.previous_qty,\n  CASE WHEN l.sku IS NULL THEN 'extra'\n       WHEN a.sku IS NULL THEN 'missing'\n       WHEN l.qty IS DISTINCT FROM a.qty THEN 'mismatch'\n       ELSE 'ok' END AS result\nFROM latest l FULL OUTER JOIN actual a USING (tenant,wh,sku)\nORDER BY wh,sku;\n```\n\nROW_NUMBER giữ từng dòng để chọn bản mới nhất. LAG trả số lượng liền trước theo thứ tự tăng dần. GROUP BY sẽ gom dòng nên cần thận trọng khi muốn lấy thêm cột của bản mới nhất. FULL OUTER JOIN giữ cả khóa chỉ có ở một bên. Lọc tenant ở hai đầu trước phép nối giúp giữ được những dòng thiếu. Ví dụ giả định event_id có thứ tự ổn định và khóa bắt buộc khác null.\n\n## Tối ưu có đo\n\nTrên bảng thử lớn, so EXPLAIN (ANALYZE, BUFFERS) với chỉ mục (tenant, wh, sku, ver DESC, event_id DESC). Kiểm số hàng trước và sau JOIN, sort có tràn ra đĩa hay không và chi phí ghi thêm. Dữ liệu vài hàng chủ yếu để kiểm logic.\n\n## Tự thực hành\n\nChạy truy vấn. Đổi cutoff từ 12 thành 10. Ghi lại SKU biến mất, kết quả milk và previous_qty. Bỏ điều kiện rn=1 để thấy tác động của nhiều phiên bản.\n\n## Tài liệu gốc\n\n[PostgreSQL Window Functions](https://www.postgresql.org/docs/current/tutorial-window.html)\n",
+      "solutionMarkdown": "Ở 12, coffee thiếu, milk kỳ vọng 18 nhận 20 và trước đó 17, tea dư. Ở 10, coffee chưa xuất hiện, milk kỳ vọng 17 và chưa có bản trước. Bỏ rn=1 ở cutoff 12 sẽ sinh hai dòng milk.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Muốn phát hiện cả SKU thiếu và dư trong một phép nối, nên dùng gì?",
+          "options": [
+            "INNER JOIN",
+            "FULL OUTER JOIN trên hai tập đã chuẩn hóa",
+            "CROSS JOIN",
+            "Chỉ lấy MAX(qty)"
+          ],
+          "answerIndex": 1,
+          "explanation": "Hai phía đều có thể chứa khóa vắng ở phía kia."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Muốn phát hiện cả SKU thiếu và dư trong một phép nối, nên dùng gì?",
+          "back": "FULL OUTER JOIN trên hai tập đã chuẩn hóa"
+        },
+        {
+          "id": "fc2",
+          "front": "ROW_NUMBER cần thứ tự phụ khi nào?",
+          "back": "Khi nhiều dòng cùng giá trị sắp xếp chính và cần kết quả xác định."
+        }
+      ]
+    },
+    {
+      "id": "fde-19-l03",
+      "title": "Lab · Dừng và tiếp tục backfill",
+      "summary": "Nộp log resume, bằng chứng rollback ca gap và bảng số đo SQL.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nHai lần chạy cùng luồng có event cũ và bản đầy đủ tới offset 6.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm run lab -- stock\nnpm test\n```\n\n## Thực hiện\n\n1. Chạy stock và test. Ghi checkpoint trước/sau, bản trùng và bản cũ.\n2. Làm ca bỏ offset ở bản sao fixture, xác nhận transaction giữ checkpoint khi gặp gap.\n3. Trên DB thử, sinh tối thiểu 10.000 dòng, đo truy vấn theo kho/SKU trước và sau chỉ mục hoặc giải thích chỉ mục có sẵn.\n\n## Bài nộp\n\nNộp log resume, bằng chứng rollback ca gap và bảng số đo SQL.\n\n## Điều kiện đạt\n\nCheckpoint cuối 6, không nhân bản. Giải thích cách chia transaction và giới hạn môi trường benchmark.\n",
+      "solutionMarkdown": "Fixture resume bỏ qua 3 offset đã lưu và một update stale. Gap làm batch rollback. Tạo benchmark riêng để tránh kết luận hiệu năng từ vài dòng mẫu.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Một update cũ có được ghi đè bản mới khi offset của nó cao hơn?",
+          "options": [
+            "Có, offset luôn thắng",
+            "Không, áp dụng version đối tượng theo contract",
+            "Chỉ khi SKU có số 0",
+            "Chỉ khi UI mở"
+          ],
+          "answerIndex": 1,
+          "explanation": "Offset xác định tiến độ đọc, object version xác định độ mới khi ghi."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Một update cũ có được ghi đè bản mới khi offset của nó cao hơn?",
+          "back": "Không, áp dụng version đối tượng theo contract"
+        },
+        {
+          "id": "fc2",
+          "front": "Đo chỉ mục cần ghi điều kiện benchmark nào?",
+          "back": "Offset xác định tiến độ đọc, object version xác định độ mới khi ghi."
+        }
+      ]
+    }
+  ]
+}

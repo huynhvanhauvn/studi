@@ -1,0 +1,148 @@
+{
+  "packId": "ios-03",
+  "course": {
+    "id": "ios-native",
+    "title": "Lập trình iOS native với Swift và SwiftUI",
+    "chapter": 3
+  },
+  "subject": "iOS",
+  "title": "Chương 3 · Giao diện SwiftUI",
+  "description": "Xây bố cục, danh sách có key ổn định và form có xác thực.",
+  "lessons": [
+    {
+      "id": "ios-03-l01",
+      "title": "Stack, Modifier, safe area và bố cục",
+      "summary": "Dựng một hàng phiên học phù hợp với kích thước và nội dung hệ thống.",
+      "minutes": 45,
+      "bodyMarkdown": "## Bố cục là thoả thuận giữa cha và con\n\nView cha đề xuất không gian. View con chọn kích thước phù hợp. Cha bố trí view con. Dùng VStack xếp dọc, HStack xếp ngang và ZStack khi cần chồng lớp. Modifier bọc view theo thứ tự. Ví dụ `.padding().background(...)` cho nền bao cả khoảng đệm.\n\n```swift\nimport SwiftUI\n\nstruct SessionRow: View {\n    let title: String\n    let minutes: Int\n    let isDone: Bool\n\n    var body: some View {\n        HStack(alignment: .firstTextBaseline, spacing: 12) {\n            VStack(alignment: .leading, spacing: 4) {\n                Text(title).font(.headline)\n                Text(\"\\(minutes) phút\")\n                    .font(.subheadline)\n                    .foregroundStyle(.secondary)\n            }\n            Spacer(minLength: 8)\n            Image(systemName: isDone ? \"checkmark.circle.fill\" : \"circle\")\n                .accessibilityLabel(isDone ? \"Đã xong\" : \"Đang mở\")\n        }\n        .padding(.vertical, 4)\n    }\n}\n```\n\nƯu tiên text style với Dynamic Type. Khi nhãn dài, tránh giới hạn chiều cao để không cắt chữ. Safe area giữ nội dung đi qua mép và thanh hệ thống một cách phù hợp. Dùng `.safeAreaInset` để gắn nút dưới và để vùng cuộn biết chừa chỗ. `.ignoresSafeArea` phù hợp với lớp nền khi nội dung tương tác vẫn có khoảng an toàn.\n\n### Thực hành\n\nDựng ba hàng, một tiêu đề dài ít nhất hai dòng. Tăng cỡ chữ Simulator. Đổi thứ tự padding/background ở một hàng phủ màu nhẹ, rồi giải thích vùng nền khác nhau. Thử thêm hành động dưới cùng bằng safeAreaInset, kiểm tra mục cuối vẫn cuộn tới được.\n\n[SwiftUI layout](https://developer.apple.com/documentation/swiftui/layout)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Khi viết padding trước background, nền thường bao phần nào?",
+          "options": [
+            "Cả phần padding đã thêm",
+            "Chỉ đúng văn bản",
+            "Mỗi thanh hệ thống",
+            "Không hiển thị màu"
+          ],
+          "answerIndex": 0,
+          "explanation": "Modifier background bọc view đã có kích thước từ padding."
+        },
+        {
+          "id": "q2",
+          "question": "Cách nào tốt cho nhãn dài khi người dùng tăng cỡ chữ?",
+          "options": [
+            "Cho nội dung xuống dòng và thử lại bố cục",
+            "Đặt chiều cao rất nhỏ",
+            "Dùng hình thay chuỗi",
+            "Vô hiệu Dynamic Type"
+          ],
+          "answerIndex": 0,
+          "explanation": "Bố cục cần hỗ trợ các cấu hình chữ người dùng chọn."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Safe area dùng để làm gì?",
+          "back": "Giúp đặt nội dung phù hợp với vùng thanh hệ thống, cạnh bị che và bố cục cửa sổ."
+        },
+        {
+          "id": "fc2",
+          "front": "Text style giúp gì cho Dynamic Type?",
+          "back": "Kiểu chữ ngữ nghĩa tự thích ứng với cỡ chữ hệ thống."
+        }
+      ]
+    },
+    {
+      "id": "ios-03-l02",
+      "title": "List, ForEach, ID và tìm kiếm",
+      "summary": "Lọc danh sách mà giữ định danh hàng và phản hồi trạng thái rỗng.",
+      "minutes": 45,
+      "bodyMarkdown": "## Một nguồn dữ liệu, nhiều cách hiển thị\n\nDùng `List` cho màn hình thao tác theo hàng. `ForEach` nhận một collection có định danh ổn định. Dùng ID nghiệp vụ của dữ liệu thay vì số thứ tự. Khi lọc theo từ khóa, chỉ thay phép chiếu hiển thị. Giữ dữ liệu gốc nguyên vẹn.\n\nDùng model StudySession từ chương 2 và SessionRow từ bài trước.\n\n```swift\nimport SwiftUI\n\nstruct SessionList: View {\n    let sessions: [StudySession]\n    @State private var search = \"\"\n\n    private var visible: [StudySession] {\n        let term = search.trimmingCharacters(in: .whitespacesAndNewlines)\n        return sessions.filter {\n            term.isEmpty || $0.title.localizedCaseInsensitiveContains(term)\n        }\n    }\n\n    var body: some View {\n        NavigationStack {\n            List {\n                if visible.isEmpty {\n                    ContentUnavailableView(\n                        \"Không tìm thấy phiên học\",\n                        systemImage: \"magnifyingglass\"\n                    )\n                }\n                ForEach(visible) { session in\n                    SessionRow(\n                        title: session.title,\n                        minutes: session.minutes,\n                        isDone: session.isDone\n                    )\n                }\n            }\n            .searchable(text: $search, prompt: \"Tìm phiên học\")\n            .navigationTitle(\"Phiên học\")\n        }\n    }\n}\n```\n\nPhân biệt chưa có mục với có dữ liệu nhưng từ khóa không khớp. Nếu thao tác xóa nhận IndexSet từ danh sách đã lọc, ánh xạ offset sang mục trong chính danh sách hiển thị, sau đó xóa nguồn gốc bằng ID. Khi cần search không phân biệt dấu ở một sản phẩm, chọn rõ quy tắc và kiểm tra với tiếng Việt.\n\n### Thực hành\n\nTạo 30 phiên có UUID riêng. Nhập từ khóa, sắp thứ tự lại dữ liệu, xóa một mục trong kết quả lọc rồi xóa từ khóa tìm kiếm. Chỉ mục đã chọn được xóa. Thử tìm chữ hoa và chữ thường, xác minh văn bản tiếng Việt hiển thị đúng.\n\n[Displaying data in lists](https://developer.apple.com/documentation/swiftui/displaying-data-in-lists)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "ID nào phù hợp cho hàng có thể lọc và đổi vị trí?",
+          "options": [
+            "UUID ổn định từ model",
+            "Chỉ số hiện tại",
+            "UUID mới trong mỗi body",
+            "Một số dùng chung"
+          ],
+          "answerIndex": 0,
+          "explanation": "ID ổn định giúp SwiftUI nhận cùng thực thể khi vị trí đổi."
+        },
+        {
+          "id": "q2",
+          "question": "Khi đang lọc, offset nhận từ onDelete thuộc danh sách nào?",
+          "options": [
+            "Nguồn gốc chắc chắn",
+            "Danh sách đang hiển thị",
+            "Các tab khác",
+            "Schema SwiftData"
+          ],
+          "answerIndex": 1,
+          "explanation": "Đọc offset từ đúng tập hiển thị rồi dùng ID để cập nhật dữ liệu gốc."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "searchable thường cập nhật giá trị gì?",
+          "back": "Binding của chuỗi tìm kiếm đang nhập."
+        },
+        {
+          "id": "fc2",
+          "front": "State rỗng nên phân biệt những gì?",
+          "back": "Chưa có dữ liệu, từ khóa không có kết quả và lỗi tải."
+        }
+      ]
+    },
+    {
+      "id": "ios-03-l03",
+      "title": "State, Binding và Form",
+      "summary": "Tách bản nháp khỏi dữ liệu đã lưu và xác thực trước khi gửi.",
+      "minutes": 50,
+      "bodyMarkdown": "## Vòng đời state trong view\n\n`@State` hợp với dữ liệu UI do view sở hữu. `@Binding` cho view con đọc/ghi state ở nơi khác mà vẫn giữ một nguồn dữ liệu. Khi người dùng sửa, giữ text thô để có thể nhập và sửa lỗi. Chỉ chuyển thành số lúc xác thực.\n\n```swift\nimport SwiftUI\n\nstruct SessionForm: View {\n    @Binding var title: String\n    @Binding var minutes: String\n    @State private var errorMessage: String?\n\n    let onSave: (String, Int) -> Void\n\n    var body: some View {\n        Form {\n            TextField(\"Tên phiên học\", text: $title)\n            TextField(\"Số phút\", text: $minutes)\n                .keyboardType(.numberPad)\n            if let errorMessage {\n                Text(errorMessage).foregroundStyle(.red)\n            }\n            Button(\"Lưu\") {\n                let name = title.trimmingCharacters(in: .whitespacesAndNewlines)\n                guard !name.isEmpty, let value = parseMinutes(minutes) else {\n                    errorMessage = \"Nhập tên và số phút từ 1 đến 240.\"\n                    return\n                }\n                errorMessage = nil\n                onSave(name, value)\n            }\n        }\n    }\n}\n```\n\nDùng parseMinutes chương 2. Trong view cha khai báo `@State private var title = \"\"` và trường minutes tương tự, rồi truyền `$title` và `$minutes`. Bàn phím số chỉ hỗ trợ nhập, nên vẫn cần kiểm tra dữ liệu khi dán chuỗi. Nếu thao tác lưu bất đồng bộ, vô hiệu nút trong thời gian chờ và chỉ xóa bản nháp khi đã lưu xong.\n\n### Thực hành\n\nThử tên khoảng trắng và số âm, rồi sửa thành dữ liệu hợp lệ. Đổi sang bàn phím ngoài hoặc dán chuỗi chữ vào trường phút. Callback chỉ chạy với dữ liệu hợp lệ. Gắn Accessibility Identifier cho hai trường để test sau này.\n\n[State](https://developer.apple.com/documentation/swiftui/state) · [Binding](https://developer.apple.com/documentation/swiftui/binding)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "View con nhận Binding thì state thực sự nằm ở đâu?",
+          "options": [
+            "Nơi cung cấp binding",
+            "Một bản sao tự tạo của con",
+            "Mỗi lần preview một store mới",
+            "Trong navigation path"
+          ],
+          "answerIndex": 0,
+          "explanation": "Binding truy cập cùng nguồn dữ liệu do nơi khác sở hữu."
+        },
+        {
+          "id": "q2",
+          "question": "Bàn phím số có thay thế việc parse không?",
+          "options": [
+            "Có với mọi đầu vào",
+            "Không, dán chuỗi và giá trị ngoài phạm vi vẫn cần kiểm tra",
+            "Có khi chạy Simulator",
+            "Chỉ kiểm khi TestFlight"
+          ],
+          "answerIndex": 1,
+          "explanation": "Kiểu bàn phím hỗ trợ nhập nhưng chưa áp dụng quy tắc nghiệp vụ."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi nào xóa bản nháp của form?",
+          "back": "Sau khi thao tác lưu đã thành công."
+        },
+        {
+          "id": "fc2",
+          "front": "Dấu $ trước @State có ý nghĩa gì khi truyền cho TextField?",
+          "back": "Nó lấy Binding để TextField có thể đọc và sửa giá trị."
+        }
+      ]
+    }
+  ]
+}

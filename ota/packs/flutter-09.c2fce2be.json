@@ -1,0 +1,148 @@
+{
+  "packId": "flutter-09",
+  "course": {
+    "id": "flutter",
+    "title": "Flutter từ cơ bản đến thực chiến",
+    "chapter": 9
+  },
+  "subject": "Flutter từ cơ bản đến thực chiến",
+  "title": "Chương 9 · Hoàn thiện và phát hành",
+  "description": "Bản địa hóa, đo hiệu năng và đóng gói cho các nền tảng.",
+  "lessons": [
+    {
+      "id": "flutter-09-l01",
+      "title": "Bản địa hóa với ARB và gen-l10n",
+      "summary": "Tách chuỗi khỏi widget và thử giao diện tiếng Việt, tiếng Anh.",
+      "minutes": 45,
+      "bodyMarkdown": "## Cấu hình generator\n\nTrong lab, chạy `flutter pub add flutter_localizations --sdk=flutter` và `flutter pub add intl:any` để pub giải phiên bản tương thích Flutter SDK. Bổ sung `generate: true` trong mục `flutter:` của pubspec hiện tại. Tạo `l10n.yaml` ở gốc dự án và hai file ARB.\n\n```yaml\narb-dir: lib/l10n\ntemplate-arb-file: app_en.arb\noutput-localization-file: app_localizations.dart\n```\n\n```json\n{\n  \"@@locale\": \"en\",\n  \"appTitle\": \"Study Tasks\",\n  \"taskCount\": \"{count, plural, =0{No tasks} one{1 task} other{{count} tasks}}\",\n  \"@taskCount\": {\"placeholders\": {\"count\": {\"type\": \"int\"}}}\n}\n```\n\nLưu trên thành `lib/l10n/app_en.arb`. Tạo `lib/l10n/app_vi.arb` như sau.\n\n```json\n{\n  \"@@locale\": \"vi\",\n  \"appTitle\": \"Việc học\",\n  \"taskCount\": \"{count, plural, =0{Chưa có việc} other{{count} việc}}\"\n}\n```\n\nChạy `flutter gen-l10n`. Import file đã sinh bằng `import 'l10n/app_localizations.dart';` nếu `main.dart` ở `lib/`. Cấu hình ứng dụng như sau, với `HomePage` là màn hiện có của bạn.\n\n```dart\nMaterialApp(\n  onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,\n  localizationsDelegates: AppLocalizations.localizationsDelegates,\n  supportedLocales: AppLocalizations.supportedLocales,\n  home: const HomePage(),\n)\n```\n\nTrong HomePage dùng `AppLocalizations.of(context)!.taskCount(total)`, với total là số việc. Lấy chuỗi bằng context bên dưới MaterialApp. Tách định dạng số/ngày khỏi logic lưu dữ liệu để locale chỉ đổi cách hiển thị.\n\n### Thực hành\n\nThử 0, 1 và 5 trên hai locale. Kiểm tra văn bản dài, dấu tiếng Việt và chỗ lặp thứ tự biến. Muốn test nhanh, dùng `locale: const Locale('vi')` tạm thời trong MaterialApp rồi bỏ thiết lập cưỡng ép sau khi thử.\n\n[Internationalizing Flutter apps](https://docs.flutter.dev/ui/internationalization)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Vì sao dùng thông điệp plural trong ARB?",
+          "options": [
+            "Các locale có quy tắc số nhiều khác nhau",
+            "Để thay ID của bản ghi",
+            "Để giảm số lượng widget xuống một",
+            "Vì Dart không hỗ trợ int"
+          ],
+          "answerIndex": 0,
+          "explanation": "Generator vận dụng quy tắc số nhiều phù hợp và cho phép người dịch điều chỉnh câu."
+        },
+        {
+          "id": "q2",
+          "question": "Nên gọi AppLocalizations.of(context) ở đâu?",
+          "options": [
+            "Ở một context thuộc cây có localization đã cấu hình",
+            "Ở biến toàn cục trước runApp",
+            "Trong parser SQLite",
+            "Trong shell terminal"
+          ],
+          "answerIndex": 0,
+          "explanation": "Context cần truy cập các delegate của ứng dụng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "ARB chứa gì?",
+          "back": "Các thông điệp dịch và thông tin về tham số chuỗi."
+        },
+        {
+          "id": "fc2",
+          "front": "gen-l10n tạo gì?",
+          "back": "API Dart có kiểu để truy cập thông điệp bản địa hóa."
+        }
+      ]
+    },
+    {
+      "id": "flutter-09-l02",
+      "title": "Hiệu năng, animation và DevTools",
+      "summary": "Đo frame time, tìm phần chậm và chọn thay đổi nhỏ có thể kiểm chứng.",
+      "minutes": 50,
+      "bodyMarkdown": "## Đo trước khi sửa\n\nTrên một đích native hỗ trợ, chạy `flutter run --profile -d DEVICE_ID`. Mở DevTools Performance, bắt đầu ghi rồi thực hiện cùng một thao tác, ví dụ cuộn 200 mục. Trên web, dùng Performance panel của Chrome DevTools theo tài liệu Flutter. Đọc phần UI và raster để khoanh vùng. Ở 60 Hz có khoảng 16,7 ms cho mỗi frame. Màn hình tần số cao hơn có ngân sách ngắn hơn.\n\n| Dấu hiệu | Thử kiểm tra |\n| --- | --- |\n| UI thread bận khi lọc | Có đang lọc, sort hoặc decode khối dữ liệu lớn trong build? |\n| Raster quá tải | Ảnh nguồn quá lớn, clipping và hiệu ứng vẽ có chi phí thế nào? |\n| Bộ nhớ tăng sau nhiều lần mở trang | Controller, listener hay timer có được dọn đúng không? |\n| Kết quả chỉ chậm ở debug | Đo lại profile trên đích đại diện. |\n\n```dart\nAnimatedSwitcher(\n  duration: MediaQuery.disableAnimationsOf(context)\n      ? Duration.zero\n      : const Duration(milliseconds: 180),\n  child: Text(\n    '$count việc',\n    key: ValueKey(count),\n  ),\n)\n```\n\nĐoạn có `count` là số việc trong UI. Key cho phép switcher phân biệt hai Text có cấu hình khác nhau. Đừng khởi tạo lại tài nguyên đắt tiền trong build. Dùng danh sách xây lười và đặt rebuild ở phạm vi cần thiết. Native có thể dùng isolate cho việc CPU nặng sau khi có số đo. Trên web kiểm tra giới hạn của phương án xử lý song song trước khi áp dụng.\n\n### Thực hành\n\nTạo một danh sách 2.000 mục. So sánh tạo tất cả widget với `ListView.builder`, chạy cùng thao tác trên cùng máy. Ghi số frame chậm và kích thước dữ liệu, tách riêng lần đầu khởi động và lần chạy đã nóng. Giữ cách nào dễ hiểu và đáp ứng số đo.\n\n[Performance view](https://docs.flutter.dev/tools/devtools/performance) · [Performance best practices](https://docs.flutter.dev/perf/best-practices)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Chế độ nào thích hợp để đo frame trên thiết bị native?",
+          "options": [
+            "Debug với debugger dừng liên tục",
+            "Profile",
+            "Một test hàm thuần",
+            "Chế độ text-only"
+          ],
+          "answerIndex": 1,
+          "explanation": "Profile giảm sai lệch của debug và giữ công cụ đo."
+        },
+        {
+          "id": "q2",
+          "question": "AnimatedSwitcher phân biệt hai widget Text cùng kiểu bằng gì trong ví dụ?",
+          "options": [
+            "ValueKey(count)",
+            "Tên file Dart",
+            "Màu nền mặc định",
+            "Phiên bản SDK"
+          ],
+          "answerIndex": 0,
+          "explanation": "Key đổi giúp Flutter nhận phiên bản mới làm child khác."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Jank là gì?",
+          "back": "Khung hình trễ làm tương tác hoặc chuyển động có cảm giác giật."
+        },
+        {
+          "id": "fc2",
+          "front": "Tại sao đo trước và sau trên cùng đích?",
+          "back": "Để giảm khác biệt do thiết bị, dữ liệu và điều kiện đo."
+        }
+      ]
+    },
+    {
+      "id": "flutter-09-l03",
+      "title": "Build release, ký ứng dụng và bàn giao",
+      "summary": "Chuẩn bị bản web, Android, iOS và quy trình kiểm tra phát hành.",
+      "minutes": 55,
+      "bodyMarkdown": "## Trước khi build\n\nChốt tên ứng dụng, app ID và phiên bản `version: 1.0.0+1` trong pubspec. Số build cần tăng theo quy tắc kênh phân phối. Giữ signing key và bí mật CI trong nơi quản lý phù hợp. Giá trị đưa vào app client qua `--dart-define` có thể bị người dùng đọc từ ứng dụng đã phân phối.\n\n```sh\nflutter pub get\ndart format --output=none --set-exit-if-changed lib test\nflutter analyze\nflutter test\n```\n\n| Đích | Lệnh và đầu ra | Điều cần xác minh |\n| --- | --- | --- |\n| Web | `flutter build web` → `build/web/` | Phục vụ thư mục qua HTTP. Với repo con, đặt `--base-href /ten-repo/` và thử tải lại URL trực tiếp. |\n| Android | `flutter build appbundle` → AAB trong `build/app/outputs/bundle/` | Tình trạng ký, app ID, Internet permission nếu dùng mạng, kiểm thử trên thiết bị. |\n| iOS | `flutter build ipa` → archive và IPA trong `build/ios/` | macOS, Xcode, Bundle ID, signing và provisioning phù hợp. |\n\nChạy build web trước. Có thể dùng `python3 -m http.server 8000 --directory build/web` để thử build ở đường dẫn gốc. Với build có base path, cấu hình máy chủ cục bộ tương ứng. Bản release test trên hồ sơ mới và hồ sơ đã có dữ liệu. Bản Flutter web của đồ án dùng lưu trữ cục bộ. Muốn mở lại chính app shell của đồ án khi mất mạng cần thiết kế bộ nhớ đệm web riêng.\n\n### Kiểm tra bàn giao\n\n1. Chạy smoke test trên bản release. Thử cài mới và nâng từ bản trước.\n2. Kiểm tra bản quyền asset, chính sách dữ liệu nếu bản thực có thu thập dữ liệu, quyền nền tảng và kênh phân phối.\n3. Lưu README với lệnh chạy, phạm vi nền tảng đã thử, cách đọc log và quy trình tạo bản build. Gắn phiên bản với commit để truy vết.\n4. Trước khi phát hành rộng, dùng kênh thử phù hợp. Ghi lại cách quay về bản ổn định hoặc đưa bản sửa. Migration cần được tính vào kế hoạch.\n\n### Thực hành\n\nBuild bản web hoặc bản native phù hợp máy bạn. Nộp đường dẫn artifact và một checklist có kết quả thực tế. Nếu chưa có tài khoản phát hành, dùng một bản build cục bộ đã kiểm tra làm minh chứng.\n\n[Build web](https://docs.flutter.dev/deployment/web) · [Android](https://docs.flutter.dev/deployment/android) · [iOS](https://docs.flutter.dev/deployment/ios)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Artifact ưu tiên để tải lên Google Play là gì?",
+          "options": [
+            "AAB",
+            "pubspec.yaml",
+            "Một file Dart",
+            "Ảnh chụp màn hình"
+          ],
+          "answerIndex": 0,
+          "explanation": "Flutter build appbundle tạo Android App Bundle cho kênh phân phối này."
+        },
+        {
+          "id": "q2",
+          "question": "Có nên nhúng bí mật server trong --dart-define của bản client?",
+          "options": [
+            "Có vì chỉ tồn tại trên server",
+            "Không, giá trị có thể nằm trong bản client",
+            "Chỉ khi đổi tên biến",
+            "Chỉ khi build Android"
+          ],
+          "answerIndex": 1,
+          "explanation": "Mã và cấu hình đã phân phối có thể được phân tích."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Cờ base-href dùng khi nào?",
+          "back": "Khi Flutter web được phục vụ dưới đường dẫn con của một origin."
+        },
+        {
+          "id": "fc2",
+          "front": "Build iOS cần công cụ gì?",
+          "back": "macOS, Xcode và cấu hình signing phù hợp loại bản phân phối."
+        }
+      ]
+    }
+  ]
+}

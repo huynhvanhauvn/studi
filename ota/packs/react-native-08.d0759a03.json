@@ -1,0 +1,148 @@
+{
+  "packId": "react-native-08",
+  "course": {
+    "id": "react-native",
+    "title": "React Native thực chiến với Community CLI và TypeScript",
+    "chapter": 8
+  },
+  "subject": "React Native",
+  "title": "Chương 8 · Đồ án Nhật ký học React Native",
+  "description": "Lắp ứng dụng có Native Stack, AsyncStorage, kiểm thử và rubric bàn giao.",
+  "lessons": [
+    {
+      "id": "react-native-08-l01",
+      "title": "Đồ án 1 · Mô hình, phiên bản kho và adapter",
+      "summary": "Khởi tạo bằng Community CLI, kiểm đầu vào và định nghĩa hợp đồng lưu trữ.",
+      "minutes": 70,
+      "bodyMarkdown": "## Đầu ra của bản đầu\n\nNhật ký học tạo phiên với tên và số phút 1–240, mở màn chi tiết, đổi hoàn thành, lọc và xóa có xác nhận. Dữ liệu lưu cục bộ của một thiết bị. Bản đầu dùng một snapshot nhỏ có version, ID tăng dần và một luồng ghi. Đồng bộ nhiều tiến trình hay nhiều thiết bị là phạm vi mở rộng.\n\n```sh\nnpx @react-native-community/cli@21.1.2 init RNStudyLog --version 0.89.1 --skip-spm\ncd RNStudyLog\nnpm install --save-exact @react-navigation/native@7.5.5 @react-navigation/native-stack@7.22.0 react-native-screens@4.31.0 react-native-safe-area-context@5.11.1\nnpm install --save-exact @react-native-async-storage/async-storage@3.2.1\n```\n\nDùng Node LTS tương thích, ví dụ Node 24. Nếu chạy iOS, khóa chọn CocoaPods; cài Pods cùng Gemfile của template sau khi thêm package. Làm theo phần cấu hình Android react-native-screens của chương 4. Đối chiếu phiên bản AsyncStorage 3 và RN 0.89.1 trước khi đổi minSdk hay Kotlin. Build lại binary khi thêm/thay dependency native.\n\nĐặt mã sau vào `study-log.ts` ở gốc project. File này thuần TypeScript để dùng lại cho UI và Jest. Nó phân biệt kho chưa tồn tại với kho hỏng, kiểm version, ID và dữ liệu trước khi trả về UI. Snapshot version 1 có nextId, nhờ vậy không cấp lại ID khi xóa mục vừa tạo.\n\n```ts\nexport type Session = Readonly<{\n  id: number;\n  title: string;\n  minutes: number;\n  done: boolean;\n}>;\n\nexport type Draft = Pick<Session, 'title' | 'minutes'>;\nexport type Filter = 'all' | 'open' | 'done';\n\nexport type Snapshot = Readonly<{\n  version: 1;\n  nextId: number;\n  sessions: readonly Session[];\n}>;\n\nexport function parseDraft(title: string, minutesText: string): Draft | null {\n  const name = title.trim();\n  const numberText = minutesText.trim();\n  if (!name || !/^\\d+$/.test(numberText)) return null;\n  const minutes = Number(numberText);\n  if (!Number.isSafeInteger(minutes) || minutes < 1 || minutes > 240) return null;\n  return {title: name, minutes};\n}\n\nexport function filterSessions(sessions: readonly Session[], filter: Filter) {\n  if (filter === 'all') return sessions;\n  return sessions.filter(item => item.done === (filter === 'done'));\n}\n\nfunction isRecord(value: unknown): value is Record<string, unknown> {\n  return typeof value === 'object' && value !== null && !Array.isArray(value);\n}\n\nfunction isPositiveInt(value: unknown): value is number {\n  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;\n}\n\nfunction isSession(value: unknown): value is Session {\n  return isRecord(value) && isPositiveInt(value.id)\n    && typeof value.title === 'string' && value.title.trim().length > 0\n    && isPositiveInt(value.minutes) && value.minutes <= 240\n    && typeof value.done === 'boolean';\n}\n\nexport function decodeSnapshot(raw: string | null): Snapshot {\n  if (raw === null) return {version: 1, nextId: 1, sessions: []};\n  const value: unknown = JSON.parse(raw);\n  if (!isRecord(value) || value.version !== 1\n      || !isPositiveInt(value.nextId) || !Array.isArray(value.sessions)) {\n    throw new Error('Không đọc được dữ liệu phiên học.');\n  }\n\n  const nextId = value.nextId;\n  const items: unknown[] = value.sessions;\n  if (!items.every(isSession)\n      || new Set(items.map(item => item.id)).size !== items.length\n      || items.some(item => item.id >= nextId)) {\n    throw new Error('Phiên học trong kho không hợp lệ.');\n  }\n  return {version: 1, nextId, sessions: items};\n}\n\nexport function addSession(snapshot: Snapshot, draft: Draft): Snapshot {\n  if (snapshot.nextId === Number.MAX_SAFE_INTEGER) {\n    throw new Error('Đã hết ID phiên học.');\n  }\n  return {\n    ...snapshot,\n    nextId: snapshot.nextId + 1,\n    sessions: [{id: snapshot.nextId, ...draft, done: false}, ...snapshot.sessions],\n  };\n}\n\nexport type KeyValuePort = {\n  getItem(key: string): Promise<string | null>;\n  setItem(key: string, value: string): Promise<void>;\n};\n\nexport function createStudyRepository(storage: KeyValuePort) {\n  const key = 'snapshot';\n  return {\n    async load() {\n      return decodeSnapshot(await storage.getItem(key));\n    },\n    async save(snapshot: Snapshot) {\n      await storage.setItem(key, JSON.stringify(snapshot));\n    },\n  };\n}\n```\n\n### Thực hành\n\nTạo memory adapter dùng Map làm storage, tạo một draft, ghi snapshot rồi dùng repo thứ hai đọc cùng Map. Đối chiếu nextId. Sau đó thử đưa JSON có ID lặp hoặc sai version. Repository phải báo lỗi. Không tự xóa snapshot lúc đọc lỗi.\n\n[Community CLI](https://reactnative.dev/docs/getting-started-without-a-framework) · [AsyncStorage v3](https://react-native-async-storage.github.io/latest/)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "nextId lưu trong snapshot cho mục đích gì?",
+          "options": [
+            "Cấp ID ổn định và không dùng lại ID vừa xóa",
+            "Điều khiển theme chung",
+            "Lưu token",
+            "Thay thế React Navigation"
+          ],
+          "answerIndex": 0,
+          "explanation": "ID tăng dần được lưu chung với danh sách."
+        },
+        {
+          "id": "q2",
+          "question": "Vì sao repo nhận KeyValuePort?",
+          "options": [
+            "Dùng kho native lúc chạy và dùng fake dễ kiểm thử",
+            "Để UI gọi thêm API giả",
+            "Để typecheck tự ghi dữ liệu",
+            "Để bỏ validate"
+          ],
+          "answerIndex": 0,
+          "explanation": "Hợp đồng nhỏ tách logic nghiệp vụ khỏi native SDK."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Snapshot version dùng làm gì?",
+          "back": "Giúp biết format hiện tại và định hướng migration khi cấu trúc dữ liệu đổi."
+        },
+        {
+          "id": "fc2",
+          "front": "App nên làm gì khi gặp JSON hỏng?",
+          "back": "Báo lỗi đọc, giữ bản gốc và không cho ghi đè nhầm thành kho trắng."
+        }
+      ]
+    },
+    {
+      "id": "react-native-08-l02",
+      "title": "Đồ án 2 · Hook lưu trữ, Native Stack và UI",
+      "summary": "Ghép màn danh sách, form và chi tiết bằng một nguồn dữ liệu chung.",
+      "minutes": 95,
+      "bodyMarkdown": "## Một store cho ba màn\n\nHook tải ngoài render, kiểm cờ active khi effect cleanup và ngăn hai lần ghi chồng. Chỉ cập nhật snapshot hiển thị sau khi kho ghi thành công. Nếu lần đọc thất bại, hiện trạng thái lỗi thay vì cho tiếp tục ghi lên dữ liệu chưa đọc được. Bản đầu giả định một instance UI và một tiến trình ghi.\n\nThêm `use-study-log.ts` cạnh `study-log.ts`.\n\n```ts\nimport {createAsyncStorage} from '@react-native-async-storage/async-storage';\nimport {useEffect, useRef, useState} from 'react';\nimport {createStudyRepository, type Snapshot} from './study-log';\n\nconst repository = createStudyRepository(createAsyncStorage('studyLog'));\n\ntype Load =\n  | {status: 'loading'}\n  | {status: 'ready'; snapshot: Snapshot}\n  | {status: 'error'};\n\nexport function useStudyLog() {\n  const [load, setLoad] = useState<Load>({status: 'loading'});\n  const [attempt, setAttempt] = useState(0);\n  const [saving, setSaving] = useState(false);\n  const [writeError, setWriteError] = useState(false);\n  const snapshotRef = useRef<Snapshot | null>(null);\n  const writing = useRef(false);\n\n  useEffect(() => {\n    let active = true;\n    snapshotRef.current = null;\n    repository.load().then(\n      snapshot => {\n        if (!active) return;\n        snapshotRef.current = snapshot;\n        setLoad({status: 'ready', snapshot});\n      },\n      () => {\n        if (active) setLoad({status: 'error'});\n      },\n    );\n    return () => { active = false; };\n  }, [attempt]);\n\n  function retry() {\n    if (load.status !== 'error') return;\n    setLoad({status: 'loading'});\n    setAttempt(count => count + 1);\n  }\n\n  async function commit(change: (current: Snapshot) => Snapshot) {\n    const current = snapshotRef.current;\n    if (writing.current || current === null) return false;\n    writing.current = true;\n    setSaving(true);\n    setWriteError(false);\n    try {\n      const next = change(current);\n      await repository.save(next);\n      snapshotRef.current = next;\n      setLoad({status: 'ready', snapshot: next});\n      return true;\n    } catch {\n      setWriteError(true);\n      return false;\n    } finally {\n      writing.current = false;\n      setSaving(false);\n    }\n  }\n\n  return {load, saving, writeError, retry, commit};\n}\n```\n\nThay `App.tsx` bằng đoạn sau. Màn danh sách lọc bản gốc, màn Add kiểm draft, Detail lấy ID để toggle hoặc xóa qua store. Các màn nhận cùng Context. Khi lưu Add thành công và màn vẫn focus, quay về danh sách. Nếu đã rời khỏi form, không pop nhầm màn khác.\n\n```tsx\nimport {NavigationContainer} from '@react-navigation/native';\nimport {\n  createNativeStackNavigator,\n  type NativeStackScreenProps,\n} from '@react-navigation/native-stack';\nimport {createContext, useContext, useState} from 'react';\nimport {\n  ActivityIndicator, Alert, Button, FlatList, KeyboardAvoidingView,\n  Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,\n} from 'react-native';\nimport {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';\nimport {addSession, filterSessions, parseDraft, type Filter} from './study-log';\nimport {useStudyLog} from './use-study-log';\n\ntype Routes = {\n  Home: undefined;\n  Add: undefined;\n  Detail: {id: number};\n};\n\nconst Stack = createNativeStackNavigator<Routes>();\nconst StudyContext = createContext<ReturnType<typeof useStudyLog> | null>(null);\nconst filters: {value: Filter; label: string}[] = [\n  {value: 'all', label: 'Tất cả'},\n  {value: 'open', label: 'Đang mở'},\n  {value: 'done', label: 'Đã xong'},\n];\n\nfunction useJournal() {\n  const model = useContext(StudyContext);\n  if (!model) throw new Error('StudyContext chưa được cung cấp.');\n  return model;\n}\n\nfunction Home({navigation}: NativeStackScreenProps<Routes, 'Home'>) {\n  const {load, saving, writeError, retry} = useJournal();\n  const [filter, setFilter] = useState<Filter>('all');\n  if (load.status === 'loading') {\n    return <ActivityIndicator style={styles.center} accessibilityLabel=\"Đang tải\" />;\n  }\n  if (load.status === 'error') {\n    return (\n      <View style={styles.center}>\n        <Text>Không đọc được dữ liệu đã lưu.</Text>\n        <Button title=\"Thử lại\" onPress={retry} />\n      </View>\n    );\n  }\n  const sessions = filterSessions(load.snapshot.sessions, filter);\n  return (\n    <SafeAreaView style={styles.screen} edges={['bottom', 'left', 'right']}>\n      <FlatList\n        data={sessions}\n        contentContainerStyle={styles.list}\n        keyExtractor={item => String(item.id)}\n        ListHeaderComponent={\n          <View style={styles.stack}>\n            <Button title=\"Thêm phiên\" disabled={saving}\n                    onPress={() => navigation.navigate('Add')} />\n            <View style={styles.filters}>\n              {filters.map(option => (\n                <Pressable\n                  key={option.value}\n                  accessibilityRole=\"button\"\n                  accessibilityState={{selected: filter === option.value}}\n                  style={[styles.pill, filter === option.value && styles.selected]}\n                  onPress={() => setFilter(option.value)}>\n                  <Text>{option.label}</Text>\n                </Pressable>\n              ))}\n            </View>\n            {writeError && <Text accessibilityRole=\"alert\" style={styles.error}>Lưu thất bại.</Text>}\n          </View>\n        }\n        ListEmptyComponent={<Text>Không có phiên học trong mục này.</Text>}\n        renderItem={({item}) => (\n          <Pressable\n            accessibilityRole=\"button\"\n            style={styles.row}\n            onPress={() => navigation.navigate('Detail', {id: item.id})}>\n            <Text style={styles.heading}>{item.title}</Text>\n            <Text>{item.minutes} phút · {item.done ? 'Đã xong' : 'Đang mở'}</Text>\n          </Pressable>\n        )}\n      />\n    </SafeAreaView>\n  );\n}\n\nfunction Add({navigation}: NativeStackScreenProps<Routes, 'Add'>) {\n  const {commit, saving} = useJournal();\n  const [title, setTitle] = useState('');\n  const [minutes, setMinutes] = useState('');\n  const [error, setError] = useState('');\n\n  async function save() {\n    setError('');\n    const draft = parseDraft(title, minutes);\n    if (!draft) {\n      setError('Nhập tên và số phút nguyên từ 1 đến 240.');\n      return;\n    }\n    const ok = await commit(snapshot => addSession(snapshot, draft));\n    if (ok && navigation.isFocused()) navigation.goBack();\n    else if (!ok) setError('Không lưu được. Bạn có thể thử lại.');\n  }\n\n  return (\n    <SafeAreaView style={styles.screen} edges={['bottom', 'left', 'right']}>\n      <KeyboardAvoidingView style={styles.screen}\n                            behavior={Platform.OS === 'ios' ? 'padding' : undefined}>\n        <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps=\"handled\">\n          <Text>Tên phiên học</Text>\n          <TextInput\n            accessibilityLabel=\"Tên phiên học\" value={title} onChangeText={setTitle}\n            editable={!saving} style={styles.input} />\n          <Text>Số phút</Text>\n          <TextInput\n            accessibilityLabel=\"Số phút\" value={minutes} onChangeText={setMinutes}\n            editable={!saving} keyboardType=\"number-pad\" style={styles.input} />\n          {error !== '' && <Text accessibilityRole=\"alert\" style={styles.error}>{error}</Text>}\n          <Button title={saving ? 'Đang lưu…' : 'Lưu phiên'} disabled={saving}\n                  onPress={() => { void save(); }} />\n        </ScrollView>\n      </KeyboardAvoidingView>\n    </SafeAreaView>\n  );\n}\n\nfunction Detail({route, navigation}: NativeStackScreenProps<Routes, 'Detail'>) {\n  const {load, commit, saving, writeError} = useJournal();\n  const item = load.status === 'ready'\n    ? load.snapshot.sessions.find(row => row.id === route.params.id)\n    : undefined;\n  if (!item) return <View style={styles.center}><Text>Không tìm thấy phiên học.</Text></View>;\n\n  function confirmDelete(id: number) {\n    Alert.alert('Xóa phiên học?', 'Phiên sẽ bị xóa khỏi nhật ký.', [\n      {text: 'Hủy', style: 'cancel'},\n      {\n        text: 'Xóa',\n        style: 'destructive',\n        onPress: () => {\n          void commit(snapshot => ({\n            ...snapshot, sessions: snapshot.sessions.filter(row => row.id !== id),\n          })).then(ok => {\n            if (ok && navigation.isFocused()) navigation.goBack();\n          });\n        },\n      },\n    ]);\n  }\n\n  return (\n    <SafeAreaView style={styles.screen} edges={['bottom', 'left', 'right']}>\n      <ScrollView contentContainerStyle={styles.list}>\n        <Text style={styles.heading}>{item.title}</Text>\n        <Text>{item.minutes} phút · {item.done ? 'Đã xong' : 'Đang mở'}</Text>\n        {writeError && <Text accessibilityRole=\"alert\" style={styles.error}>Không lưu được.</Text>}\n        <Button title={item.done ? 'Đánh dấu đang mở' : 'Đánh dấu đã xong'}\n                disabled={saving}\n                onPress={() => {\n                  void commit(snapshot => ({\n                    ...snapshot,\n                    sessions: snapshot.sessions.map(row =>\n                      row.id === item.id ? {...row, done: !row.done} : row),\n                  }));\n                }} />\n        <Button title=\"Xóa phiên\" disabled={saving} onPress={() => confirmDelete(item.id)} />\n      </ScrollView>\n    </SafeAreaView>\n  );\n}\n\nexport default function App() {\n  const model = useStudyLog();\n  return (\n    <SafeAreaProvider>\n      <StudyContext.Provider value={model}>\n        <NavigationContainer>\n          <Stack.Navigator>\n            <Stack.Screen name=\"Home\" component={Home} options={{title: 'Nhật ký học'}} />\n            <Stack.Screen name=\"Add\" component={Add} options={{title: 'Thêm phiên học'}} />\n            <Stack.Screen name=\"Detail\" component={Detail} options={{title: 'Chi tiết'}} />\n          </Stack.Navigator>\n        </NavigationContainer>\n      </StudyContext.Provider>\n    </SafeAreaProvider>\n  );\n}\n\nconst styles = StyleSheet.create({\n  screen: {flex: 1, backgroundColor: 'white'},\n  center: {flex: 1, justifyContent: 'center', padding: 16},\n  list: {padding: 16, gap: 12},\n  stack: {gap: 12},\n  filters: {flexDirection: 'row', flexWrap: 'wrap', gap: 8},\n  pill: {padding: 10, borderRadius: 8, backgroundColor: '#eef2ed'},\n  selected: {backgroundColor: '#c4e1d2'},\n  input: {borderWidth: 1, borderColor: '#a4ada7', padding: 10, borderRadius: 8, color: '#152219'},\n  row: {padding: 12, borderRadius: 8, backgroundColor: '#eef2ed'},\n  heading: {fontSize: 19, fontWeight: '700', color: '#152219'},\n  error: {color: '#952c23'},\n});\n```\n\n### Chạy và đối chiếu\n\n1. Mở Metro rồi chạy `npm run android` hoặc `npm run ios` trên đích đã thiết lập.\n2. Nhập tên trắng và 0 phút. Kiểm tra form báo lỗi. Thêm “Ôn Metro” 25 phút và “Học Fabric” 35 phút.\n3. Mở chi tiết mục thứ nhất, đánh dấu xong, quay về danh sách rồi lọc Đã xong. Thử xóa và Hủy. Thử lại và xác nhận.\n4. Đóng và mở lại app trên cùng đích để kiểm dữ liệu còn. Một lần reload JS trong Metro chưa đủ để thay thế bài kiểm persistence này.\n5. Thử chữ lớn và bàn phím đang mở. Nếu một thao tác ghi bị lỗi, bản ghi cũ còn và nháp chưa bị xóa.\n\n### Nâng cấp\n\nTách StyleSheet và từng screen ra file riêng. Bổ sung điều hướng dạng Linking cho ID phiên. Khi nâng schema lưu, thêm migration có test. Nếu dữ liệu lớn, thay adapter bằng SQLite có transaction thay vì ghi lại toàn bộ mảng.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "UI nhận snapshot mới lúc nào trong mẫu?",
+          "options": [
+            "Sau khi repo.save thành công",
+            "Mỗi lần render dù chưa lưu",
+            "Khi read lỗi",
+            "Khi mở Metro"
+          ],
+          "answerIndex": 0,
+          "explanation": "Mẫu chọn ghi trước rồi commit state hiển thị."
+        },
+        {
+          "id": "q2",
+          "question": "Nếu một lượt ghi đang chạy, giá trị writing ref giúp gì?",
+          "options": [
+            "Chặn một lần ghi mới chồng lên lượt hiện tại",
+            "Thay thế tập bộ lọc",
+            "Tạo một TurboModule mới",
+            "Tăng Gradle daemon"
+          ],
+          "answerIndex": 0,
+          "explanation": "Ref đổi đồng bộ, ngăn hai tap nhanh bắt đầu cùng thao tác ghi."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Vì sao truyền ID thay vì Session trong route?",
+          "back": "Màn chi tiết dùng ID truy cập bản mới nhất từ nguồn chung."
+        },
+        {
+          "id": "fc2",
+          "front": "Nếu đã rời Add khi lưu xong, vì sao kiểm isFocused?",
+          "back": "Để callback hoàn tất không pop nhầm route đang hoạt động."
+        }
+      ]
+    },
+    {
+      "id": "react-native-08-l03",
+      "title": "Đồ án 3 · Jest, tích hợp và nghiệm thu",
+      "summary": "Chạy test, tạo bundle chẩn đoán rồi kiểm tra binary trên đích native.",
+      "minutes": 70,
+      "bodyMarkdown": "## Unit test tham chiếu\n\nLưu vào `__tests__/study-log.test.ts`. Nếu file App.test.tsx do template tạo cho màn mặc định còn tồn tại, thay bài smoke đó bằng test phù hợp hoặc chạy riêng file dưới. Jest test này vào phần thuần TypeScript và adapter giả.\n\n```ts\nimport {\n  addSession, createStudyRepository, decodeSnapshot, filterSessions, parseDraft,\n} from '../study-log';\n\ntest('xác thực chuỗi và số phút', () => {\n  expect(parseDraft(' Ôn Metro ', ' 25 ')).toEqual({title: 'Ôn Metro', minutes: 25});\n  expect(parseDraft(' ', '10')).toBeNull();\n  for (const input of ['', '0', '241', '2.5', '20px', '999999999999999999']) {\n    expect(parseDraft('Ôn Metro', input)).toBeNull();\n  }\n});\n\ntest('đọc và ghi snapshot rồi tạo ID tăng dần', async () => {\n  const data = new Map<string, string>();\n  const adapter = {\n    async getItem(key: string) { return data.get(key) ?? null; },\n    async setItem(key: string, value: string) { data.set(key, value); },\n  };\n  const first = createStudyRepository(adapter);\n  const started = addSession(await first.load(), {title: 'TypeScript', minutes: 25});\n  await first.save(started);\n\n  const reopened = createStudyRepository(adapter);\n  const loaded = await reopened.load();\n  expect(loaded).toEqual(started);\n  const second = addSession(loaded, {title: 'Metro', minutes: 30});\n  expect(second.sessions.map(item => item.id)).toEqual([2, 1]);\n  expect(filterSessions(second.sessions, 'done')).toEqual([]);\n});\n\ntest('từ chối snapshot hỏng thay vì coi là kho trống', () => {\n  expect(() => decodeSnapshot('không phải JSON')).toThrow();\n  expect(() => decodeSnapshot(JSON.stringify({\n    version: 1, nextId: 1,\n    sessions: [{id: 1, title: 'TypeScript', minutes: 25, done: false}],\n  }))).toThrow();\n});\n```\n\n```sh\nnpx tsc --noEmit\nnpm test -- --runInBand __tests__/study-log.test.ts\n```\n\nĐể kiểm chẩn đoán bundling, có thể tạo bundle ở thư mục tạm. Đổi platform và tên đầu ra nếu cần iOS.\n\n```sh\nmkdir -p /tmp/rn-study-bundle\nnpx react-native bundle --entry-file index.js --platform android --dev false \\\n  --bundle-output /tmp/rn-study-bundle/index.android.bundle \\\n  --assets-dest /tmp/rn-study-bundle\n```\n\nBundle thành công xác minh Metro giải được import và biên dịch JS. Sau đó cần build Gradle hoặc Xcode để xác minh native dependencies, layout, navigation và kho AsyncStorage thực trên thiết bị. Kiểm tra cài mới, reopen, một lượt ghi thất bại có thể phục hồi và Android Back.\n\n## Rubric 100 điểm\n\nDùng rubric dưới để nghiệm thu đồ án sau khi chạy trên đích native của bạn.\n\n| Phần | Điểm | Bằng chứng |\n| --- | ---: | --- |\n| Nghiệp vụ | 30 | Tạo, kiểm input, mở chi tiết, toggle, lọc và hủy/xác nhận xóa. |\n| Kho dữ liệu | 25 | Mở lại có dữ liệu, phát hiện snapshot hỏng, ghi lỗi giữ draft/phiên trước. |\n| Kiến trúc | 15 | Màn nhận model có kiểu, repository riêng, không ghi trong render. |\n| Trải nghiệm | 15 | Bàn phím, safe area, TalkBack/VoiceOver, thiết bị hẹp và chữ lớn. |\n| Bàn giao | 15 | Jest, typecheck, hướng dẫn Android/iOS và ghi rõ đích đã thử. |\n\n### Bài nộp\n\nNộp mã nguồn, lockfile, phiên bản Node/RN, kết quả kiểm thử và artifact phù hợp. Phân biệt bundle tạo từ Metro với APK/debug build hay archive đã cài/đã ký. Nêu một lỗi thường gặp trên Android hoặc iOS bạn đã chẩn đoán theo log và bước đối chiếu bản sửa.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Metro tạo bundle thành công có chứng minh APK/IPA đã build không?",
+          "options": [
+            "Không, vẫn cần Gradle/Xcode",
+            "Có bất kể native dependencies",
+            "Có khi có lockfile",
+            "Chỉ khi bundle đủ lớn"
+          ],
+          "answerIndex": 0,
+          "explanation": "Bundle chỉ kiểm phần mã và assets của JavaScript."
+        },
+        {
+          "id": "q2",
+          "question": "Kịch bản xác nhận lưu trên thiết bị thật?",
+          "options": [
+            "Lưu rồi đóng app, mở lại cùng cài đặt ứng dụng và đối chiếu",
+            "Chỉ xem state ở debugger",
+            "Chỉ chạy Jest với Map",
+            "Chỉ đổi chữ title"
+          ],
+          "answerIndex": 0,
+          "explanation": "Mở lại app xác minh persistence vượt qua một tiến trình JS."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Jest file trong đồ án có mấy nhóm hành vi kiểm?",
+          "back": "Xác thực, đọc/ghi snapshot + ID/lọc, và từ chối dữ liệu hỏng."
+        },
+        {
+          "id": "fc2",
+          "front": "Artifact native thử nghiệm thường là gì?",
+          "back": "APK debug cho Android hoặc bản iOS chạy trên Simulator/thiết bị theo signing."
+        }
+      ]
+    }
+  ]
+}

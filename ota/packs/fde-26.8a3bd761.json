@@ -1,0 +1,113 @@
+{
+  "packId": "fde-26",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 26
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 26 · Capstone 2, readiness review và bàn giao",
+  "description": "Dự án 2. Chốt quyền vận hành và phục hồi ở phía khách hàng.",
+  "lessons": [
+    {
+      "id": "fde-26-l01",
+      "title": "Readiness review và chấp nhận rủi ro",
+      "summary": "Chuẩn bị quyết định cutover có nhiều bên ký nhận.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nReview theo dữ liệu, tích hợp, vận hành, bảo mật, hỗ trợ và người dùng. Mỗi mục có pass, hold hoặc rủi ro được chấp nhận, kèm bằng chứng và deadline. Điều kiện dừng cần người có quyền. Khi hoãn, giữ nguồn cũ, làm mới snapshot cho lần tới và xác nhận tác động đến hỗ trợ.\n\n## Áp dụng vào dự án\n\nKhi Northline xin hoãn vì cửa hàng đang kiểm kê, giữ old read path và tiếp tục xử lý chênh lệch nếu được duyệt. Xác nhận lịch mới, cutoff, lượng backlog và người trực. Chuẩn bị lại công cụ kiểm vì dữ liệu nguồn tiếp tục đổi.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Sau khi hoãn, việc nào phải làm cho cửa sổ mới?",
+          "options": [
+            "Dùng lại số cũ như kết quả mới",
+            "Thu hồi toàn bộ lịch sử",
+            "Chốt cutoff mới và đo lại đối chiếu",
+            "Đổi app ở các kho chưa duyệt"
+          ],
+          "answerIndex": 2,
+          "explanation": "Dữ liệu thay đổi theo thời gian, nên bằng chứng cần đúng mốc quyết định."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Sau khi hoãn, việc nào phải làm cho cửa sổ mới?",
+          "back": "Chốt cutoff mới và đo lại đối chiếu"
+        },
+        {
+          "id": "fc2",
+          "front": "Ai chấp nhận rủi ro theo từng nhóm?",
+          "back": "Dữ liệu thay đổi theo thời gian, nên bằng chứng cần đúng mốc quyết định."
+        }
+      ]
+    },
+    {
+      "id": "fde-26-l02",
+      "title": "Chuyển quyền vận hành và teach-back",
+      "summary": "Xác minh người nhận thực sự có thể phục hồi workflow.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nTách ownership app, hạ tầng, nguồn, định danh và quy trình kho. Bàn giao có kênh, giờ trực, severity, escalation và bài diễn tập. Người nhận chạy từ tài liệu trên bản sạch, ghi những bước cần quyền. Một cuộc diễn tập thất bại được chuyển thành ticket có owner.\n\n## Áp dụng vào dự án\n\nCho người khác dừng rồi nối workflow từ checkpoint 3 và đối chiếu tới 6. Họ chỉ nhận runbook cùng data fixture; bạn quan sát và trả lời khi được escalation. Giữ nhật ký thời gian, lỗi và phần doc phải sửa.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Bằng chứng nào cho thấy chuyển giao vận hành thành công?",
+          "options": [
+            "Owner có tên trong slide",
+            "Người nhận tự phục hồi và chứng minh kết quả",
+            "Đã tải runbook xuống",
+            "Đã xem demo"
+          ],
+          "answerIndex": 1,
+          "explanation": "Một lần tự thực hiện cho thấy người nhận có quyền, tài liệu và hiểu điều kiện kiểm."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Bằng chứng nào cho thấy chuyển giao vận hành thành công?",
+          "back": "Người nhận tự phục hồi và chứng minh kết quả"
+        },
+        {
+          "id": "fc2",
+          "front": "Runbook cho người mới cần nêu quyền ở đâu?",
+          "back": "Một lần tự thực hiện cho thấy người nhận có quyền, tài liệu và hiểu điều kiện kiểm."
+        }
+      ]
+    },
+    {
+      "id": "fde-26-l03",
+      "title": "Lab · Hội đồng readiness cho Northline",
+      "summary": "Nộp dossier Project 2, biên bản hoãn và log teach-back.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nCutover bị yêu cầu hoãn 48 giờ. Bên vận hành hỏi cách giữ đồng bộ trong thời gian chờ.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm test\nnpm run lab -- stock\n```\n\n## Thực hiện\n\n1. Chạy fixture resume và đối chiếu. Điền bảng readiness gồm SSO, network, migration, restore, chi phí và UAT.\n2. Đề xuất hold, lịch tiếp theo, mốc dữ liệu và người duyệt; gửi cập nhật tiếng Anh.\n3. Cho người khác hoặc phiên lab sạch thực hành phục hồi theo runbook, phân biệt tự kiểm với đánh giá độc lập.\n\n## Bài nộp\n\nNộp dossier Project 2, biên bản hoãn và log teach-back.\n\n## Điều kiện đạt\n\nCó kết quả cho các chiều quyền, phục hồi và chính xác dữ liệu. Bên chịu trách nhiệm có tên vai, hạn và điều kiện tiếp tục.\n\n## Đánh giá mốc\n\nTrình bày trong 10 phút, kèm một lệnh, tài liệu hoặc log người chấm có thể kiểm. Sau khi bạn chốt quyết định đầu tiên, người chấm đọc tình huống sau.\n\n> Khách hàng hoãn cutover 48 giờ. Đưa lịch mới, thay cutoff và giao người khác diễn tập phục hồi.\n\nChấm bốn mục theo thang 0–2: đúng bất biến nghiệp vụ, bằng chứng tái lập, quyết định khi điều kiện đổi, và bàn giao rõ người thực hiện. Mỗi mục nhận 0 nếu thiếu, 1 nếu làm được nhưng còn giả định phải kiểm, 2 nếu bằng chứng đủ để người khác chạy lại. Mốc đạt từ 6/8 và từng bất biến về quyền, dữ liệu, rollback có trong đề phải được chứng minh. Lưu cả bài đầu và phần sửa.\n",
+      "solutionMarkdown": "Chốt hold, giữ luồng đọc cũ và tiếp tục shadow nếu đã duyệt. Trước cửa sổ mới chốt cutoff, chạy lại đối chiếu, xác minh lịch hỗ trợ và ký quyết định go/no-go. Review ghi rõ SSO dùng sandbox hay chỉ mô phỏng.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Khi khách hàng xin hoãn, cập nhật nào quan trọng?",
+          "options": [
+            "Chỉ xin lại lịch họp",
+            "Xóa theo dõi drift",
+            "Cutoff mới, tình trạng luồng cũ và thời điểm review lại",
+            "Đóng toàn bộ case test"
+          ],
+          "answerIndex": 2,
+          "explanation": "Ba thông tin giữ ổn định vận hành và cho phép chuẩn bị bằng chứng mới."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi khách hàng xin hoãn, cập nhật nào quan trọng?",
+          "back": "Cutoff mới, tình trạng luồng cũ và thời điểm review lại"
+        },
+        {
+          "id": "fc2",
+          "front": "Phần nào của bàn giao cần người khác chạy thử?",
+          "back": "Ba thông tin giữ ổn định vận hành và cho phép chuẩn bị bằng chứng mới."
+        }
+      ]
+    }
+  ]
+}

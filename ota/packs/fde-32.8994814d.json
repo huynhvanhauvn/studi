@@ -1,0 +1,113 @@
+{
+  "packId": "fde-32",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 32
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 32 · Shadow rollout, drift và phản hồi",
+  "description": "Dự án 3. Thử quan sát chất lượng rồi diễn tập về chế độ thủ công.",
+  "lessons": [
+    {
+      "id": "fde-32-l01",
+      "title": "Shadow, canary và sampling đúng phạm vi",
+      "summary": "Theo dõi kết quả mà không đưa đầu ra chưa duyệt vào tác nghiệp.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nTrong shadow, xử lý song song trên dữ liệu được phép, không ghi hoặc hiển thị gợi ý nghiệp vụ. Người đánh giá đọc mẫu có phân tầng, được cấp quyền và có hướng dẫn. Chọn canary khi có ngưỡng, điều kiện dừng, nội dung thông báo và chủ sở hữu. Quan sát theo version, loại câu và nhóm quyền.\n\n## Áp dụng vào dự án\n\nSo tỷ lệ đúng, từ chối và ticket hỗ trợ giữa nhóm tài chính và nhóm kho. Giữ log chỉ gồm reference ID và kết quả nếu hồ sơ nhạy cảm. Có thể bổ sung lượt review qua môi trường riêng nếu đã được duyệt.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Shadow nên xử lý hành động ghi thế nào?",
+          "options": [
+            "Áp dụng cho mọi user",
+            "Đổi permission ở nguồn",
+            "Ghi đè bản cũ",
+            "Chặn hoàn toàn side effect nghiệp vụ"
+          ],
+          "answerIndex": 3,
+          "explanation": "Mục đích của shadow là thu bằng chứng chất lượng khi trạng thái thật được bảo toàn."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Shadow nên xử lý hành động ghi thế nào?",
+          "back": "Chặn hoàn toàn side effect nghiệp vụ"
+        },
+        {
+          "id": "fc2",
+          "front": "Sampling nên phân tầng theo gì?",
+          "back": "Mục đích của shadow là thu bằng chứng chất lượng khi trạng thái thật được bảo toàn."
+        }
+      ]
+    },
+    {
+      "id": "fde-32-l02",
+      "title": "Drift, triage và quyết định tắt tính năng",
+      "summary": "Nhận diện thay đổi corpus, workload và hành vi hệ thống.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nDrift có thể đến từ tài liệu mới, thay quyền, thay tỷ lệ câu hỏi hoặc đổi model. Cảnh báo cần baseline, mẫu tối thiểu, cửa sổ và owner. Triage theo loại lỗi phát triển và post-deploy; phân biệt giảm coverage đúng do thiếu nguồn với giảm chất lượng. Đóng vòng bằng fixture mới, review và phát hành lại có dấu vết.\n\n## Áp dụng vào dự án\n\nTỷ lệ abstain finance tăng sau thay policy. So quyền, ngày hiệu lực, tập câu và lỗi index. Nếu phát hiện citation ngoài quyền, tắt gợi ý, giữ tìm thủ công và điều tra có phạm vi. Đo kết quả fallback sau khi tắt.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Điều nào là điều kiện dừng ngay?",
+          "options": [
+            "Một lượt timeout thử nghiệm",
+            "Một citation được xác minh ngoài quyền",
+            "Tăng thêm bản tài liệu duyệt",
+            "Tỷ lệ abstain giảm nhẹ"
+          ],
+          "answerIndex": 1,
+          "explanation": "Vi phạm ranh giới cần giảm tác động trước khi thu thêm tín hiệu."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Điều nào là điều kiện dừng ngay?",
+          "back": "Một citation được xác minh ngoài quyền"
+        },
+        {
+          "id": "fc2",
+          "front": "Một cảnh báo drift cần mẫu tối thiểu và gì nữa?",
+          "back": "Vi phạm ranh giới cần giảm tác động trước khi thu thêm tín hiệu."
+        }
+      ]
+    },
+    {
+      "id": "fde-32-l03",
+      "title": "Lab · Shadow review và diễn tập tắt trợ lý",
+      "summary": "Nộp dashboard phác thảo, nhật ký quyết định và kế hoạch chấm lại.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nShadow tuần hai có 6/20 câu finance từ chối so với 2/20 tuần một. Giữa review xuất hiện một citation nghi sai quyền.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm run lab -- policy\nnpm test\n```\n\n## Thực hiện\n\n1. Kiểm corpus/version và nhóm quyền, đưa câu nghi sai vào isolated fixture.\n2. Đặt điều kiện tắt, vai đủ quyền, hướng dẫn tra thủ công và thông báo tiếng Anh.\n3. Sau khi người chấm xác nhận ca sai, diễn tập tắt và ghi bằng chứng luồng tay chạy.\n\n## Bài nộp\n\nNộp dashboard phác thảo, nhật ký quyết định và kế hoạch chấm lại.\n\n## Điều kiện đạt\n\nTách tăng abstain khỏi lỗi quyền. Có quy tắc mở lại và test hồi quy. Bảo vệ dữ liệu trong bản cập nhật.\n\n## Đánh giá mốc\n\nTrình bày trong 10 phút, kèm một lệnh, tài liệu hoặc log người chấm có thể kiểm. Sau khi bạn chốt quyết định đầu tiên, người chấm đọc tình huống sau.\n\n> Người chấm xác nhận citation ngoài quyền. Ra quyết định tắt, mở đường tay và xác định điều kiện mở lại.\n\nChấm bốn mục theo thang 0–2: đúng bất biến nghiệp vụ, bằng chứng tái lập, quyết định khi điều kiện đổi, và bàn giao rõ người thực hiện. Mỗi mục nhận 0 nếu thiếu, 1 nếu làm được nhưng còn giả định phải kiểm, 2 nếu bằng chứng đủ để người khác chạy lại. Mốc đạt từ 6/8 và từng bất biến về quyền, dữ liệu, rollback có trong đề phải được chứng minh. Lưu cả bài đầu và phần sửa.\n",
+      "solutionMarkdown": "Tạm dừng đề xuất, cho tra chính sách qua nguồn được duyệt và rà quyền/corpus. Chỉ mở lại sau khi có root cause, test phân quyền và phê duyệt. Mẫu: We have paused the assistant. Please use the approved policy directory while we review access behavior.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Dấu hiệu nào buộc thay quyết định shadow ngay?",
+          "options": [
+            "Citation ngoài quyền đã được xác minh",
+            "Có 20 mẫu",
+            "Thêm nhãn Finance",
+            "Nguồn cũ đọc được đúng quyền"
+          ],
+          "answerIndex": 0,
+          "explanation": "Lỗi quyền có hậu quả trực tiếp và phải được xử lý độc lập với tỷ lệ trung bình."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Dấu hiệu nào buộc thay quyết định shadow ngay?",
+          "back": "Citation ngoài quyền đã được xác minh"
+        },
+        {
+          "id": "fc2",
+          "front": "Phải chứng minh workflow gì sau tắt tính năng?",
+          "back": "Lỗi quyền có hậu quả trực tiếp và phải được xử lý độc lập với tỷ lệ trung bình."
+        }
+      ]
+    }
+  ]
+}

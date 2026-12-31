@@ -1,0 +1,113 @@
+{
+  "packId": "fde-35",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 35
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 35 · Năm nhánh chuyên sâu và học hệ thống chưa biết",
+  "description": "Dự án 3. Tạo một lát cắt chạy được trong miền bạn muốn theo nghề.",
+  "lessons": [
+    {
+      "id": "fde-35-l01",
+      "title": "Chọn chiều sâu theo bài toán và bằng chứng",
+      "summary": "Phát triển chuyên môn trong một nhánh và giữ khả năng làm việc liên ngành.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nAI/LLM đi sâu eval người chấm, retrieval và quản lý phiên bản. Data đi sâu warehouse, lineage và backfill. Platform tập trung IaC, mạng riêng, nâng cấp và khôi phục. Ứng dụng nghiệp vụ tập trung nhiều vai, audit và UAT. Ngành quản trị cao tập trung luồng dữ liệu và thẩm quyền duyệt. Mỗi nhánh đều cần mô tả kết quả nghiệp vụ.\n\n## Áp dụng vào dự án\n\nChọn một nhánh dựa trên công việc muốn làm và điểm yếu từ ba capstone. Khoanh một use case có dữ liệu mô phỏng và đầu ra đủ review trong một tuần. Liệt kê câu hỏi cho chuyên gia trước khi chốt scope.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Bằng chứng tốt cho nhánh Data là gì?",
+          "options": [
+            "Ảnh chụp trang chủ",
+            "Pipeline tái chạy được và báo cáo lineage, chất lượng, đối chiếu",
+            "Danh sách công cụ đã nghe",
+            "Tuyên bố đã học hết warehouse"
+          ],
+          "answerIndex": 1,
+          "explanation": "Pipeline và đối chiếu giúp người khác kiểm công việc qua dữ liệu và hợp đồng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Bằng chứng tốt cho nhánh Data là gì?",
+          "back": "Pipeline tái chạy được và báo cáo lineage, chất lượng, đối chiếu"
+        },
+        {
+          "id": "fc2",
+          "front": "Nhánh quản trị cao cần xác nhận với những vai nào?",
+          "back": "Pipeline và đối chiếu giúp người khác kiểm công việc qua dữ liệu và hợp đồng."
+        }
+      ]
+    },
+    {
+      "id": "fde-35-l02",
+      "title": "Timebox khám phá và mini spike",
+      "summary": "Học nhanh từ tài liệu và kiểm bằng đầu ra nhỏ.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nBắt đầu từ entrypoint và docs chính thức. Viết giả thuyết và điều kiện bác bỏ, dựng lát cắt có fixtures, ghi kiểm chứng và khoảng trống. Giới hạn thời gian, dừng khi đã có đủ bằng chứng ra quyết định. Hỏi chuyên gia bằng bối cảnh cụ thể, log hoặc mẫu và câu hỏi trọng tâm.\n\n## Áp dụng vào dự án\n\nThử 90 phút với một nguồn hoặc framework bạn chưa dùng. Mốc 20 phút thu thuật ngữ và ví dụ, 40 phút chạy mẫu, 20 phút test ca lỗi, 10 phút tóm tắt. Ghi chỗ khác giữa API tưởng tượng và hành vi đo được.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Kết thúc timebox tốt khi nào?",
+          "options": [
+            "Khi đã đọc hết docs",
+            "Có bằng chứng đủ cho quyết định hoặc câu hỏi rõ cho chuyên gia",
+            "Khi viết nhiều code nhất",
+            "Khi loại bỏ mọi câu hỏi"
+          ],
+          "answerIndex": 1,
+          "explanation": "Mục đích là giảm bất định cụ thể và quyết định bước tiếp theo."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Kết thúc timebox tốt khi nào?",
+          "back": "Có bằng chứng đủ cho quyết định hoặc câu hỏi rõ cho chuyên gia"
+        },
+        {
+          "id": "fc2",
+          "front": "Một câu hỏi cho chuyên gia nên có phần tái hiện nào?",
+          "back": "Mục đích là giảm bất định cụ thể và quyết định bước tiếp theo."
+        }
+      ]
+    },
+    {
+      "id": "fde-35-l03",
+      "title": "Lab · Đồ án nhánh chuyên sâu",
+      "summary": "Nộp artifact chạy được hoặc hồ sơ kiểm được, kèm bằng chứng học nhanh.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nChọn AI, Data, Platform, Ứng dụng nghiệp vụ hoặc Triển khai quản trị cao.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\n## Thực hiện\n\n1. Chọn một đầu ra: gói eval, pipeline có lineage, restore tái lập, workflow có UAT hoặc hồ sơ quyền và retention.\n2. Dựng lát cắt 90 phút rồi dành một buổi kiểm lỗi và handoff.\n3. Viết 5 phút trình bày bằng Anh, có điều chưa biết và người cần phối hợp.\n\n## Bài nộp\n\nNộp artifact chạy được hoặc hồ sơ kiểm được, kèm bằng chứng học nhanh.\n\n## Điều kiện đạt\n\nRõ nhánh, nguồn, ca thành công và lỗi. Có scope, thời gian, chuyên gia và bước tiếp theo.\n",
+      "solutionMarkdown": "Ví dụ Data: đọc nguồn stock, ghi contract và lineage từ fixture đến các chênh lệch, demo từ checkpoint 3 đến 6, thêm test gap và giải thích khi nào cần chủ kho phản hồi.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Nhánh nào cần diễn tập recovery làm đầu ra chính?",
+          "options": [
+            "Mọi bài chỉ cần ảnh",
+            "Platform doanh nghiệp",
+            "Chỉ bài trình bày sales",
+            "Không nhánh nào"
+          ],
+          "answerIndex": 1,
+          "explanation": "Platform chịu trách nhiệm nâng cấp và khôi phục của môi trường triển khai."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Nhánh nào cần diễn tập recovery làm đầu ra chính?",
+          "back": "Platform doanh nghiệp"
+        },
+        {
+          "id": "fc2",
+          "front": "Nếu làm nhánh AI, hai lát cắt an toàn phải kiểm là gì?",
+          "back": "Platform chịu trách nhiệm nâng cấp và khôi phục của môi trường triển khai."
+        }
+      ]
+    }
+  ]
+}

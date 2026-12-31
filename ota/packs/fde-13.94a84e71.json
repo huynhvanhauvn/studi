@@ -1,0 +1,113 @@
+{
+  "packId": "fde-13",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 13
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 13 · Eval, tập giữ lại và ngưỡng phát hành",
+  "description": "Dự án 1. Đo chất lượng hỗ trợ trên các lát cắt nghiệp vụ.",
+  "lessons": [
+    {
+      "id": "fde-13-l01",
+      "title": "Từ tiêu chí nghiệp vụ đến nhãn",
+      "summary": "Tạo tập đánh giá có nguồn gốc và quy tắc chấm.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nĐịnh nghĩa mỗi trường hợp gồm input, nhãn, mức rủi ro, lý do và trường hợp được phép từ chối. Hai người gán độc lập trên lát cắt khó rồi phân xử khác biệt. Chia tập theo nguồn, thời gian hoặc khách hàng khi dữ liệu cùng quy trình dễ trùng; giữ test ngoài vòng chỉnh prompt.\n\n## Áp dụng vào dự án\n\nLấy ticket có đủ category, thiếu category và mô tả mâu thuẫn. Nếu hàng thiếu mô tả không có đủ thông tin, nhãn đúng có thể là manual. Ghi lại bất đồng chủ yếu để cải thiện hướng dẫn cho người chấm.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Vì sao giữ các biến thể của cùng ticket trong một nhóm khi chia tập?",
+          "options": [
+            "Tăng số hàng trong test",
+            "Loại nhu cầu gán nhãn",
+            "Làm p95 nhỏ hơn",
+            "Hạn chế rò rỉ mẫu giữa development và test"
+          ],
+          "answerIndex": 3,
+          "explanation": "Mẫu tương tự trong cả hai tập tạo kết quả lạc quan khi cấu hình được chỉnh theo development."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Vì sao giữ các biến thể của cùng ticket trong một nhóm khi chia tập?",
+          "back": "Hạn chế rò rỉ mẫu giữa development và test"
+        },
+        {
+          "id": "fc2",
+          "front": "Nhãn manual hợp lệ khi nào?",
+          "back": "Mẫu tương tự trong cả hai tập tạo kết quả lạc quan khi cấu hình được chỉnh theo development."
+        }
+      ]
+    },
+    {
+      "id": "fde-13-l02",
+      "title": "Precision, recall, coverage và utility",
+      "summary": "Đặt ngưỡng theo hậu quả của lỗi.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nPrecision đo số dự đoán dương đúng chia tổng dự đoán dương; recall đo dương đúng chia tổng dương thực. Coverage đo phần workflow hệ thống đưa ra gợi ý. So thêm sai nghiêm trọng theo nhóm và công việc đã hoàn tất. Khi mẫu nhỏ, báo tử số và mẫu số, tập lỗi cụ thể và độ bất định.\n\n## Áp dụng vào dự án\n\nTrong 40 ticket, hệ thống gợi ý 20, trong đó 16 đúng. Precision của gợi ý là 80% và coverage là 50%. Trong 8 ticket tài chính chỉ 2 nhận gợi ý và một đúng; cần review riêng trước khi mở dòng tài chính.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "20 gợi ý, 16 đúng trên 40 ticket có coverage bao nhiêu?",
+          "options": [
+            "80%",
+            "40%",
+            "16%",
+            "50%"
+          ],
+          "answerIndex": 3,
+          "explanation": "Coverage đếm 20 gợi ý trên 40 ticket đủ điều kiện."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "20 gợi ý, 16 đúng trên 40 ticket có coverage bao nhiêu?",
+          "back": "50%"
+        },
+        {
+          "id": "fc2",
+          "front": "Vì sao tách nhóm tài chính khi review?",
+          "back": "Coverage đếm 20 gợi ý trên 40 ticket đủ điều kiện."
+        }
+      ]
+    },
+    {
+      "id": "fde-13-l03",
+      "title": "Lab · Chốt ngưỡng pilot từ bảng nhãn",
+      "summary": "Nộp rubric gán nhãn, báo cáo A/B và quyết định phát hành.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nMẫu A có 16/20 gợi ý đúng. Mẫu B có 12/12 đúng. Cả hai chạy trên 40 ticket và B từ chối nhiều hơn.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\n## Thực hiện\n\n1. Tính precision và coverage cho hai cấu hình.\n2. Gán hậu quả cho sai routing thường, sai routing tài chính và manual đúng.\n3. Viết chỉ tiêu pilot, phép so với luật và ba trường hợp sẽ thêm vào tập giữ lại.\n\n## Bài nộp\n\nNộp rubric gán nhãn, báo cáo A/B và quyết định phát hành.\n\n## Điều kiện đạt\n\nMẫu số hiển thị rõ. Có rào chặn lỗi nghiêm trọng và trình bày giới hạn 40 mẫu.\n",
+      "solutionMarkdown": "A 80% precision, 50% coverage. B 100% trên 12 mẫu, 30% coverage. Chọn B cho pilot nhỏ nếu giảm công thao tác và qua kiểm tài chính; giữ log manual để kiểm nhóm bị bỏ qua.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Điều gì đọc được từ 12/12 mẫu?",
+          "options": [
+            "Sai số sản xuất bằng 0",
+            "B tốt cho mọi queue",
+            "B có recall 100%",
+            "Không có lỗi trong 12 gợi ý được quan sát"
+          ],
+          "answerIndex": 3,
+          "explanation": "Kết quả mô tả tập đã thử, cần kiểm phạm vi đại diện và độ bất định."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Điều gì đọc được từ 12/12 mẫu?",
+          "back": "Không có lỗi trong 12 gợi ý được quan sát"
+        },
+        {
+          "id": "fc2",
+          "front": "Thêm lát cắt nào khi sai routing tài chính có hậu quả cao?",
+          "back": "Kết quả mô tả tập đã thử, cần kiểm phạm vi đại diện và độ bất định."
+        }
+      ]
+    }
+  ]
+}

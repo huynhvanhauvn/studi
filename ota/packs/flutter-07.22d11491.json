@@ -1,0 +1,148 @@
+{
+  "packId": "flutter-07",
+  "course": {
+    "id": "flutter",
+    "title": "Flutter từ cơ bản đến thực chiến",
+    "chapter": 7
+  },
+  "subject": "Flutter từ cơ bản đến thực chiến",
+  "title": "Chương 7 · HTTP và lưu trữ",
+  "description": "Tải API, quản lý trạng thái yêu cầu và chọn kho dữ liệu phù hợp.",
+  "lessons": [
+    {
+      "id": "flutter-07-l01",
+      "title": "HTTP, trạng thái tải và FutureBuilder",
+      "summary": "Tích hợp API qua một client có thể mock và cung cấp retry.",
+      "minutes": 55,
+      "bodyMarkdown": "## Đọc API tại lớp dữ liệu\n\nCài `flutter pub add http`. Tạo file `lib/posts.dart` với lớp sau và đặt một `PostsView` trong Scaffold. Nguồn minh họa là API thử nghiệm công khai. Bạn có thể tiêm client giả trong bài test thay vì phụ thuộc mạng.\n\n```dart\nimport 'dart:convert';\nimport 'package:flutter/material.dart';\nimport 'package:http/http.dart' as http;\n\nFuture<List<String>> loadTitles(http.Client client) async {\n  final uri = Uri.https('jsonplaceholder.typicode.com', '/posts', {'_limit': '5'});\n  final response = await client.get(uri).timeout(const Duration(seconds: 8));\n  if (response.statusCode != 200) {\n    throw StateError('HTTP ${response.statusCode}');\n  }\n  final Object? data = jsonDecode(utf8.decode(response.bodyBytes));\n  if (data is! List) throw const FormatException('Cần danh sách bài viết.');\n  return [\n    for (final row in data)\n      if (row case {'title': String title})\n        title\n      else\n        throw const FormatException('Bài viết thiếu tiêu đề.'),\n  ];\n}\n\nclass PostsView extends StatefulWidget {\n  const PostsView({super.key});\n\n  @override\n  State<PostsView> createState() => _PostsViewState();\n}\n\nclass _PostsViewState extends State<PostsView> {\n  final _client = http.Client();\n  late Future<List<String>> _request;\n\n  @override\n  void initState() {\n    super.initState();\n    _request = loadTitles(_client);\n  }\n\n  @override\n  void dispose() {\n    _client.close();\n    super.dispose();\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    return FutureBuilder<List<String>>(\n      future: _request,\n      builder: (context, snapshot) {\n        if (snapshot.connectionState != ConnectionState.done) {\n          return const Center(child: CircularProgressIndicator());\n        }\n        if (snapshot.hasError) {\n          return Center(\n            child: FilledButton(\n              onPressed: () => setState(() => _request = loadTitles(_client)),\n              child: const Text('Tải thất bại · Thử lại'),\n            ),\n          );\n        }\n        final titles = snapshot.requireData;\n        if (titles.isEmpty) return const Center(child: Text('Chưa có bài viết.'));\n        return ListView(\n          children: [for (final title in titles) ListTile(title: Text(title))],\n        );\n      },\n    );\n  }\n}\n```\n\nKhởi tạo Future khi State bắt đầu hoặc khi người dùng retry. Việc này tránh gửi lại khi theme, kích thước hay widget cha thay đổi. Android release cần khai báo quyền Internet khi dùng mạng. Trên web, CORS do máy chủ cấu hình. Duy trì request thử lại có chủ đích, và cân nhắc backoff khi tự thử lại lỗi tạm thời. Với ghi dữ liệu, phải xét tác động ghi lặp trước khi retry tự động.\n\n### Thực hành\n\nDùng `MockClient` từ `package:http/testing.dart` trả status 200 cùng JSON hợp lệ, danh sách rỗng, rồi status 500. Kiểm tra mỗi trường hợp tạo kết quả hoặc lỗi dự kiến. Tìm cách giữ dữ liệu cũ khi refresh thất bại trong một bản nâng cấp.\n\n[Flutter networking](https://docs.flutter.dev/data-and-backend/networking) · [FutureBuilder](https://api.flutter.dev/flutter/widgets/FutureBuilder-class.html)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Nên khởi tạo Future đọc API ở đâu trong ví dụ?",
+          "options": [
+            "Mỗi lần build",
+            "initState hoặc thao tác retry có chủ đích",
+            "Trong hàm render mỗi dòng",
+            "Trong dispose"
+          ],
+          "answerIndex": 1,
+          "explanation": "Future giữ qua rebuild để tránh request lặp."
+        },
+        {
+          "id": "q2",
+          "question": "Khi API trả HTTP 500, nhánh thành công nên xử lý thế nào?",
+          "options": [
+            "Hiện một danh sách rỗng như chưa có dữ liệu",
+            "Đọc như HTTP 200",
+            "Chuyển thành lỗi tải để UI cho thử lại",
+            "Tự ghi đè cache thành rỗng"
+          ],
+          "answerIndex": 2,
+          "explanation": "Lỗi dịch vụ khác trạng thái thành công nhưng không có mục."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Bốn trạng thái UI đọc dữ liệu chính là gì?",
+          "back": "Đang tải, có dữ liệu, rỗng và lỗi."
+        },
+        {
+          "id": "fc2",
+          "front": "MockClient có công dụng gì?",
+          "back": "Phát phản hồi có kiểm soát để kiểm thử HTTP không cần mạng."
+        }
+      ]
+    },
+    {
+      "id": "flutter-07-l02",
+      "title": "Preferences và SQLite có migration",
+      "summary": "Chọn key-value hoặc cơ sở dữ liệu và luyện nâng cấp schema.",
+      "minutes": 55,
+      "bodyMarkdown": "## Tùy chọn nhẹ\n\nCài `flutter pub add shared_preferences`. Dùng `SharedPreferencesAsync` cho lựa chọn theme, bộ lọc gần nhất hay dữ liệu đơn giản. Đồ án dùng cách này cho bản học tập với một danh sách nhỏ. Với dữ liệu quan trọng, khối lượng lớn hoặc nhiều thao tác ghi, dùng kho bền vững có giao dịch và kế hoạch sao lưu.\n\n```dart\nimport 'package:shared_preferences/shared_preferences.dart';\n\nfinal prefs = SharedPreferencesAsync();\n\nFuture<bool> readDarkMode() async =>\n    await prefs.getBool('study.dark_mode') ?? false;\n\nFuture<void> writeDarkMode(bool value) =>\n    prefs.setBool('study.dark_mode', value);\n```\n\n## SQLite cho dữ liệu có truy vấn\n\nVới Android/iOS/macOS, cài `flutter pub add sqflite path`. Với web, chọn kho tương thích riêng và giữ cùng một interface repository. Ví dụ bên dưới là mã trích cho mobile/macOS. Bản v1 có id và title. Bản v2 thêm done, mặc định 0.\n\n```dart\nimport 'package:path/path.dart' as p;\nimport 'package:sqflite/sqflite.dart';\n\nFuture<Database> openTaskDatabase() async {\n  final directory = await getDatabasesPath();\n  return openDatabase(\n    p.join(directory, 'study_tasks.db'),\n    version: 2,\n    onCreate: (db, version) => db.execute(\"\"\"\n      CREATE TABLE tasks (\n        id INTEGER PRIMARY KEY,\n        title TEXT NOT NULL,\n        done INTEGER NOT NULL DEFAULT 0\n      )\n    \"\"\"),\n    onUpgrade: (db, oldVersion, newVersion) async {\n      if (oldVersion < 2) {\n        await db.execute('ALTER TABLE tasks ADD COLUMN done INTEGER NOT NULL DEFAULT 0');\n      }\n    },\n  );\n}\n\nFuture<List<Map<String, Object?>>> openTasks(Database db) {\n  return db.query('tasks', where: 'done = ?', whereArgs: [0], orderBy: 'id DESC');\n}\n```\n\nDùng `whereArgs` cho giá trị động. Dùng transaction từ cùng đối tượng giao dịch cho nhiều thao tác phải cùng thành công. Khi bổ sung v3, duy trì từng bước để mở được dữ liệu từ v1 hoặc v2.\n\n### Thực hành\n\nTạo DB thử ở v1 và chèn một bản ghi. Đóng DB rồi mở lại bằng mã v2. Xác minh bản ghi vẫn còn và done là 0. Mở một DB mới và so sánh schema với DB đã nâng cấp. Thử lưu/chạy lại toggle theme ở ví dụ key-value.\n\n[SharedPreferencesAsync](https://pub.dev/documentation/shared_preferences/latest/shared_preferences/SharedPreferencesAsync-class.html) · [SQLite cookbook](https://docs.flutter.dev/cookbook/persistence/sqlite)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Lựa chọn theme nhỏ phù hợp nhất với kho nào?",
+          "options": [
+            "SharedPreferencesAsync",
+            "Một cơ sở dữ liệu riêng cho mỗi theme",
+            "Một URL bắt buộc có mạng",
+            "Một TextEditingController"
+          ],
+          "answerIndex": 0,
+          "explanation": "Preferences phù hợp với thiết lập dạng khóa–giá trị nhẹ."
+        },
+        {
+          "id": "q2",
+          "question": "Để hỗ trợ người dùng đang ở schema cũ, cần làm gì?",
+          "options": [
+            "Xóa tệp DB",
+            "Viết migration theo oldVersion và kiểm thử dữ liệu gốc",
+            "Chỉ đổi UI",
+            "Bỏ onUpgrade"
+          ],
+          "answerIndex": 1,
+          "explanation": "Schema cần thay đổi mà vẫn giữ các bản ghi cũ."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi nào cân nhắc SQLite?",
+          "back": "Khi cần nhiều bản ghi, truy vấn, chỉ mục hay các thao tác giao dịch."
+        },
+        {
+          "id": "fc2",
+          "front": "Trong sqflite, whereArgs dùng làm gì?",
+          "back": "Truyền giá trị cho placeholder của điều kiện truy vấn."
+        }
+      ]
+    },
+    {
+      "id": "flutter-07-l03",
+      "title": "Thiết kế offline-first và đồng bộ",
+      "summary": "Hiện dữ liệu cục bộ, phân biệt cũ với rỗng và xử lý lỗi refresh.",
+      "minutes": 55,
+      "bodyMarkdown": "## Hai nguồn, một repository\n\nUI đọc dữ liệu thông qua repository. Lần mở đầu, nếu bản cục bộ có sẵn thì hiện ngay. Khi refresh thực hiện thành công, xác thực phản hồi và lưu một snapshot mới rồi thông báo UI. Khi mạng lỗi, giữ nội dung đang có và báo chưa làm mới được.\n\n| Tình huống | Hiện gì | Lưu gì |\n| --- | --- | --- |\n| Có cache, mạng được | Cache ngay rồi snapshot mới | Bản mới đã kiểm tra |\n| Có cache, mạng lỗi | Nội dung cũ và thông báo | Giữ bản cũ |\n| Lần đầu, mạng lỗi | Lỗi kèm nút thử lại | Giữ trạng thái chưa tải |\n| Mạng trả danh sách rỗng hợp lệ | Trạng thái rỗng | Snapshot rỗng hợp lệ |\n\nĐoạn minh họa phần điều phối. `cached` và `fresh` là hai giá trị danh sách nullable/không nullable để phân biệt chưa có cache với cache rỗng.\n\n```dart\nFuture<void> refreshTopics({\n  required Future<List<String>> Function() fetchRemote,\n  required Future<void> Function(List<String> topics) replaceLocal,\n  required void Function(List<String> topics) emit,\n}) async {\n  final fresh = await fetchRemote();\n  await replaceLocal(fresh);\n  emit(fresh);\n}\n```\n\nĐọc và emit cache trước qua quy trình riêng. Chặn refresh chồng lấn hoặc có quy tắc chỉ phản hồi mới nhất được commit. Nếu dữ liệu cho sửa offline và đồng bộ nhiều máy, lưu outbox cùng thay đổi local trong một transaction. Mỗi thao tác có ID ổn định. Định nghĩa rõ quy tắc xử lý xung đột và xóa. Ví dụ của đồ án chỉ lưu một thiết bị, nên quy tắc nhiều máy là bài mở rộng.\n\n### Thực hành\n\nDùng fake local chứa `['Dart']` và fake remote ném lỗi. Kết quả dự kiến là vẫn đọc được Dart. Đổi remote trả `[]`, xác minh UI chuyển rỗng và lần mở offline sau vẫn nhận snapshot rỗng. Mô tả thêm cách xử lý nếu ghi cục bộ thất bại sau khi tải mới.\n\n[Offline-first support](https://docs.flutter.dev/app-architecture/design-patterns/offline-first)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Refresh lỗi khi có cache. Ứng dụng nên làm gì?",
+          "options": [
+            "Xóa cache",
+            "Giữ nội dung cũ và báo chưa làm mới được",
+            "Đánh dấu đã đồng bộ",
+            "Thay dữ liệu bằng object trống"
+          ],
+          "answerIndex": 1,
+          "explanation": "Nội dung trước đó vẫn còn giá trị cho việc sử dụng ngoại tuyến."
+        },
+        {
+          "id": "q2",
+          "question": "Vì sao phân biệt không có cache với cache là danh sách rỗng?",
+          "options": [
+            "Hai trạng thái thể hiện hai kết quả thực tế khác nhau",
+            "Flutter cấm List rỗng",
+            "Để thêm frame render",
+            "Để mọi lỗi đổi thành thành công"
+          ],
+          "answerIndex": 0,
+          "explanation": "Danh sách rỗng có thể là dữ liệu hợp lệ đã tải."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Outbox lưu gì?",
+          "back": "Các thay đổi cục bộ chờ đồng bộ, kèm ID thao tác và dữ liệu cần gửi."
+        },
+        {
+          "id": "fc2",
+          "front": "Cách ngăn kết quả refresh cũ ghi đè kết quả mới?",
+          "back": "Tuần tự hóa refresh hoặc kiểm tra thế hệ yêu cầu trước khi commit."
+        }
+      ]
+    }
+  ]
+}

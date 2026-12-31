@@ -1,0 +1,113 @@
+{
+  "packId": "fde-24",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 24
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 24 · Backup, restore, RTO và RPO",
+  "description": "Dự án 2. Khôi phục một bản sao thử và đo ảnh hưởng nghiệp vụ.",
+  "lessons": [
+    {
+      "id": "fde-24-l01",
+      "title": "Backup có thể khôi phục và phân quyền",
+      "summary": "Thiết kế bản sao có lịch, phạm vi và kiểm tra định kỳ.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nRPO là mức mất dữ liệu chấp nhận được theo thời gian. RTO là thời gian khôi phục quy trình. Backup cần schema, dữ liệu, khóa/phương thức truy cập được quản lý và phiên bản app tương thích. Giữ bản sao cách ly theo chính sách. Thử restore vào môi trường riêng và xác nhận đầu cuối.\n\n## Áp dụng vào dự án\n\nNếu snapshot lúc 10:00 và sự cố lúc 10:17, có thể phải lấy lại giao dịch 17 phút. Đo dữ liệu mới nhất khôi phục được và kiểm giao dịch phát sinh qua nguồn chuẩn để biết mốc thật. Không phục hồi trực tiếp lên lab đang có dữ liệu bài khác.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Sao tìm RPO thực đo?",
+          "options": [
+            "Nhìn thời gian boot",
+            "So thời điểm sự cố với giao dịch mới nhất khôi phục và kiểm được",
+            "Đo dung lượng ảnh",
+            "Đếm số máy dùng"
+          ],
+          "answerIndex": 1,
+          "explanation": "RPO quan sát dựa trên mốc dữ liệu còn hữu dụng sau restore."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Sao tìm RPO thực đo?",
+          "back": "So thời điểm sự cố với giao dịch mới nhất khôi phục và kiểm được"
+        },
+        {
+          "id": "fc2",
+          "front": "RTO nên tính đến lúc nào?",
+          "back": "RPO quan sát dựa trên mốc dữ liệu còn hữu dụng sau restore."
+        }
+      ]
+    },
+    {
+      "id": "fde-24-l02",
+      "title": "Recovery theo workflow và kế hoạch liên tục",
+      "summary": "Xác định thứ tự bật lại và xử lý hoạt động trong thời gian lỗi.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nKhôi phục liên quan ingress, queue, DB, checkpoint, quyền và người dùng. Giữ intake ở chế độ an toàn trong lúc xác nhận đích, tái chạy từ event ID khi có thể và đối chiếu downstream. Duy trì phương án thủ công, owner duyệt dữ liệu và thủ tục thông báo khi đổi trạng thái.\n\n## Áp dụng vào dự án\n\nKhôi phục snapshot trước batch 4–6. Chạy tiếp và kiểm checkpoint, expected/actual và audit. Trước mở ghi, cho một agent kiểm dữ liệu và một auditor đọc nhật ký. Ghi nhiệm vụ cần làm tay ngoài đường tái chạy.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Khi nào tính workflow đã phục hồi?",
+          "options": [
+            "Khi DB khởi động",
+            "Khi tải được trang đăng nhập",
+            "Khi bắt đầu replay",
+            "Sau xác minh dữ liệu, quyền và hành trình chính"
+          ],
+          "answerIndex": 3,
+          "explanation": "Đích RTO là công việc của người dùng trở lại trong điều kiện được duyệt."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi nào tính workflow đã phục hồi?",
+          "back": "Sau xác minh dữ liệu, quyền và hành trình chính"
+        },
+        {
+          "id": "fc2",
+          "front": "Thông tin gì nên có trong bản cập nhật khôi phục?",
+          "back": "Đích RTO là công việc của người dùng trở lại trong điều kiện được duyệt."
+        }
+      ]
+    },
+    {
+      "id": "fde-24-l03",
+      "title": "Lab · Diễn tập khôi phục dữ liệu thử",
+      "summary": "Nộp recovery log, bảng ba kiểm tra và danh sách công việc cần làm lại.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nSnapshot mốc A, vài thay đổi phát sinh ở mốc B. Bạn cần khôi phục sang đích mới.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm run lab -- stock\n```\n\n## Thực hiện\n\n1. Đọc README để chọn PGlite với database riêng, dừng tiến trình ghi rồi sao chép thư mục DB theo hướng dẫn; nếu chạy Compose, thử pg_dump/pg_restore ở DB thử.\n2. Tiến hành khôi phục vào thư mục hoặc database khác, ghi giờ bắt đầu/kết thúc và mốc record.\n3. Chạy truy vấn hoặc fixture kiểm tính toàn vẹn, tính RTO/RPO, nêu thao tác cần phát lại.\n\n## Bài nộp\n\nNộp recovery log, bảng ba kiểm tra và danh sách công việc cần làm lại.\n\n## Điều kiện đạt\n\nKhông ghi đè nguồn bài. Có mốc dữ liệu thật. Tách kiểm thời gian khỏi kiểm nghiệp vụ.\n",
+      "solutionMarkdown": "Nếu sự cố 10:17, bản xác minh cuối 10:00 và kiểm end-to-end xong 10:29, RPO quan sát 17 phút và RTO 12 phút. Replay mốc thiếu và kiểm đối chiếu trước mở ghi.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Việc sao chép thư mục PGlite nên thực hiện khi nào?",
+          "options": [
+            "Sau khi đã đóng tất cả tiến trình ghi",
+            "Trong giữa transaction",
+            "Khi đang chạy replay",
+            "Khi API báo tải cao"
+          ],
+          "answerIndex": 0,
+          "explanation": "Bản sao cần trạng thái nhất quán. Chọn công cụ backup chính thức cho hệ thống đang chạy."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Việc sao chép thư mục PGlite nên thực hiện khi nào?",
+          "back": "Sau khi đã đóng tất cả tiến trình ghi"
+        },
+        {
+          "id": "fc2",
+          "front": "Vì sao restore vào đích mới?",
+          "back": "Bản sao cần trạng thái nhất quán. Chọn công cụ backup chính thức cho hệ thống đang chạy."
+        }
+      ]
+    }
+  ]
+}
