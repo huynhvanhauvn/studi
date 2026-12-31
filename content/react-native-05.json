@@ -1,0 +1,148 @@
+{
+  "packId": "react-native-05",
+  "course": {
+    "id": "react-native",
+    "title": "React Native thực chiến với Community CLI và TypeScript",
+    "chapter": 5
+  },
+  "subject": "React Native",
+  "title": "Chương 5 · HTTP, lưu trữ và offline-first",
+  "description": "Đọc API có kiểm tra, ghi snapshot cục bộ và xử lý đồng bộ an toàn.",
+  "lessons": [
+    {
+      "id": "react-native-05-l01",
+      "title": "Fetch, HTTP status, DTO và retry",
+      "summary": "Tích hợp API qua lớp dữ liệu và phân biệt lỗi với kết quả rỗng.",
+      "minutes": 55,
+      "bodyMarkdown": "## Đọc response có hợp đồng\n\nReact Native cung cấp fetch. Kiểm tra HTTP status vì phản hồi 404/500 không tự động làm fetch ném lỗi. Parse JSON dưới kiểu unknown. Sau đó xác thực các trường dùng trong UI. Dùng HTTPS và cấu hình nền tảng phù hợp khi ứng dụng có kết nối mạng. Android debug với server trên máy tính không phải lúc nào cũng dùng localhost của thiết bị.\n\n```ts\ntype Post = {id: number; title: string};\n\nfunction isPost(value: unknown): value is Post {\n  if (typeof value !== 'object' || value === null) return false;\n  return 'id' in value && 'title' in value\n    && typeof value.id === 'number' && Number.isSafeInteger(value.id)\n    && typeof value.title === 'string' && value.title.trim().length > 0;\n}\n\nexport async function fetchPosts(signal: AbortSignal, client = fetch): Promise<Post[]> {\n  const response = await client('https://jsonplaceholder.typicode.com/posts?_limit=3', {\n    headers: {Accept: 'application/json'},\n    signal,\n  });\n  if (!response.ok) throw new Error('HTTP ' + response.status);\n  const payload: unknown = await response.json();\n  if (!Array.isArray(payload) || !payload.every(isPost)) {\n    throw new Error('Phản hồi bài viết không hợp lệ.');\n  }\n  return payload;\n}\n```\n\nGiữ timeout/retry ở lớp data hay controller. Tạo một AbortController cho deadline, dọn timer trong finally và truyền tín hiệu của lượt màn hình khi rời đi. Một lượt fetch bị hủy khác lỗi mạng thật. Với thao tác ghi, không tự retry nếu server chưa có cách nhận diện thao tác lặp. Dùng client giả cho test.\n\n### Thực hành\n\nThử fake client trả 200+mảng hợp lệ, 200+[], 200+ID kiểu string và 500. Hai ca sau phải đi vào nhánh lỗi. Hiện loading, rỗng và thất bại khác nhau. Tắt mạng, thử reconnect và reload qua nút Thử lại. Không đưa token/PII vào log.\n\n[React Native networking](https://reactnative.dev/docs/network)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "response.ok sai có nghĩa gì?",
+          "options": [
+            "HTTP status ngoài nhóm thành công",
+            "JSON chắc chắn không parses",
+            "Thiết bị chưa được ký",
+            "HTTP luôn bị hủy"
+          ],
+          "answerIndex": 0,
+          "explanation": "fetch vẫn có thể trả response hợp lệ về kỹ thuật cho HTTP lỗi."
+        },
+        {
+          "id": "q2",
+          "question": "Tại sao inject client?",
+          "options": [
+            "Để mock phản hồi mà không cần mạng thật",
+            "Để parse mọi giá trị bằng any",
+            "Để không kiểm tra response",
+            "Để chạy Android Manifest"
+          ],
+          "answerIndex": 0,
+          "explanation": "Fake giúp kiểm thử có kịch bản xác định."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "DTO là gì?",
+          "back": "Dữ liệu theo hợp đồng API được chuyển đổi thành đối tượng ứng dụng dùng."
+        },
+        {
+          "id": "fc2",
+          "front": "Retry thao tác ghi cần xét gì?",
+          "back": "Tính lặp an toàn và cơ chế như idempotency để tránh tạo bản ghi trùng."
+        }
+      ]
+    },
+    {
+      "id": "react-native-05-l02",
+      "title": "AsyncStorage, SQLite và schema cục bộ",
+      "summary": "Chọn kho theo loại dữ liệu và kiểm tra snapshot khi đọc.",
+      "minutes": 55,
+      "bodyMarkdown": "## Chọn lưu trữ theo nhu cầu\n\nRN core không cung cấp localStorage của trình duyệt cho ứng dụng native. AsyncStorage là key-value bất đồng bộ, lưu chuỗi. Với v3, dùng createAsyncStorage để đặt tên cho kho. Thư viện này không phải nơi giữ token hay secret. Với dữ liệu có nhiều truy vấn, index và thao tác cần giao dịch, chọn adapter SQLite tương thích React Native. Dữ liệu nhạy cảm cần cơ chế nền tảng thích hợp như Keychain hoặc Android Keystore qua thư viện được đánh giá.\n\n```sh\nnpm install @react-native-async-storage/async-storage@3\n```\n\nCài Pods lại với project CocoaPods, hoặc để flow SwiftPM đồng bộ package theo cấu hình. Build lại app. Kiểm tra tài liệu phiên bản AsyncStorage về minSdk, Kotlin và cấu hình Maven khi tích hợp.\n\n```ts\nimport {createAsyncStorage} from '@react-native-async-storage/async-storage';\n\nconst storage = createAsyncStorage('studySettings');\n\nexport async function loadOnlyOpen() {\n  const value = await storage.getItem('onlyOpen');\n  if (value === null) return false;\n  if (value === 'true') return true;\n  if (value === 'false') return false;\n  throw new Error('Tùy chọn không hợp lệ.');\n}\n\nexport function writeOnlyOpen(value: boolean) {\n  return storage.setItem('onlyOpen', String(value));\n}\n```\n\nMỗi snapshot phức tạp nên kèm version và parse từ unknown. Phân biệt key chưa từng được ghi với JSON hỏng. Upgrade qua migration có test. Không reset store âm thầm khi phát hiện lỗi. Với SQLite, dùng parameter binding và transaction từ adapter. Ví dụ hình thức truy vấn mục mở:\n\n```sql\nSELECT id, title, minutes\nFROM sessions\nWHERE done = ?\nORDER BY id DESC;\n```\n\nTruyền giá trị 0 cho tham số. Viết migration và kiểm dữ liệu từ phiên bản cũ trước khi nâng schema.\n\n### Thực hành\n\nLưu bộ lọc thật rồi đóng mở app ở cùng máy/cùng app ID và đối chiếu. Thử fake adapter có key chưa tồn tại, key đúng và key có giá trị hỏng. Sau đó phác thảo cách đổi adapter SQLite mà màn chỉ gọi interface repository.\n\n[AsyncStorage v3](https://react-native-async-storage.github.io/latest/) · [API lưu trữ](https://react-native-async-storage.github.io/latest/api/usage/)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "AsyncStorage nhận giá trị lưu dạng nào?",
+          "options": [
+            "Chuỗi",
+            "JS Function serialize tự động",
+            "Context provider",
+            "Bản iOS archive"
+          ],
+          "answerIndex": 0,
+          "explanation": "App tự chuẩn hóa và serialize JSON khi cần lưu dữ liệu có cấu trúc."
+        },
+        {
+          "id": "q2",
+          "question": "Khi đọc JSON hỏng, nên xử lý ra sao?",
+          "options": [
+            "Báo lỗi/đi theo migration được kiểm chứng, giữ bản gốc",
+            "Ghi trống kho ngay",
+            "Coi như dữ liệu đúng",
+            "Xóa mọi key"
+          ],
+          "answerIndex": 0,
+          "explanation": "Dữ liệu hỏng khác kho mới chưa có bản ghi."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "SQLite phù hợp hơn key-value khi nào?",
+          "back": "Khi cần nhiều bản ghi, truy vấn, chỉ mục hoặc giao dịch nhiều thao tác."
+        },
+        {
+          "id": "fc2",
+          "front": "Token nên lưu ở đâu?",
+          "back": "Dùng cơ chế bảo mật nền tảng được chọn theo mô hình đe dọa, không dùng AsyncStorage mặc định."
+        }
+      ]
+    },
+    {
+      "id": "react-native-05-l03",
+      "title": "Offline-first, lifecycle và xung đột",
+      "summary": "Hiện cache trước, kiểm soát ghi chồng và thử mất mạng.",
+      "minutes": 55,
+      "bodyMarkdown": "## Repository là điểm điều phối\n\nĐọc local snapshot trước. Sau đó refresh tùy yêu cầu. Nếu phản hồi hợp lệ, ghi cục bộ rồi báo cho UI. Nếu refresh lỗi, giữ bản hiện có, gửi trạng thái cũ hoặc chưa cập nhật. Phân biệt response cũ về trễ và một snapshot đã được xác thực. Với bản một thiết bị, có thể tuần tự hóa ghi bằng hàng đợi hoặc khóa ngắn ở controller.\n\n```ts\ntype RefreshDependencies<T> = {\n  fetchRemote: (signal: AbortSignal) => Promise<T>;\n  replaceLocal: (value: T) => Promise<void>;\n  publish: (value: T) => void;\n};\n\nexport async function refreshSnapshot<T>(\n  deps: RefreshDependencies<T>,\n  signal: AbortSignal,\n) {\n  const fresh = await deps.fetchRemote(signal);\n  if (signal.aborted) return;\n  await deps.replaceLocal(fresh);\n  if (!signal.aborted) deps.publish(fresh);\n}\n```\n\nĐoạn minh họa một lượt đã được tuần tự hóa bởi caller. Nếu nhiều lượt có thể chạy song song, thiết kế thứ tự tại điểm commit và không cho một lượt cũ ghi đè lượt mới. Sau khi bắt đầu ghi, hủy tác vụ UI không bảo đảm hủy một ghi cục bộ đang chạy. Tránh commit bằng dữ liệu lấy từ snapshot cũ ở closure. Với đồng bộ hai chiều, ghi thay đổi và outbox trong cùng giao dịch, mỗi thao tác có ID và trạng thái chờ. Xóa và xung đột cần chính sách riêng.\n\nAppState cho biết foreground/background, có thể kích hoạt kiểm tra lại khi app active nếu dữ liệu quá cũ. Không chạy timer vô hạn mỗi khi mở màn. Khi mất mạng giữa chừng, cảnh báo mà không giấu phần dữ liệu đã có.\n\n### Thực hành\n\nFake local trả list cũ và fake API ném lỗi. Xác minh list cũ còn. Sau đó refresh trả [] hợp lệ và đối chiếu local thật rỗng. Viết bài test hai lần nhấn Lưu nhanh, chỉ thao tác được xử lý theo chính sách bạn chọn. Xác minh thao tác ghi lỗi không thay dữ liệu UI đang được coi là đã lưu.\n\n[AppState](https://reactnative.dev/docs/appstate) · [AsyncStorage API](https://react-native-async-storage.github.io/latest/api/usage/)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Nếu refresh lỗi nhưng có cache, nên hiện gì?",
+          "options": [
+            "Cache kèm trạng thái chưa làm mới",
+            "Danh sách trống giả",
+            "Tự xóa cache",
+            "Spinner không bao giờ dừng"
+          ],
+          "answerIndex": 0,
+          "explanation": "Người dùng vẫn có dữ liệu làm việc khi mạng gián đoạn."
+        },
+        {
+          "id": "q2",
+          "question": "Tại sao cần thứ tự commit khi refresh chạy song song?",
+          "options": [
+            "Để dữ liệu cũ không ghi đè snapshot mới",
+            "Để luôn xóa trước",
+            "Để bỏ validation",
+            "Để đổi hướng layout"
+          ],
+          "answerIndex": 0,
+          "explanation": "Thời điểm request hoàn thành có thể khác thứ tự khởi tạo."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Outbox chứa gì?",
+          "back": "Các thao tác cục bộ cần đồng bộ sau, có ID và trạng thái để retry có kiểm soát."
+        },
+        {
+          "id": "fc2",
+          "front": "Hủy fetch có luôn hủy ghi DB đang chạy không?",
+          "back": "Không. Phải thiết kế vòng đời đọc/ghi và ràng buộc commit riêng."
+        }
+      ]
+    }
+  ]
+}

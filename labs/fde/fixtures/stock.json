@@ -1,0 +1,16 @@
+{
+  "events": [
+    {"offset":1,"eventId":"s1","warehouse":"north","sku":"milk","version":1,"available":14},
+    {"offset":2,"eventId":"s2","warehouse":"south","sku":"milk","version":2,"available":20},
+    {"offset":3,"eventId":"s2","warehouse":"south","sku":"milk","version":2,"available":20},
+    {"offset":4,"eventId":"s3","warehouse":"south","sku":"milk","version":1,"available":11},
+    {"offset":5,"eventId":"s4","warehouse":"north","sku":"tea","version":1,"available":6},
+    {"offset":6,"eventId":"s5","warehouse":"south","sku":"tea","version":1,"available":9}
+  ],
+  "mirror": [
+    {"warehouse":"north","sku":"milk","available":14},
+    {"warehouse":"south","sku":"milk","available":18},
+    {"warehouse":"north","sku":"tea","available":6},
+    {"warehouse":"south","sku":"coffee","available":3}
+  ]
+}

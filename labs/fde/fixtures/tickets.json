@@ -1,0 +1,18 @@
+{
+  "events": [
+    {"tenant":"lumen","eventId":"e1","ticketId":"t100","version":1,"subject":"Invoice has the wrong total","category":"billing"},
+    {"tenant":"lumen","eventId":"e1","ticketId":"t100","version":1,"subject":"Invoice has the wrong total","category":"billing"},
+    {"tenant":"lumen","eventId":"e2","ticketId":"t101","version":2,"subject":"Account access blocked","category":"access"},
+    {"tenant":"lumen","eventId":"e3","ticketId":"t101","version":1,"subject":"First report","category":"other"},
+    {"tenant":"lumen","eventId":"e4","ticketId":"t102","version":1,"subject":"Question about delivery","category":"other"},
+    {"tenant":"lumen","eventId":"e5","ticketId":"missing-category","version":1,"subject":"Incomplete record"},
+    {"tenant":"orbit","eventId":"e1","ticketId":"t100","version":1,"subject":"Need a new login","category":"access"}
+  ],
+  "sourceLumen": ["t100","t101","t102","missing-category"],
+  "pilot": {
+    "baselineMinutes":[18,20,22,24,28,32,34,46,56,70],
+    "pilotMinutes":[12,14,16,18,20,20,22,26,38,48],
+    "eligibleOperators": 12,
+    "activeOperators": 8
+  }
+}

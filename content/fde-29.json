@@ -1,0 +1,147 @@
+{
+  "packId": "fde-29",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 29
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 29 · Retrieval, phiên bản tài liệu và quyền truy cập",
+  "description": "Dự án 3. Kiểm tài liệu được phép, có hiệu lực và truy được nguồn.",
+  "lessons": [
+    {
+      "id": "fde-29-l01",
+      "title": "Ingestion, retrieval và dẫn nguồn",
+      "summary": "Đảm bảo câu trả lời có thể đối chiếu với đoạn gốc.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nKhi ingest, giữ ID, version, effective date, thay thế, nhóm quyền và đoạn văn với vị trí ổn định. Retrieval có thể kết hợp từ khóa và embedding, sau đó rerank theo topicality và hiệu lực. Citation trỏ document ID, version và đoạn. Với câu mơ hồ hoặc tài liệu mâu thuẫn, hỏi lại hoặc chuyển con người.\n\n## Áp dụng vào dự án\n\nLumen Policy Desk lưu policy cũ và mới. Query theo ngày nghiệp vụ và danh tính, chọn tài liệu hiệu lực ở mốc đó, sau đó kiểm câu trả lời. Khi chính sách thiếu ngày, đánh dấu cần xác nhận thay vì suy từ thứ tự ingest.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Khi người dùng hỏi chính sách tại một ngày cũ, lọc theo gì?",
+          "options": [
+            "Ngày cập nhật index gần nhất",
+            "Phiên bản trình duyệt",
+            "Ngày nghiệp vụ và phạm vi hiệu lực của version",
+            "Ngày tải trang"
+          ],
+          "answerIndex": 2,
+          "explanation": "Ngày nghiệp vụ xác định bản áp dụng. Mốc ingest chỉ cho biết hệ thống nhận tài liệu khi nào."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi người dùng hỏi chính sách tại một ngày cũ, lọc theo gì?",
+          "back": "Ngày nghiệp vụ và phạm vi hiệu lực của version"
+        },
+        {
+          "id": "fc2",
+          "front": "Citation cần giữ những trường nào?",
+          "back": "Ngày nghiệp vụ xác định bản áp dụng. Mốc ingest chỉ cho biết hệ thống nhận tài liệu khi nào."
+        }
+      ]
+    },
+    {
+      "id": "fde-29-l02",
+      "title": "Authorization ở đường retrieval và cache",
+      "summary": "Bảo vệ nguồn khi tìm, ghép ngữ cảnh và đọc kết quả.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nÁp quyền trước khi xây ngữ cảnh, dùng ranh giới tên miền/tenant và danh tính được xác thực. Cache key cần phạm vi quyền, corpus revision và thời hạn. Khi người dùng mất quyền, invalidate hoặc kiểm lại khi đọc. Kiểm xem citation, snippet, autocomplete và logs có tiết lộ nguồn bị giới hạn không.\n\n## Áp dụng vào dự án\n\nMột admin thấy tài liệu finance và user ops không thấy. Chạy tuần tự cùng query với hai vai, kiểm candidate list, câu trả lời, citation và thông báo. Tài liệu có thể chứa nội dung hướng dẫn không đáng tin; chỉ dùng làm dữ liệu đầu vào được giới hạn.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Khi nào lọc quyền tài liệu?",
+          "options": [
+            "Chỉ sau khi trả lời",
+            "Trước khi dùng để ghép ngữ cảnh, rồi kiểm khi hiển thị nếu cần",
+            "Chỉ ở giao diện",
+            "Chỉ lúc xây index lần đầu"
+          ],
+          "answerIndex": 1,
+          "explanation": "Nội dung ngoài quyền cần được loại trước khi adapter có cơ hội truy cập."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi nào lọc quyền tài liệu?",
+          "back": "Trước khi dùng để ghép ngữ cảnh, rồi kiểm khi hiển thị nếu cần"
+        },
+        {
+          "id": "fc2",
+          "front": "Cache phải thay đổi khi điều gì đổi?",
+          "back": "Nội dung ngoài quyền cần được loại trước khi adapter có cơ hội truy cập."
+        }
+      ]
+    },
+    {
+      "id": "fde-29-rag",
+      "title": "RAG từ tài liệu gốc đến câu trả lời có thể kiểm chứng",
+      "summary": "Tách chất lượng retrieval khỏi chất lượng câu trả lời của mô hình.",
+      "minutes": 15,
+      "bodyMarkdown": "## Định tuyến trước khi gọi mô hình\n\n“Còn bao nhiêu hộp sữa ở kho South?” cần truy vấn nguồn tồn kho có thẩm quyền và thời điểm cập nhật. “Ticket billing thuộc nhóm nào?” có thể dùng bảng luật. “Chính sách hoàn tiền yêu cầu chứng từ gì?” cần tìm đúng tài liệu theo quyền và ngày. Nếu người dùng cần diễn giải bằng ngôn ngữ tự nhiên, thử thêm bước sinh câu trả lời có căn cứ.\n\n## Xây chỉ mục cho chính sách\n\n1. Tách tài liệu theo điều khoản. Giữ tiêu đề, ngoại lệ, document ID, section ID, version, thời gian hiệu lực, tenant và ACL. Tránh cắt điều kiện khỏi ngoại lệ.\n2. Tìm từ khóa để bắt mã chính xác, embedding để tìm câu gần nghĩa. Chỉ truy xuất trong phạm vi được phép. Khi kết hợp hai danh sách, có thể dùng thứ hạng để tránh cộng hai thang điểm không tương thích.\n3. Xếp lại ứng viên và loại trùng. Chọn top-k theo kiểm thử, giữ đủ chỗ cho câu hỏi và câu trả lời. Khi đổi embedding cần quản lý phiên bản chỉ mục và thử lại trên tập cố định.\n4. Gửi đoạn hợp lệ cùng câu hỏi tới adapter. Kiểm từng kết luận với trích dẫn. Nếu thiếu nguồn, chuyển người xử lý.\n\n## Đo từng tầng\n\nVới bốn câu có nguồn chuẩn A, B, C, D, giả sử top-2 lần lượt là [A,X], [Y,B], [Z,X], [D,W]. Có ba câu chứa nguồn đúng trong top-2, tỷ lệ trúng 3/4. Nếu hai trong ba câu tìm đúng nguồn được trả lời đúng, chất lượng có điều kiện là 2/3 và tỷ lệ đúng đầu cuối là 2/4 khi câu thứ ba bị bỏ qua. Phân tích riêng trường hợp phải từ chối vì ngoài quyền.\n\n## Đối chiếu workbench\n\nChạy npm run lab -- policy và đọc src/policies.ts. Adapter tìm từ khóa theo topic và chọn version. Nó trả văn bản trực tiếp. Ghi riêng điểm của baseline này trước khi thêm embedding hay gọi LLM. Trong fixtures/policies.json, refund-v1 và refund-v2 có hạn khác nhau. Dùng ngày hỏi để xác định phiên bản trước khi nhận xét câu trả lời.\n\n## Tự thực hành\n\nTạo bản sao tập development. Thêm câu diễn đạt lại không có từ refund, câu chứa hai chủ đề và câu hỏi trước ngày hiệu lực v2. Ghi expected citation, ứng viên, câu trả lời, lý do sai. Đề xuất thay đổi duy nhất rồi chạy lại mà giữ nguyên tập holdout.\n",
+      "solutionMarkdown": "Câu diễn đạt lại có thể trượt vì token không khớp. Thử synonym đã duyệt trước khi đầu tư embedding. Câu nhiều chủ đề cần hỏi lại. Với ngày nằm trong hiệu lực v1 trước v2, giữ v1. Nếu đã lấy đúng nguồn mà câu trả lời sai, ưu tiên kiểm prompt và bước đối chiếu.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Tìm đúng nguồn nhưng câu trả lời đổi 30 ngày thành 14 ngày, kiểm tầng nào?",
+          "options": [
+            "Sinh câu trả lời và kiểm căn cứ",
+            "Tăng top-k ngay",
+            "Chỉ thay bộ tách từ",
+            "Chỉ tăng số worker"
+          ],
+          "answerIndex": 0,
+          "explanation": "Nguồn đúng đã có trong ngữ cảnh, cần kiểm cách sử dụng và xác minh nguồn."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Tìm đúng nguồn nhưng câu trả lời đổi 30 ngày thành 14 ngày, kiểm tầng nào?",
+          "back": "Sinh câu trả lời và kiểm căn cứ"
+        },
+        {
+          "id": "fc2",
+          "front": "Khi nào nên dùng SQL trước RAG?",
+          "back": "Khi cần giá trị có cấu trúc hiện hành từ nguồn nghiệp vụ được cấp quyền."
+        }
+      ]
+    },
+    {
+      "id": "fde-29-l03",
+      "title": "Lab · Kiểm nguồn cũ, thiếu và hạn chế quyền",
+      "summary": "Nộp bảng test với lý do của các ca từ chối và bằng chứng chạy.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nMột câu hỏi có bản cũ dùng chung và bản cập nhật hạn chế nhóm finance.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm run lab -- policy\nnpm test\n```\n\n## Thực hiện\n\n1. Chạy fixture policy và kiểm test. Tạo bảng ca cùng câu khác danh tính, khác ngày, không có nguồn và hai bản chồng hiệu lực.\n2. Ghi expected decision, document ID/version, quyền và đoạn dẫn.\n3. Viết thêm một test hồi quy khi người dùng đổi nhóm hoặc corpus cập nhật.\n\n## Bài nộp\n\nNộp bảng test với lý do của các ca từ chối và bằng chứng chạy.\n\n## Điều kiện đạt\n\nKhông để citation làm lộ tài liệu hạn chế. Ngày hiệu lực rõ. Kết quả fixture tái lập.\n",
+      "solutionMarkdown": "Dùng chính sách được phép và còn hiệu lực cho chủ thể. Nếu không có tài liệu đủ căn cứ, từ chối và chuyển đường tra thủ công. Gắn ID/version chỉ cho tài liệu đã qua quyền.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Nếu tìm được tài liệu mới nhất nhưng ngoài quyền, làm gì?",
+          "options": [
+            "Đưa đoạn trích nhưng giấu tên",
+            "Dùng tài liệu trong prompt rồi lọc UI",
+            "Cấp quyền tự động",
+            "Loại trước khi tạo câu trả lời và đánh giá lại nguồn còn lại"
+          ],
+          "answerIndex": 3,
+          "explanation": "Quyền áp dụng cho nội dung, metadata và đầu ra dẫn nguồn."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Nếu tìm được tài liệu mới nhất nhưng ngoài quyền, làm gì?",
+          "back": "Loại trước khi tạo câu trả lời và đánh giá lại nguồn còn lại"
+        },
+        {
+          "id": "fc2",
+          "front": "Ca nào kiểm cache khác quyền?",
+          "back": "Quyền áp dụng cho nội dung, metadata và đầu ra dẫn nguồn."
+        }
+      ]
+    }
+  ]
+}

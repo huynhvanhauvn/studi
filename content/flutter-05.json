@@ -1,0 +1,148 @@
+{
+  "packId": "flutter-05",
+  "course": {
+    "id": "flutter",
+    "title": "Flutter từ cơ bản đến thực chiến",
+    "chapter": 5
+  },
+  "subject": "Flutter từ cơ bản đến thực chiến",
+  "title": "Chương 5 · State, biểu mẫu và kiến trúc",
+  "description": "Quản lý state theo phạm vi, xác thực form và tách UI khỏi dữ liệu.",
+  "lessons": [
+    {
+      "id": "flutter-05-l01",
+      "title": "State cục bộ và vòng đời widget",
+      "summary": "Đặt state đúng chỗ, cập nhật đồng bộ và dọn tài nguyên.",
+      "minutes": 40,
+      "bodyMarkdown": "## Chọn nơi đặt state\n\nTrạng thái tạm thời như mở rộng một hàng hay tab đang chọn có thể nằm trong màn hình. Khi hai widget ngang hàng cần dùng cùng dữ liệu, đưa state lên cha chung và truyền giá trị xuống, sự kiện đi ngược lên. Với dữ liệu dùng xuyên qua nhiều màn hình, dùng model có vòng đời rõ ràng.\n\n```dart\nimport 'package:flutter/material.dart';\n\nclass FilterButton extends StatefulWidget {\n  const FilterButton({super.key});\n\n  @override\n  State<FilterButton> createState() => _FilterButtonState();\n}\n\nclass _FilterButtonState extends State<FilterButton> {\n  bool _onlyOpen = false;\n\n  @override\n  Widget build(BuildContext context) {\n    return FilterChip(\n      label: const Text('Việc đang mở'),\n      selected: _onlyOpen,\n      onSelected: (value) => setState(() => _onlyOpen = value),\n    );\n  }\n}\n```\n\n`setState` chạy callback đồng bộ rồi yêu cầu dựng lại phần liên quan. Đặt việc chờ bên ngoài callback. Sau `await`, xét `mounted` trước khi gọi `setState`; dùng `context.mounted` khi dùng một context cần kiểm tra. `initState` chạy một lần cho mỗi State. `didUpdateWidget` dùng khi cấu hình từ cha đổi và bạn cần cập nhật tài nguyên phụ thuộc. Giải phóng timer, controller và subscription trong `dispose`.\n\n### Thực hành\n\nChuyển state của chip lên widget cha đang hiển thị danh sách. Đổi chip thành widget nhận `selected` và `onSelected`. Khi bật, danh sách chỉ giữ việc mở, còn số tổng tính từ dữ liệu gốc. Tắt rồi bật lại phải cho cùng kết quả nếu dữ liệu không đổi.\n\n[State management](https://docs.flutter.dev/data-and-backend/state-mgmt/intro)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Callback truyền vào setState nên có dạng nào?",
+          "options": [
+            "Đồng bộ",
+            "async đợi mạng",
+            "Một Promise Dart",
+            "Chỉ gọi sau dispose"
+          ],
+          "answerIndex": 0,
+          "explanation": "Thay đổi state trong callback được thực hiện đồng bộ."
+        },
+        {
+          "id": "q2",
+          "question": "Chip và danh sách ngang hàng dùng chung bộ lọc. Đặt bộ lọc ở đâu?",
+          "options": [
+            "Trong mỗi widget và tự đồng bộ",
+            "Ở cha chung hoặc model chung có phạm vi phù hợp",
+            "Trong biến mới của build",
+            "Trong key của Text"
+          ],
+          "answerIndex": 1,
+          "explanation": "Một nguồn dữ liệu chung tránh hai widget hiển thị hai bộ lọc khác nhau."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi nào kiểm tra mounted?",
+          "back": "Sau khoảng chờ async trước khi cập nhật State hoặc dùng context tương ứng."
+        },
+        {
+          "id": "fc2",
+          "front": "Tại sao đưa state lên cha chung?",
+          "back": "Để các widget con đọc cùng giá trị và chuyển sự kiện về một nơi."
+        }
+      ]
+    },
+    {
+      "id": "flutter-05-l02",
+      "title": "Form, controller và quy tắc nhập liệu",
+      "summary": "Kiểm tra đầu vào, gửi dữ liệu một lần và hiển thị lỗi tại trường.",
+      "minutes": 45,
+      "bodyMarkdown": "## Form hợp lệ trước khi gửi\n\nGiữ `GlobalKey<FormState>` trên State. Nó không cần được tạo lại trong build. `validator` trả `null` khi đầu vào hợp lệ, hoặc chuỗi thông báo lỗi. Đặt nhãn hiển thị rõ để người dùng biết trường đang nhập ngay cả khi có văn bản.\n\n```dart\nimport 'package:flutter/material.dart';\n\nclass TaskForm extends StatefulWidget {\n  const TaskForm({super.key, required this.onSubmit});\n\n  final ValueChanged<String> onSubmit;\n\n  @override\n  State<TaskForm> createState() => _TaskFormState();\n}\n\nclass _TaskFormState extends State<TaskForm> {\n  final _key = GlobalKey<FormState>();\n  final _title = TextEditingController();\n\n  void _submit() {\n    if (_key.currentState?.validate() != true) return;\n    widget.onSubmit(_title.text.trim());\n  }\n\n  @override\n  void dispose() {\n    _title.dispose();\n    super.dispose();\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    return Form(\n      key: _key,\n      child: Column(\n        mainAxisSize: MainAxisSize.min,\n        children: [\n          TextFormField(\n            controller: _title,\n            decoration: const InputDecoration(labelText: 'Tên việc'),\n            textInputAction: TextInputAction.done,\n            onFieldSubmitted: (_) => _submit(),\n            validator: (text) => (text ?? '').trim().isEmpty\n                ? 'Nhập tên việc học.'\n                : null,\n          ),\n          FilledButton(onPressed: _submit, child: const Text('Lưu')),\n        ],\n      ),\n    );\n  }\n}\n```\n\nĐặt `TaskForm(onSubmit: (title) => debugPrint(title))` trên màn lab. Khi submit gọi ghi đĩa hoặc mạng, thêm trạng thái đang ghi để vô hiệu nút và chặn gọi lặp. Nếu ghi thất bại, giữ nội dung form để người dùng thử lại.\n\n### Thực hành\n\nThêm trường số phút từ 1 đến 240 bằng `int.tryParse`. Kiểm tra dữ liệu trống, toàn dấu cách, số 0 và 25. Trường hợp 25 cùng tiêu đề hợp lệ phải gửi đúng một lần khi bấm Lưu. Sau khi submit, có thể đóng form hoặc xóa trường tùy luồng.\n\n[Build a form with validation](https://docs.flutter.dev/cookbook/forms/validation)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "validator trả gì khi đầu vào hợp lệ?",
+          "options": [
+            "true",
+            "0",
+            "null",
+            "Chuỗi báo lỗi"
+          ],
+          "answerIndex": 2,
+          "explanation": "Chuỗi trả về được Flutter dùng làm thông báo lỗi. null biểu thị hợp lệ."
+        },
+        {
+          "id": "q2",
+          "question": "TextEditingController do State tạo nên được dọn ở đâu?",
+          "options": [
+            "Trong build",
+            "Trong dispose",
+            "Trong validator",
+            "Ở mỗi lần bấm phím"
+          ],
+          "answerIndex": 1,
+          "explanation": "State chịu trách nhiệm dọn tài nguyên mà nó tạo."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "FormState.validate làm gì?",
+          "back": "Gọi validator của các trường và báo kết quả hợp lệ tổng thể."
+        },
+        {
+          "id": "fc2",
+          "front": "Khi đang ghi bất đồng bộ, xử lý nút Lưu thế nào?",
+          "back": "Vô hiệu thao tác lặp trong thời gian chờ và hiện trạng thái phù hợp."
+        }
+      ]
+    },
+    {
+      "id": "flutter-05-l03",
+      "title": "View model, ChangeNotifier và repository",
+      "summary": "Truyền phụ thuộc qua constructor và giữ trạng thái có thể kiểm thử.",
+      "minutes": 50,
+      "bodyMarkdown": "## Dòng dữ liệu một chiều\n\nView phát sự kiện. View model quyết định cách tải, lọc hay cập nhật. Repository cung cấp API dữ liệu của ứng dụng. Service bên dưới có thể truy cập file, plugin hoặc HTTP. Đặt quy tắc hiển thị trong view model và tập trung truy cập dữ liệu trong repository. Bắt đầu bằng constructor injection để dễ thay fake khi test.\n\nĐây là các lớp có thể đặt trong `lib/topic_model.dart` của lab. `load` nhận hàm tải, nên ví dụ chỉ phụ thuộc Flutter Foundation.\n\n```dart\nimport 'package:flutter/foundation.dart';\n\nclass TopicsModel extends ChangeNotifier {\n  TopicsModel(this.load);\n\n  final Future<List<String>> Function() load;\n  List<String> topics = const [];\n  Object? error;\n  bool loading = false;\n  bool _closed = false;\n\n  Future<void> refresh() async {\n    if (loading || _closed) return;\n    loading = true;\n    error = null;\n    notifyListeners();\n\n    try {\n      final result = await load();\n      if (!_closed) topics = List.unmodifiable(result);\n    } catch (problem) {\n      if (!_closed) error = problem;\n    } finally {\n      if (!_closed) {\n        loading = false;\n        notifyListeners();\n      }\n    }\n  }\n\n  @override\n  void dispose() {\n    _closed = true;\n    super.dispose();\n  }\n}\n```\n\nDùng `ListenableBuilder(listenable: model, builder: ...)` dựng UI và hiển thị trạng thái. Widget sở hữu model thì dispose model. Widget chỉ nhận model từ cha thì cha sở hữu vòng đời. `provider` có thể giúp truyền dependency trong cây lớn. Riverpod và BLoC là các hướng học tiếp khi dự án cần những quy ước quản lý state khác.\n\n### Thực hành\n\nTạo model với `TopicsModel(() async => ['Dart', 'Widget'])`. Nút tải gọi `refresh`. Đổi hàm tải thành một hàm ném lỗi rồi xây nhánh retry. Viết test hoặc listener ghi lại hai lần thông báo: bắt đầu tải và hoàn thành.\n\n[Guide to app architecture](https://docs.flutter.dev/app-architecture/guide)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Ai sở hữu dispose của model truyền từ widget cha?",
+          "options": [
+            "Mọi widget con cùng gọi",
+            "Nơi tạo và quản lý vòng đời model",
+            "Repository HTTP bất kỳ",
+            "Flutter tự dọn mọi ChangeNotifier"
+          ],
+          "answerIndex": 1,
+          "explanation": "Quyền sở hữu xác định nơi dọn tài nguyên đúng một lần."
+        },
+        {
+          "id": "q2",
+          "question": "Constructor injection giúp kiểm thử thế nào?",
+          "options": [
+            "Truyền fake vào mà không sửa UI hay gọi mạng",
+            "Bỏ qua analyzer",
+            "Tạo lại app mỗi frame",
+            "Tự biến mọi lỗi thành thành công"
+          ],
+          "answerIndex": 0,
+          "explanation": "Phụ thuộc đến từ bên ngoài có thể được thay bằng bản kiểm thử."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Repository chịu trách nhiệm gì?",
+          "back": "Cung cấp dữ liệu cho ứng dụng và điều phối nguồn đọc, ghi hay cache."
+        },
+        {
+          "id": "fc2",
+          "front": "ListenableBuilder cập nhật khi nào?",
+          "back": "Khi Listenable thông báo đổi, nó dựng lại phần builder liên quan."
+        }
+      ]
+    }
+  ]
+}

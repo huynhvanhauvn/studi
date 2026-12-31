@@ -1,0 +1,113 @@
+{
+  "packId": "fde-11",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 11
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 11 · Sự cố, phục hồi và hậu kiểm",
+  "description": "Dự án 1. Điều phối xử lý sự cố helpdesk với thông báo có bằng chứng.",
+  "lessons": [
+    {
+      "id": "fde-11-l01",
+      "title": "Incident command và đường liên lạc",
+      "summary": "Ra quyết định rõ vai khi áp lực tăng.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nIncident commander giữ ưu tiên và quyết định, operations lead thi hành thay đổi, người ghi chép giữ timeline, đầu mối liên lạc gửi cập nhật. Kích hoạt theo tác động, ghi thời điểm, phạm vi đã xác minh và mốc cập nhật kế tiếp. Một người có thể kiêm vai trong đội nhỏ, nhưng quyền quyết định vẫn phải rõ.\n\n## Áp dụng vào dự án\n\nKhi backlog tăng sau rollout, tắt xử lý tự động nếu đã có quyền khẩn cấp, giữ sự kiện để phát lại, giao người khác kiểm downstream. Thông báo số lượng quan sát, ảnh hưởng và hướng tạm thời; ghi giả thuyết riêng khỏi xác nhận.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Bản cập nhật đầu nên chứa yếu tố nào?",
+          "options": [
+            "Tên cá nhân đưa commit",
+            "Tác động quan sát, giảm thiểu đang làm và mốc cập nhật",
+            "Giờ khôi phục chắc chắn khi chưa đo",
+            "Toàn bộ dữ liệu ticket"
+          ],
+          "answerIndex": 1,
+          "explanation": "Thông tin sớm giúp người dùng đổi cách làm và cho đội thời gian kiểm chứng nguyên nhân."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Bản cập nhật đầu nên chứa yếu tố nào?",
+          "back": "Tác động quan sát, giảm thiểu đang làm và mốc cập nhật"
+        },
+        {
+          "id": "fc2",
+          "front": "Vai nào giữ nhật ký sự kiện và quyết định?",
+          "back": "Thông tin sớm giúp người dùng đổi cách làm và cho đội thời gian kiểm chứng nguyên nhân."
+        }
+      ]
+    },
+    {
+      "id": "fde-11-l02",
+      "title": "Phục hồi và postmortem",
+      "summary": "Khôi phục dịch vụ rồi xác nhận trạng thái nghiệp vụ.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nGiảm tác động, khôi phục và tìm nguyên nhân là các việc theo thứ tự có thể giao song song. Worker chạy lại chỉ là một tín hiệu. Đối chiếu event ID đã xử lý, số tồn trong queue và trạng thái đích. Postmortem xét điều kiện hệ thống và barie phát hiện, có người phụ trách, thời hạn và test xác nhận từng hành động.\n\n## Áp dụng vào dự án\n\nNếu retry làm ticket chuyển queue hai lần, đọc audit để lập danh sách tác dụng phụ. Sửa phép ghi để dùng khóa idempotency, chạy lại trên tenant mẫu, xác minh số quyết định và số ticket cuối. Theo dõi sau khi replay xong.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Bao giờ có thể nói workflow đã phục hồi?",
+          "options": [
+            "Khi worker khởi động",
+            "Khi backlog lẫn trạng thái downstream đã đối chiếu",
+            "Khi hết lỗi UI một phút",
+            "Khi nguyên nhân đầu tiên được nêu"
+          ],
+          "answerIndex": 1,
+          "explanation": "Trạng thái nghiệp vụ cần kiểm riêng vì replay có thể lặp hoặc bỏ sót tác dụng phụ."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Bao giờ có thể nói workflow đã phục hồi?",
+          "back": "Khi backlog lẫn trạng thái downstream đã đối chiếu"
+        },
+        {
+          "id": "fc2",
+          "front": "Hành động hậu kiểm cần các trường nào?",
+          "back": "Trạng thái nghiệp vụ cần kiểm riêng vì replay có thể lặp hoặc bỏ sót tác dụng phụ."
+        }
+      ]
+    },
+    {
+      "id": "fde-11-l03",
+      "title": "Lab · Tabletop sự cố phân luồng",
+      "summary": "Nộp incident log, hai bản thông báo và postmortem một trang.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nLúc 09:40 có 31 ticket chậm. Lúc 09:48 nhận thêm thông tin ba ticket bị chuyển queue sai sau retry.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm run lab -- tickets\n```\n\n## Thực hiện\n\n1. Gán vai trên timeline, mở sự cố và đưa văn bản cập nhật bằng tiếng Anh.\n2. Tại phút tám, đổi hướng theo tín hiệu chuyển sai, chọn điều kiện dừng replay.\n3. Đối chiếu kết quả kỳ vọng của fixture tickets và viết hai hành động hậu kiểm gắn bài kiểm thử.\n\n## Bài nộp\n\nNộp incident log, hai bản thông báo và postmortem một trang.\n\n## Điều kiện đạt\n\nCó giờ cập nhật và người nhận. Từng thay đổi trạng thái có bằng chứng. Có chủ sở hữu và hạn xử lý.\n\n## Đánh giá mốc\n\nTrình bày trong 10 phút, kèm một lệnh, tài liệu hoặc log người chấm có thể kiểm. Sau khi bạn chốt quyết định đầu tiên, người chấm đọc tình huống sau.\n\n> Backlog giảm nhưng có ba ticket bị chuyển sai. Trình lại thứ tự giảm tác động và phép đối chiếu khi phát lại.\n\nChấm bốn mục theo thang 0–2: đúng bất biến nghiệp vụ, bằng chứng tái lập, quyết định khi điều kiện đổi, và bàn giao rõ người thực hiện. Mỗi mục nhận 0 nếu thiếu, 1 nếu làm được nhưng còn giả định phải kiểm, 2 nếu bằng chứng đủ để người khác chạy lại. Mốc đạt từ 6/8 và từng bất biến về quyền, dữ liệu, rollback có trong đề phải được chứng minh. Lưu cả bài đầu và phần sửa.\n",
+      "solutionMarkdown": "Tắt phân luồng tự động, giữ intake và cho helpdesk nhập tay. Liệt kê ba ticket cần sửa. Đối chiếu event ID, trạng thái từng ticket và audit. Mẫu cập nhật: We paused automatic routing at 09:49. Manual intake remains available. Our next update is at 10:05.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Tín hiệu nào buộc kiểm lại kế hoạch replay?",
+          "options": [
+            "Mở dashboard chậm",
+            "Ba ticket đổi queue sai sau retry",
+            "Tổ chức sắp họp sprint",
+            "Có thêm người vào kênh chat"
+          ],
+          "answerIndex": 1,
+          "explanation": "Tác dụng phụ lặp có thể làm sai trạng thái trên diện rộng, nên cần cô lập trước khi phát lại."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Tín hiệu nào buộc kiểm lại kế hoạch replay?",
+          "back": "Ba ticket đổi queue sai sau retry"
+        },
+        {
+          "id": "fc2",
+          "front": "Khi chưa rõ nguyên nhân, viết cập nhật tiếng Anh thế nào?",
+          "back": "Tác dụng phụ lặp có thể làm sai trạng thái trên diện rộng, nên cần cô lập trước khi phát lại."
+        }
+      ]
+    }
+  ]
+}

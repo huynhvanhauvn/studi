@@ -1,0 +1,148 @@
+{
+  "packId": "react-native-01",
+  "course": {
+    "id": "react-native",
+    "title": "React Native thực chiến với Community CLI và TypeScript",
+    "chapter": 1
+  },
+  "subject": "React Native",
+  "title": "Chương 1 · Toolchain native và dự án đầu tiên",
+  "description": "Khởi tạo bằng Community CLI, chạy Metro và hiểu quy trình build Android/iOS.",
+  "lessons": [
+    {
+      "id": "react-native-01-l01",
+      "title": "Cài môi trường cho Android và iOS",
+      "summary": "Chọn phiên bản công cụ tương thích và chuẩn bị đích chạy.",
+      "minutes": 45,
+      "bodyMarkdown": "## Lộ trình\n\nKhóa này dùng **React Native Community CLI**. Bạn sẽ đi từ TypeScript, React và giao diện native đến React Navigation, AsyncStorage, tích hợp native, kiểm thử và phát hành. Các chương đầu làm trên `RNLab`; chương 8 dùng `RNStudyLog` để xây Nhật ký học React Native. Cả hai có thư mục `android/` và `ios/`.\n\n## Chuẩn bị theo đích\n\n| Thành phần | Cần cho gì | Kiểm tra |\n| --- | --- | --- |\n| Node.js | Cài dependencies, Metro, npm scripts | `node -v`, `npm -v` |\n| Android Studio và SDK Manager | Android SDK, build tools, emulator | `adb devices` |\n| JDK tương thích AGP | Chạy Gradle và build Android | `java -version`, `./gradlew --version` |\n| Xcode trên macOS | Build iOS, Simulator và signing | `xcodebuild -version`, `xcrun simctl list devices booted` |\n| Ruby/Bundler/CocoaPods | Cài phụ thuộc native iOS theo Gemfile | `bundle -v`, `bundle exec pod --version` sau khi cài |\n\nVới React Native 0.89.1 của khóa này, dùng Node 24.3 trở lên trong nhánh 24 (Node LTS) hoặc một nhánh khác nằm trong yêu cầu engine của package. Template mẫu dùng Android compileSdk 37 và Build-Tools 37.0.0. Đối chiếu tài liệu theo phiên bản của project trước khi thay JDK/SDK. Với Android, cấu hình đường dẫn SDK và `platform-tools` theo hệ điều hành, khởi động emulator hoặc bật USB debugging trên thiết bị thử. Với iOS, cần Mac, Xcode và runtime Simulator. Dùng máy thật khi cần test quyền, hiệu năng và bản đã ký.\n\n```sh\nnode -v\njava -version\nadb devices\nxcodebuild -version\n```\n\nTrên Windows/Linux, bỏ hai bước Xcode và Simulator iOS. Bắt đầu Android nếu mới có một đích, sau đó mới thêm đích còn lại.\n\n### Thực hành\n\nGhi bảng version và đường dẫn công cụ trên máy. Khởi động một Android emulator hoặc iOS Simulator. Nêu cách bạn phân biệt lỗi không thấy thiết bị với lỗi Kotlin/Swift lúc build.\n\n[Thiết lập môi trường React Native](https://reactnative.dev/docs/set-up-your-environment)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Công cụ nào cần để build iOS cục bộ?",
+          "options": [
+            "Xcode trên macOS",
+            "Chỉ JDK",
+            "Chỉ Metro",
+            "Chỉ trình duyệt"
+          ],
+          "answerIndex": 0,
+          "explanation": "Build native iOS cần toolchain Xcode."
+        },
+        {
+          "id": "q2",
+          "question": "Đâu là cách chọn JDK phù hợp?",
+          "options": [
+            "Kiểm phiên bản React Native/AGP và hướng dẫn tương ứng",
+            "Luôn cài JDK mới nhất bất kể project",
+            "Đổi bản React để thay thế SDK",
+            "Chỉ đọc versionName"
+          ],
+          "answerIndex": 0,
+          "explanation": "AGP và template có giới hạn toolchain cần tuân theo."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Metro làm nhiệm vụ gì?",
+          "back": "Đóng gói và phục vụ JavaScript/TypeScript đã biến đổi cho app React Native."
+        },
+        {
+          "id": "fc2",
+          "front": "CocoaPods tham gia ở đâu?",
+          "back": "Quản lý và tích hợp phụ thuộc native iOS trong project dùng Pods."
+        }
+      ]
+    },
+    {
+      "id": "react-native-01-l02",
+      "title": "Khởi tạo CLI, chạy app và đọc cấu trúc",
+      "summary": "Tạo RNLab bằng Community CLI, chạy Android/iOS và thay giao diện đầu tiên.",
+      "minutes": 45,
+      "bodyMarkdown": "## Tạo project\n\n```sh\nnpx @react-native-community/cli@21.1.2 init RNLab --version 0.89.1 --skip-spm\ncd RNLab\nnpm start\n```\n\nGiữ Metro chạy. Trong terminal khác ở thư mục project, chạy một lệnh tương ứng với đích.\n\n```sh\nnpm run android\nnpm run ios\n```\n\nVí dụ dùng React Native 0.89.1 với `--skip-spm` để chọn CocoaPods cho các bài tích hợp native. Template 0.89 mặc định chọn Swift Package Manager nếu bỏ cờ này. Với quy trình CocoaPods, nếu iOS chưa cài Pods, chạy `bundle install` từ gốc project có Gemfile, sau đó `cd ios` và `bundle exec pod install`. Mở workspace `.xcworkspace` do CocoaPods tạo. Nếu template hoặc thư viện của bạn dùng quy trình tích hợp khác, làm theo tài liệu đúng phiên bản.\n\n| Vị trí | Vai trò |\n| --- | --- |\n| `App.tsx` | Component React gốc của ví dụ. |\n| `index.js`, `app.json` | Điểm đăng ký app qua AppRegistry và tên app. |\n| `android/` | Gradle, Manifest, MainActivity và cấu hình Android. |\n| `ios/` | Xcode project/workspace, Podfile và mã native iOS. |\n| `metro.config.js`, `babel.config.js` | Bundling và chuyển đổi dự án JS/TS. |\n\nThay App.tsx bằng ví dụ. Giữ dependency `react-native-safe-area-context` nếu template có; nếu chưa có, cài bằng npm và cài Pods lại trên iOS.\n\n```tsx\nimport {Text} from 'react-native';\nimport {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';\n\nexport default function App() {\n  return (\n    <SafeAreaProvider>\n      <SafeAreaView style={{flex: 1, padding: 16}}>\n        <Text>Xin chào React Native!</Text>\n      </SafeAreaView>\n    </SafeAreaProvider>\n  );\n}\n```\n\n### Thực hành\n\nChạy lại sau khi đổi chuỗi. Đổi padding rồi quan sát Fast Refresh. Mở `android/` bằng Android Studio hoặc workspace iOS bằng Xcode để xem target, variant và run destination. Commit lockfile để tái lập phiên bản dependency.\n\n[Khởi tạo bằng Community CLI](https://reactnative.dev/docs/getting-started-without-a-framework) · [Thay đổi toolchain trong React Native 0.89](https://reactnative.dev/blog/2026/12/09/react-native-0.89)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Lệnh chuẩn khởi tạo project trong lộ trình này?",
+          "options": [
+            "npx @react-native-community/cli init RNLab",
+            "npm start khi chưa có project",
+            "adb install main.tsx",
+            "gradlew init metro"
+          ],
+          "answerIndex": 0,
+          "explanation": "Community CLI tạo template với dự án Android, iOS và mã React Native."
+        },
+        {
+          "id": "q2",
+          "question": "Trên iOS dùng CocoaPods, file nào thường mở trong Xcode?",
+          "options": [
+            ".xcworkspace",
+            "App.tsx như workspace",
+            "gradlew",
+            "package-lock.json"
+          ],
+          "answerIndex": 0,
+          "explanation": "Workspace bao gồm target ứng dụng và các target Pods."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "AppRegistry dùng để làm gì?",
+          "back": "Đăng ký component đầu vào mà native host sẽ chạy."
+        },
+        {
+          "id": "fc2",
+          "front": "Vì sao giữ package-lock.json?",
+          "back": "Để npm ci cài đúng tập phiên bản đã giải quyết trên máy khác và CI."
+        }
+      ]
+    },
+    {
+      "id": "react-native-01-l03",
+      "title": "Tách lỗi Metro, JS và native build",
+      "summary": "Đọc log đúng tầng và lựa chọn reload, rebuild hoặc kiểm thiết bị.",
+      "minutes": 45,
+      "bodyMarkdown": "## Bốn tình huống thường gặp\n\n| Tình huống | Tín hiệu | Bước kiểm |\n| --- | --- | --- |\n| Metro không tìm module | Unable to resolve module | Tên import, chữ hoa/thường, file hoặc package thực sự tồn tại. |\n| Native build lỗi | Gradle/Xcode dừng trước khi cài app | Đọc lỗi gốc, phiên bản SDK/JDK, Pods và cấu hình target. |\n| App không nối server | App debug không tải bundle | Metro đang chạy, cổng và mạng thiết bị, ADB reverse nếu tương ứng. |\n| JS runtime lỗi | React Native DevTools hiện exception | Dòng stack đầu thuộc project, state/props của component. |\n\n```sh\nnpx react-native doctor\nadb devices\nadb reverse tcp:8081 tcp:8081\nadb logcat\n```\n\nDùng adb reverse cho thiết bị Android kết nối phù hợp và đang cần dẫn cổng 8081 về máy phát triển. Nếu nhiều thiết bị, chỉ định serial bằng `adb -s SERIAL`. Thay đổi JSX thường dùng Fast Refresh. Đổi Manifest, Podfile, Gradle hoặc thêm native dependency phải build lại. Metro cache chỉ nên reset khi có dấu hiệu sai cache.\n\n### Thực hành\n\nĐổi một import thành đường dẫn không tồn tại, ghi lỗi Metro rồi sửa. Tạo một lỗi TypeScript riêng như gán string cho number và chạy `npx tsc --noEmit`. Phân biệt lỗi kiểm kiểu với việc bundler có thể vẫn chuyển đổi TS. Cuối cùng đọc Xcode/Gradle log ở lần chạy app có thiết bị kết nối.\n\n[React Native DevTools](https://reactnative.dev/docs/react-native-devtools) · [Running on device](https://reactnative.dev/docs/running-on-device)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Thêm thư viện có mã native thì bước quan trọng là gì?",
+          "options": [
+            "Tích hợp và build lại native app",
+            "Chỉ Fast Refresh mã JS",
+            "Chỉ sửa label",
+            "Bỏ lockfile"
+          ],
+          "answerIndex": 0,
+          "explanation": "Binary đang chạy cần chứa native module mới."
+        },
+        {
+          "id": "q2",
+          "question": "Dòng nào thường cho thấy lỗi import ở Metro?",
+          "options": [
+            "Unable to resolve module",
+            "Archive succeeded",
+            "ADB device connected",
+            "JUnit passed"
+          ],
+          "answerIndex": 0,
+          "explanation": "Metro báo tên import và file nơi nó không tìm thấy module."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "adb reverse hữu ích lúc nào?",
+          "back": "Khi app Android debug trên thiết bị kết nối cần truy cập cổng Metro trên máy phát triển."
+        },
+        {
+          "id": "fc2",
+          "front": "Tại sao cần tsc --noEmit riêng?",
+          "back": "Metro/Babel có thể gỡ annotation TypeScript mà không thực hiện kiểm kiểu toàn dự án."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "packId": "fde-25",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 25
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 25 · Capacity, backpressure và đơn vị chi phí",
+  "description": "Dự án 2. Tìm điểm nghẽn khi tải cao và lập điều kiện mở rộng.",
+  "lessons": [
+    {
+      "id": "fde-25-l01",
+      "title": "Throughput, queue và điều tiết tải",
+      "summary": "Đọc tốc độ vào, tốc độ xử lý và thiếu năng lực.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nNếu arrival rate vượt năng lực xử lý lâu, backlog tăng. Đo độ dài và tuổi message, thời gian end-to-end, p95 và lỗi theo tenant. Giới hạn concurrency, batching, queue có hạn và retry có jitter để giảm khuếch đại tải. Ưu tiên nghiệp vụ, công bằng tenant và cho client thông tin thử lại.\n\n## Áp dụng vào dự án\n\nVới 90 event/phút vào, xử lý 60/phút, queue tăng 30/phút. Sau 10 phút có 300 tồn. Khi tải trở về 30/phút, năng lực ròng 30/phút nên mất khoảng 10 phút để xả nếu không thêm lỗi.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Backlog tăng bao nhiêu sau 10 phút ở mức 90 vào và 60 xử lý mỗi phút?",
+          "options": [
+            "30",
+            "600",
+            "900",
+            "300"
+          ],
+          "answerIndex": 3,
+          "explanation": "Chênh 30 event mỗi phút nhân 10 phút là 300."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Backlog tăng bao nhiêu sau 10 phút ở mức 90 vào và 60 xử lý mỗi phút?",
+          "back": "300"
+        },
+        {
+          "id": "fc2",
+          "front": "Vì sao quan sát tuổi message cùng độ dài queue?",
+          "back": "Chênh 30 event mỗi phút nhân 10 phút là 300."
+        }
+      ]
+    },
+    {
+      "id": "fde-25-l02",
+      "title": "Giới hạn ngân sách và SLO theo workload",
+      "summary": "Giải thích trade-off giữa tài nguyên, tải và thời gian hoàn tất.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nTổng chi phí gồm cố định, theo giao dịch và vận hành con người. Đơn vị giá trị phải là công việc hữu ích hoàn tất, ví dụ SKU đúng và cập nhật trong SLO. Đo theo tenant để phát hiện tải đột biến. Tính ngưỡng thêm worker bằng throughput thực và giới hạn DB, đồng thời gắn ngân sách cảnh báo.\n\n## Áp dụng vào dự án\n\nNếu giờ tải cao mất $9 và hoàn tất 300 bản ghi hữu ích, tốn $0,03 mỗi bản ghi. Chạy thêm worker có thể tăng throughput đến khi DB hoặc nguồn thành điểm nghẽn. So thu hẹp dữ liệu thứ cấp, gom batch và nâng tài nguyên.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Mẫu số chi phí trên workflow là gì?",
+          "options": [
+            "Số công việc hữu ích hoàn tất",
+            "Số retry",
+            "Số request bắt đầu",
+            "Số CPU"
+          ],
+          "answerIndex": 0,
+          "explanation": "Chi phí nên gắn với kết quả có giá trị và bao gồm phần lãng phí trong tử số."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Mẫu số chi phí trên workflow là gì?",
+          "back": "Số công việc hữu ích hoàn tất"
+        },
+        {
+          "id": "fc2",
+          "front": "Điều gì có thể chặn lợi ích thêm worker?",
+          "back": "Chi phí nên gắn với kết quả có giá trị và bao gồm phần lãng phí trong tử số."
+        }
+      ]
+    },
+    {
+      "id": "fde-25-l03",
+      "title": "Lab · Mô phỏng tăng tải gấp ba",
+      "summary": "Nộp biểu đồ queue, p95 hoặc cách đo và đề xuất điều kiện mở rộng.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nBaseline 30/phút, burst 90/phút trong 10 phút, worker 60/phút. Ngưỡng tuổi queue 2 phút.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm run lab -- stock\n```\n\n## Thực hiện\n\n1. Tạo bảng từng phút với arrivals, xử lý, tồn và tuổi. Tách số liệu giả định khỏi load test thực.\n2. Chạy stock trên dữ liệu nhân lớn ở lab hoặc viết một simulator queue nhỏ.\n3. So batch, worker thứ hai và tạm dừng luồng phụ; tính chi phí mỗi công việc hoàn thành.\n\n## Bài nộp\n\nNộp biểu đồ queue, p95 hoặc cách đo và đề xuất điều kiện mở rộng.\n\n## Điều kiện đạt\n\nCó công thức tồn, kiểm thời điểm hồi phục, guardrail tenant và ngưỡng ngân sách.\n",
+      "solutionMarkdown": "Burst tạo 300 tồn. Khi tải về 30/phút, xả trong 10 phút. Giả sử giữ năng lực 60/phút, hàng tồn 300 tương đương 5 phút công xử lý. Đặt cảnh báo theo tuổi thực đo và điều tiết tải trước khi vượt SLO.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Nếu burst dừng và arrivals về 30, khi nào hết 300 tồn?",
+          "options": [
+            "Khoảng 5 phút",
+            "Khoảng 20 phút",
+            "Xả ngay",
+            "Khoảng 10 phút"
+          ],
+          "answerIndex": 3,
+          "explanation": "Phải trừ 30/phút vẫn đến khỏi 60/phút công suất."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Nếu burst dừng và arrivals về 30, khi nào hết 300 tồn?",
+          "back": "Khoảng 10 phút"
+        },
+        {
+          "id": "fc2",
+          "front": "Những giả định nào cần báo cạnh p95 mô phỏng?",
+          "back": "Phải trừ 30/phút vẫn đến khỏi 60/phút công suất."
+        }
+      ]
+    }
+  ]
+}

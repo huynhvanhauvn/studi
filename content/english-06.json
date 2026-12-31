@@ -1,0 +1,238 @@
+{
+  "packId": "english-06",
+  "course": {
+    "id": "english-communication",
+    "title": "Tiếng Anh giao tiếp A1–A2",
+    "chapter": 6
+  },
+  "subject": "Tiếng Anh",
+  "title": "Chương 6 · Nghe rõ và nói dễ hiểu",
+  "description": "Phân biệt nguyên âm, âm cuối -ed và các từ mang thông tin trong câu.",
+  "lessons": [
+    {
+      "id": "english-06-l01",
+      "title": "Phân biệt /ɪ/ và /iː/",
+      "summary": "Nghe và nói các cặp ship–sheep, sit–seat trong câu ngắn.",
+      "minutes": 24,
+      "bodyMarkdown": "## Mục tiêu\n\nPhân biệt hai âm tiếng Anh thường bị nghe nhầm. Mục tiêu là từ dễ hiểu trong câu. Chú ý cả chất lượng nguyên âm và độ dài tương đối, thay vì chỉ kéo âm lâu hơn.\n\n| /ɪ/ | /iː/ |\n| --- | --- |\n| ship (tàu) | sheep (cừu) |\n| sit (ngồi) | seat (chỗ ngồi) |\n| chip (mẩu/miếng) | cheap (rẻ) |\n\nKý hiệu ở giữa dấu gạch chéo là IPA. Trong cách đọc thông dụng, /iː/ thường có lưỡi cao và hướng ra trước hơn so với /ɪ/. Giữ phụ âm đầu và cuối giống nhau trong mỗi cặp để nghe khác biệt ở giữa. [Ký hiệu và mẫu phát âm IPA](https://dictionary.cambridge.org/help/phonetics.html)\n\n### Thực hành\n\n1. Nghe các cặp trong audio. Mỗi lần nghe, viết từ cuối câu. Lượt sau mở lời thoại để so sánh.\n2. Nói xen kẽ *sit–seat*, giữ /s/ và /t/. Sau đó nói cả cụm *take a seat* và *sit here*.\n3. Tự thu âm bằng thiết bị của bạn: *I can see a ship. I can see a sheep.* Nghe lại để kiểm từ mục tiêu đủ rõ.\n4. Viết hai câu mới với một cặp trong bảng và nhờ bạn học đoán từ bạn vừa nói.\n\n**Gợi ý** Nếu còn nhầm, dùng từ điển phát âm để nghe thêm người nói khác. Audio trong khóa là giọng tổng hợp dùng để luyện tình huống.\n",
+      "listening": {
+        "audioFile": "english-06-l01.mp3",
+        "lines": [
+          {
+            "speaker": "Speaker",
+            "text": "Ship. Sheep. A ship on the sea. A sheep on the farm."
+          },
+          {
+            "speaker": "Speaker",
+            "text": "Sit. Seat. Please sit here. Please take a seat."
+          },
+          {
+            "speaker": "Speaker",
+            "text": "I can see a sheep on the farm."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Câu cuối nhắc đến gì ở nông trại?",
+          "options": [
+            "A ship",
+            "A sheep",
+            "A seat",
+            "A bus"
+          ],
+          "answerIndex": 1,
+          "explanation": "Sheep là con cừu và có âm /iː/."
+        },
+        {
+          "id": "q2",
+          "question": "Từ nào có nguyên âm /ɪ/?",
+          "options": [
+            "sheep",
+            "seat",
+            "ship",
+            "cheap"
+          ],
+          "answerIndex": 2,
+          "explanation": "Ship có /ɪ/. Sheep có /iː/."
+        },
+        {
+          "id": "q3",
+          "question": "Cụm nào nghĩa là “mời ngồi”?",
+          "options": [
+            "Take a ship.",
+            "Take a sheep.",
+            "Take a seat.",
+            "Take a cheap."
+          ],
+          "answerIndex": 2,
+          "explanation": "Take a seat là cách mời ngồi thông dụng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "ship / sheep",
+          "back": "tàu / cừu"
+        },
+        {
+          "id": "fc2",
+          "front": "sit / seat",
+          "back": "ngồi / chỗ ngồi"
+        },
+        {
+          "id": "fc3",
+          "front": "Please take a seat.",
+          "back": "Mời bạn ngồi."
+        }
+      ]
+    },
+    {
+      "id": "english-06-l02",
+      "title": "Đuôi -ed và các âm cuối",
+      "summary": "Nghe ba cách đọc -ed rồi nói câu quá khứ rõ phần cuối từ.",
+      "minutes": 26,
+      "bodyMarkdown": "## Mục tiêu\n\nNhận ra **-ed** có thể nghe như /t/, /d/ hoặc /ɪd/. Quy tắc dựa vào **âm cuối của động từ gốc**, không chỉ chữ cái cuối.\n\n| Nhóm | Ví dụ | Cách luyện |\n| --- | --- | --- |\n| /t/ sau một âm vô thanh (trừ /t/) | worked, watched | Giữ phần cuối gọn, không thêm âm tiết. |\n| /d/ sau nguyên âm hoặc âm hữu thanh (trừ /d/) | played, cleaned | Nối âm cuối của động từ với /d/. |\n| /ɪd/ sau /t/ hoặc /d/ | wanted, needed | Thêm một âm tiết ở đuôi. |\n\nTrong lời nói nhanh, âm cuối có thể ngắn hoặc thay đổi theo ngữ cảnh. Khi luyện chậm, hãy đối chiếu *work–worked*, *play–played* và *want–wanted*. Khi gặp động từ bất quy tắc như **went**, không áp dụng quy tắc -ed.\n\n### Thực hành\n\nNghe và ghi ba động từ quá khứ bạn nhận ra. Nhắc theo từng cụm, giữ âm cuối nhưng tránh thêm nguyên âm ở *worked*. Nói ba câu về hôm qua dùng *worked*, *played* và *needed*. Viết thêm *watched*, *cleaned*, *started*, rồi xếp vào ba nhóm. Đáp án: watched /t/, cleaned /d/, started /ɪd/.\n\n**Tự kiểm** *Wanted* có thêm âm tiết; *played* vẫn chỉ một âm tiết.\n",
+      "listening": {
+        "audioFile": "english-06-l02.mp3",
+        "lines": [
+          {
+            "speaker": "Speaker",
+            "text": "Yesterday I worked at home. Then I played a game. Later, I wanted a snack."
+          },
+          {
+            "speaker": "Speaker",
+            "text": "I watched a short video, cleaned my room, and started a new book."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Người nói đã chơi gì theo audio?",
+          "options": [
+            "A sport",
+            "A game",
+            "A guitar",
+            "A new book"
+          ],
+          "answerIndex": 1,
+          "explanation": "Người nói bảo “I played a game”."
+        },
+        {
+          "id": "q2",
+          "question": "Từ nào có đuôi /ɪd/?",
+          "options": [
+            "worked",
+            "played",
+            "watched",
+            "wanted"
+          ],
+          "answerIndex": 3,
+          "explanation": "Want kết thúc bằng /t/ nên wanted có thêm âm tiết."
+        },
+        {
+          "id": "q3",
+          "question": "Đuôi -ed trong played được đọc thế nào?",
+          "options": [
+            "/t/",
+            "/d/",
+            "/ɪd/",
+            "Luôn câm"
+          ],
+          "answerIndex": 1,
+          "explanation": "Play kết thúc bằng một nguyên âm đôi, nên -ed được đọc /d/."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "worked",
+          "back": "đã làm việc; đuôi /t/"
+        },
+        {
+          "id": "fc2",
+          "front": "played",
+          "back": "đã chơi; đuôi /d/"
+        },
+        {
+          "id": "fc3",
+          "front": "wanted",
+          "back": "đã muốn; đuôi /ɪd/"
+        }
+      ]
+    },
+    {
+      "id": "english-06-l03",
+      "title": "Nghe từ khóa trong thông báo",
+      "summary": "Bắt giờ, địa điểm và sự thay đổi mà không cần nghe hết mọi từ.",
+      "minutes": 25,
+      "bodyMarkdown": "## Mục tiêu\n\nRút được thông tin dù thông báo chứa từ mới. Trước khi nghe, đoán loại thông tin cần: **việc gì, khi nào, ở đâu, thay đổi gì**. Lượt đầu nghe ý chính; lượt hai điền chi tiết.\n\n| Cụm gợi ý | Việc để ý |\n| --- | --- |\n| Attention, please. | Thông báo sắp bắt đầu. |\n| The new time is… | Giờ mới mới là giờ cần ghi. |\n| Instead of room six… | Sắp có thông tin thay thế phòng 6. |\n| Please bring… | Yêu cầu cần mang theo. |\n\nTrong nhiều câu, từ quan trọng có thể được nói rõ hơn, nhưng không dựa hoàn toàn vào trọng âm. Giữ bảng hai cột **old / new** khi nghe thay đổi. Nếu học với bạn, nhắc lại *So it's room sixteen, not room six?* để xác nhận.\n\n### Thực hành\n\n1. Nghe và ghi giờ cũ, giờ mới, phòng mới và vật cần mang theo.\n2. Đọc lời thoại; khoanh từ báo thay đổi. Ghi lại thông báo dưới dạng tin nhắn 25–35 từ.\n3. Nói một thông báo tương tự, thay hai con số. Nhờ người nghe nhắc lại thông tin mới.\n4. Nghe lại tốc độ thường và đối chiếu; dùng 0,8× ở phần bạn còn bỏ sót rồi trở lại 1×.\n",
+      "listening": {
+        "audioFile": "english-06-l03.mp3",
+        "lines": [
+          {
+            "speaker": "Announcer",
+            "text": "Attention, please. Today’s English class will start at two thirty instead of two o’clock. We will meet in room sixteen, not room six. Please bring a notebook."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Giờ mới bắt đầu lớp là khi nào?",
+          "options": [
+            "2:00",
+            "3:00",
+            "2:30",
+            "6:00"
+          ],
+          "answerIndex": 2,
+          "explanation": "Thông báo dùng “two thirty instead of two o’clock”."
+        },
+        {
+          "id": "q2",
+          "question": "Phòng mới có số mấy?",
+          "options": [
+            "6",
+            "16",
+            "60",
+            "30"
+          ],
+          "answerIndex": 1,
+          "explanation": "Room sixteen là phòng 16, thay cho phòng 6."
+        },
+        {
+          "id": "q3",
+          "question": "Cần mang theo gì?",
+          "options": [
+            "A laptop",
+            "A ticket",
+            "A notebook",
+            "An umbrella"
+          ],
+          "answerIndex": 2,
+          "explanation": "Câu cuối nói “Please bring a notebook”."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Attention, please.",
+          "back": "Xin chú ý."
+        },
+        {
+          "id": "fc2",
+          "front": "instead of",
+          "back": "thay cho / thay vì"
+        },
+        {
+          "id": "fc3",
+          "front": "Please bring a notebook.",
+          "back": "Vui lòng mang theo một cuốn sổ."
+        }
+      ]
+    }
+  ]
+}

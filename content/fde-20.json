@@ -1,0 +1,113 @@
+{
+  "packId": "fde-20",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 20
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 20 · Đối chiếu, cutover và quay lại nguồn cũ",
+  "description": "Dự án 2. Ra quyết định có căn cứ khi hai nguồn chưa khớp.",
+  "lessons": [
+    {
+      "id": "fde-20-l01",
+      "title": "Đối chiếu theo thời điểm và chiều nghiệp vụ",
+      "summary": "Tìm loại sai lệch trước khi sửa số.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nChốt nguồn chuẩn, cutoff, timezone, đơn vị và tập địa điểm. So count, tổng và từng khóa. Phân loại missing, extra, value mismatch và late. Một tổng đúng có thể che hai sai lệch triệt tiêu. Cần người nghiệp vụ duyệt dung sai và danh sách ngoại lệ.\n\n## Áp dụng vào dự án\n\nTrong South có coffee thiếu, milk lệch hai đơn vị và tea dư. Dựng reconciliation có expected, actual, delta và owner. Không đổi dữ liệu đích dựa trên báo cáo đến từ cutoff khác.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Vì sao cần so ở mức SKU–kho?",
+          "options": [
+            "Để tăng số dòng báo cáo",
+            "Để thay tenant ID",
+            "Để bỏ cutoff",
+            "Hai sai lệch có thể triệt tiêu trong tổng"
+          ],
+          "answerIndex": 3,
+          "explanation": "Đối chiếu giá trị và tập khóa tìm được lỗi mà tổng che khuất."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Vì sao cần so ở mức SKU–kho?",
+          "back": "Hai sai lệch có thể triệt tiêu trong tổng"
+        },
+        {
+          "id": "fc2",
+          "front": "Bốn loại sai lệch khi đối chiếu là gì?",
+          "back": "Đối chiếu giá trị và tập khóa tìm được lỗi mà tổng che khuất."
+        }
+      ]
+    },
+    {
+      "id": "fde-20-l02",
+      "title": "Kế hoạch run of show cho cutover",
+      "summary": "Chuẩn bị cutover, cửa sổ đóng băng và phương án quay lại.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nĐặt bước chuẩn bị, thống nhất thời gian, đóng ghi nếu cần, bắt kịp CDC, đối chiếu, chuyển routing, quan sát rồi dọn dẹp. Ghi tên người xác nhận và điều kiện hủy cho mỗi bước. Nếu phát sinh ghi ở nguồn mới, cần đường đồng bộ ngược hoặc hàng xử lý trước khi quay lại.\n\n## Áp dụng vào dự án\n\nCài rehearsal với một kho và lưu checkpoint. Giữ đường cũ đến khi các sai lệch bắt buộc được sửa và qua cửa sổ theo dõi. Mời kho và helpdesk kiểm một số tồn trước và sau.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Điều gì phải dự trù nếu nguồn mới đã nhận ghi?",
+          "options": [
+            "Cách giữ hoặc phát lại những ghi phát sinh khi quay về",
+            "Chỉ đổi URL",
+            "Hủy mọi log",
+            "Chỉ gửi email"
+          ],
+          "answerIndex": 0,
+          "explanation": "Đổi đọc về nguồn cũ có thể làm mất hoặc che giao dịch đã nhận."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Điều gì phải dự trù nếu nguồn mới đã nhận ghi?",
+          "back": "Cách giữ hoặc phát lại những ghi phát sinh khi quay về"
+        },
+        {
+          "id": "fc2",
+          "front": "Ai duyệt dung sai tồn kho?",
+          "back": "Đổi đọc về nguồn cũ có thể làm mất hoặc che giao dịch đã nhận."
+        }
+      ]
+    },
+    {
+      "id": "fde-20-l03",
+      "title": "Lab · Go/no-go trên bảng tồn kho",
+      "summary": "Nộp biên bản so sánh và quyết định, kèm kế hoạch hẹn lại.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nGiờ chuyển 18:00. Đến 17:50, South còn SKU thiếu, dư và sai số.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm run lab -- stock\n```\n\n## Thực hiện\n\n1. Chạy fixture, ghi ba kết quả và chốt mốc snapshot.\n2. Lập run of show có owner, deadline, pass/fail và rollback.\n3. Đóng vai điều phối viên và báo quyết định bằng Anh. Người chấm có thể thay đơn vị của một SKU.\n\n## Bài nộp\n\nNộp biên bản so sánh và quyết định, kèm kế hoạch hẹn lại.\n\n## Điều kiện đạt\n\nNêu South coffee, milk, tea đúng loại. Có điều kiện hoãn, không coi offset cuối là đủ. Có đường giữ giao dịch.\n\n## Đánh giá mốc\n\nTrình bày trong 10 phút, kèm một lệnh, tài liệu hoặc log người chấm có thể kiểm. Sau khi bạn chốt quyết định đầu tiên, người chấm đọc tình huống sau.\n\n> Đổi một đơn vị hàng ở South ngay trước cutoff. Tính lại bảng đối chiếu và giải thích điều kiện hủy.\n\nChấm bốn mục theo thang 0–2: đúng bất biến nghiệp vụ, bằng chứng tái lập, quyết định khi điều kiện đổi, và bàn giao rõ người thực hiện. Mỗi mục nhận 0 nếu thiếu, 1 nếu làm được nhưng còn giả định phải kiểm, 2 nếu bằng chứng đủ để người khác chạy lại. Mốc đạt từ 6/8 và từng bất biến về quyền, dữ liệu, rollback có trong đề phải được chứng minh. Lưu cả bài đầu và phần sửa.\n",
+      "solutionMarkdown": "Đề xuất no-go cho South. Coffee expected 3 actual thiếu, milk 18/20, tea expected thiếu actual 9. Mẫu: We are holding the South cutover. Three discrepancies remain at the agreed checkpoint. We will rerun reconciliation before requesting approval.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Checkpoint 6 có đủ để quyết định go không?",
+          "options": [
+            "Cần đối chiếu khóa, số lượng và tiêu chí chấp nhận",
+            "Đủ ngay",
+            "Đủ nếu UI màu xanh",
+            "Đủ nếu đã chạy một job"
+          ],
+          "answerIndex": 0,
+          "explanation": "Checkpoint xác nhận tiến độ. Chất lượng dữ liệu cần bằng chứng độc lập."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Checkpoint 6 có đủ để quyết định go không?",
+          "back": "Cần đối chiếu khóa, số lượng và tiêu chí chấp nhận"
+        },
+        {
+          "id": "fc2",
+          "front": "Đường rollback phải giữ thêm dữ liệu nào?",
+          "back": "Checkpoint xác nhận tiến độ. Chất lượng dữ liệu cần bằng chứng độc lập."
+        }
+      ]
+    }
+  ]
+}

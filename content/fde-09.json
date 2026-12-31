@@ -1,0 +1,113 @@
+{
+  "packId": "fde-09",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 9
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 09 · CI/CD, migration và UAT",
+  "description": "Dự án 1. Đưa thay đổi qua pipeline và xác nhận khả năng phát hành với helpdesk.",
+  "lessons": [
+    {
+      "id": "fde-09-l01",
+      "title": "Thiết kế pipeline theo rủi ro",
+      "summary": "Chặn hồi quy trước lúc phát hành.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nUnit test khóa quy tắc nhỏ, integration test chạy hợp đồng với database, contract test khóa giao tiếp với hệ thống nguồn và E2E xác nhận hành trình chính. Một pipeline đáng tin pin phiên bản phụ thuộc, kiểm tra từ checkout sạch và gắn kết quả với đúng revision. Việc build một lần rồi quảng bá cùng artifact giúp người duyệt biết bản chạy đã được thử.\n\n## Áp dụng vào dự án\n\nĐặt kiểm tra dedup và tenant ở integration, kiểm shape của ticket ở contract, kiểm vòng điều chuyển và đọc audit ở E2E. Khi fixture có cùng event đến hai lần, test phải kiểm số thay đổi dữ liệu và lịch sử audit, kể cả khi HTTP trả 200.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Kiểm tra nào phát hiện xử lý trùng dù HTTP thành công?",
+          "options": [
+            "Kiểm mã 200",
+            "Đếm số lần pipeline được chạy",
+            "Đối chiếu số bản ghi và tác dụng phụ sau hai lần xử lý",
+            "Chạy build UI"
+          ],
+          "answerIndex": 2,
+          "explanation": "Trạng thái HTTP chỉ cho biết request được trả lời. Tác dụng phụ bộc lộ tính idempotent của workflow."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Kiểm tra nào phát hiện xử lý trùng dù HTTP thành công?",
+          "back": "Đối chiếu số bản ghi và tác dụng phụ sau hai lần xử lý"
+        },
+        {
+          "id": "fc2",
+          "front": "Điều gì cần gắn với artifact phát hành?",
+          "back": "Trạng thái HTTP chỉ cho biết request được trả lời. Tác dụng phụ bộc lộ tính idempotent của workflow."
+        }
+      ]
+    },
+    {
+      "id": "fde-09-l02",
+      "title": "Expand–backfill–contract và UAT",
+      "summary": "Đổi schema trong khi phiên bản cũ còn hoạt động.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nBước mở rộng thêm trường tương thích. Ghi song song hoặc backfill có checkpoint đưa dữ liệu cũ sang định dạng mới. Chuyển đường đọc sau đối chiếu, giữ schema tương thích hết cửa sổ rollback rồi thu hẹp ở đợt riêng. UAT để người sở hữu quy trình xác nhận ý nghĩa nghiệp vụ, bao gồm dữ liệu thiếu và quyền từng vai trò.\n\n## Áp dụng vào dự án\n\nĐổi category từ nhãn thô sang khóa chuẩn. Với giá trị lạ, giữ dữ liệu nguyên gốc, đẩy vào hàng xử lý tay và cho người dùng xem lý do. UAT gồm helpdesk điều chuyển, auditor xem lịch sử và viewer bị chặn ghi.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Khi nào mới bỏ cột category cũ?",
+          "options": [
+            "Sau đối chiếu và khi các phiên bản cần rollback đã hết được hỗ trợ",
+            "Ngay khi migration thêm cột thành công",
+            "Sau bản demo đầu tiên",
+            "Khi có đủ ticket mới"
+          ],
+          "answerIndex": 0,
+          "explanation": "Giữ cột cũ bảo vệ đường quay lại cho phiên bản đang được hỗ trợ."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi nào mới bỏ cột category cũ?",
+          "back": "Sau đối chiếu và khi các phiên bản cần rollback đã hết được hỗ trợ"
+        },
+        {
+          "id": "fc2",
+          "front": "Ai xác nhận tiêu chí nghiệp vụ trong UAT?",
+          "back": "Giữ cột cũ bảo vệ đường quay lại cho phiên bản đang được hỗ trợ."
+        }
+      ]
+    },
+    {
+      "id": "fde-09-l03",
+      "title": "Lab · Pipeline và phiếu UAT",
+      "summary": "Nộp pipeline YAML hoặc sơ đồ job và phiếu UAT kèm nhật ký test.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nLumen Helpdesk muốn đổi cách lưu category trong ngày làm việc.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm test\nnpm run build\n```\n\n## Thực hiện\n\n1. Chạy test và build. Ghi phiên bản công cụ, lệnh, thời gian và mã thoát.\n2. Đề xuất ba lần phát hành cho thay đổi schema, chỉ rõ đường đọc cũ và batch backfill.\n3. Lập bảng expected/actual cho ba vai trò. Tự chạy bài test và đánh dấu trường hợp UAT cần người đóng vai xác nhận.\n\n## Bài nộp\n\nNộp pipeline YAML hoặc sơ đồ job và phiếu UAT kèm nhật ký test.\n\n## Điều kiện đạt\n\nCó kiểm tenant ở CI. Lần phát hành đầu chạy được với dữ liệu cũ. Phiếu ghi người duyệt và tiêu chí dừng.\n\n## Bằng chứng CI và migration mẫu\n\nRunner chuẩn bị Node 24. Chạy ba bước sau trên thư mục workbench; lưu log test và artifact cùng revision. Khi bổ sung service, đưa integration job vào trước bước publish artifact.\n\n```sh\nnpm ci\nnpm test\nnpm run build\n```\n\nThử migration mở rộng trên DB riêng trước UAT. Giữ đọc theo category cho phiên bản cũ và chuyển đọc sau đối chiếu. Chạy lại UPDATE để chứng minh có thể tiếp tục sau gián đoạn.\n\n```sql\nALTER TABLE tickets ADD COLUMN IF NOT EXISTS category_code text;\nUPDATE tickets\nSET category_code = CASE category\n  WHEN 'billing' THEN 'FIN'\n  WHEN 'access' THEN 'IT'\n  WHEN 'other' THEN 'OTHER'\nEND\nWHERE category_code IS NULL\n  AND category IN ('billing', 'access', 'other');\nSELECT tenant, category, category_code, count(*)\nFROM tickets\nGROUP BY tenant, category, category_code;\n```\n\nTrên bảng lớn, ghi backfill theo lô có checkpoint và khoảng nghỉ. Kiểm cả phiên bản cũ ghi bản mới trong cửa sổ chuyển đổi. Thiết kế app dual-write hoặc thêm bước đối chiếu trước khi chuyển đường đọc.\n",
+      "solutionMarkdown": "Thêm category_code nullable. Backfill chỉ giá trị có mapping và giữ mục thiếu ở manual queue. So sánh tổng theo trạng thái và tenant trước khi đổi đường đọc. Dời bước xóa đến sau cửa sổ quay lại.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Nếu backfill phát hiện category chưa có mapping thì làm gì?",
+          "options": [
+            "Tự đổi tất cả sang IT",
+            "Xóa ticket",
+            "Chuyển đọc ngay",
+            "Giữ giá trị gốc và chuyển xử lý tay kèm lý do"
+          ],
+          "answerIndex": 3,
+          "explanation": "Quy tắc xử lý tay bảo toàn dữ liệu và cho phép người phụ trách xác nhận."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Nếu backfill phát hiện category chưa có mapping thì làm gì?",
+          "back": "Giữ giá trị gốc và chuyển xử lý tay kèm lý do"
+        },
+        {
+          "id": "fc2",
+          "front": "Bằng chứng nào cần đính kèm phiếu UAT?",
+          "back": "Quy tắc xử lý tay bảo toàn dữ liệu và cho phép người phụ trách xác nhận."
+        }
+      ]
+    }
+  ]
+}

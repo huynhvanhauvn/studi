@@ -1,0 +1,262 @@
+{
+  "packId": "english-02",
+  "course": {
+    "id": "english-communication",
+    "title": "Tiếng Anh giao tiếp A1–A2",
+    "chapter": 2
+  },
+  "subject": "Tiếng Anh",
+  "title": "Chương 2 · Đời sống hằng ngày",
+  "description": "Nói về thói quen, thời gian, người quen và việc đang diễn ra.",
+  "lessons": [
+    {
+      "id": "english-02-l01",
+      "title": "Lịch sinh hoạt và hiện tại đơn",
+      "summary": "Nói giờ giấc, thói quen và đặt câu hỏi với do/does.",
+      "minutes": 24,
+      "bodyMarkdown": "## Mục tiêu\n\nMô tả một ngày thường bằng bốn hành động. Hiện tại đơn hữu ích khi kể thói quen hoặc sự việc thường xuyên.\n\n| Mẫu | Ví dụ |\n| --- | --- |\n| I/you/we/they + động từ | I start work at nine. |\n| he/she + động từ có -s/-es khi phù hợp | She starts work at nine. |\n| Do/Does + chủ ngữ + động từ nguyên mẫu? | Does she start at nine? |\n| don't/doesn't + động từ nguyên mẫu | He doesn't work on Sundays. |\n\nDùng **at** trước giờ và **on** trước ngày trong tuần. *On weekdays* nghĩa là vào các ngày trong tuần (thường thứ Hai đến thứ Sáu). Sau **does** không thêm **-s** vào động từ chính.\n\n### Thực hành\n\n1. Nghe lịch của Leo và ghi giờ bắt đầu cùng ngày nghỉ. Nghe lại cụm *on Sundays*.\n2. Viết lịch của bạn với *I get up…*, *I start…*, *I finish…*, và *I don't…*.\n3. Đổi hai câu sang ngôi thứ ba về một người tưởng tượng. Viết thêm câu hỏi để xác nhận một mốc giờ.\n4. Nói trong 40 giây, nhìn bốn mốc giờ thay vì đọc toàn bộ lời viết.\n\n**Mẫu** *I study at seven. Lan studies at eight. Does she study on Sundays?*\n",
+      "listening": {
+        "audioFile": "english-02-l01.mp3",
+        "lines": [
+          {
+            "speaker": "Maya",
+            "text": "What time do you start work?"
+          },
+          {
+            "speaker": "Leo",
+            "text": "I start at nine. I usually finish at five."
+          },
+          {
+            "speaker": "Maya",
+            "text": "Do you work on Sundays?"
+          },
+          {
+            "speaker": "Leo",
+            "text": "No, I don’t. I study English on Sundays."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Leo bắt đầu làm việc lúc mấy giờ?",
+          "options": [
+            "7:00",
+            "8:00",
+            "9:00",
+            "5:00"
+          ],
+          "answerIndex": 2,
+          "explanation": "Leo nói “I start at nine”."
+        },
+        {
+          "id": "q2",
+          "question": "Chọn câu hỏi đúng.",
+          "options": [
+            "Does she works at nine?",
+            "Do she work at nine?",
+            "Does she work at nine?",
+            "Does work she at nine?"
+          ],
+          "answerIndex": 2,
+          "explanation": "Does đi với she; động từ chính giữ nguyên mẫu work."
+        },
+        {
+          "id": "q3",
+          "question": "“___ Sundays” điền gì?",
+          "options": [
+            "at",
+            "on",
+            "to",
+            "from"
+          ],
+          "answerIndex": 1,
+          "explanation": "Dùng on trước ngày trong tuần."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "get up",
+          "back": "thức dậy/rời giường"
+        },
+        {
+          "id": "fc2",
+          "front": "on weekdays",
+          "back": "vào các ngày trong tuần"
+        },
+        {
+          "id": "fc3",
+          "front": "Does he study on Sundays?",
+          "back": "Anh ấy có học vào Chủ nhật không?"
+        }
+      ]
+    },
+    {
+      "id": "english-02-l02",
+      "title": "Gia đình, sở thích và tần suất",
+      "summary": "Mô tả người quen và hỏi bao lâu làm một hoạt động.",
+      "minutes": 23,
+      "bodyMarkdown": "## Mục tiêu\n\nGiới thiệu một người bằng tên, mối quan hệ và sở thích. Hỏi được người đó làm gì thường xuyên.\n\n**My / your / his / her** đứng trước danh từ: *my sister*, *her hobby*. Để nói thích một hoạt động, dùng **like + -ing**, chẳng hạn *She likes cooking*. Một số cấu trúc cũng dùng *like to cook*, nhưng bài này luyện mẫu *like cooking*.\n\n| Từ chỉ tần suất | Ví dụ |\n| --- | --- |\n| always | She always brings a notebook. |\n| usually | I usually walk after dinner. |\n| sometimes | We sometimes play chess. |\n| never | He never plays tennis. |\n\nTrạng từ tần suất thường đứng trước động từ thường, và sau *be*: *He is usually busy*. **How often…?** hỏi mức độ thường xuyên; có thể trả lời *twice a week* thay vì dùng trạng từ.\n\n### Thực hành\n\nNghe và ghi hoạt động của chị Leo cùng số lần mỗi tuần. Chọn một người thật hoặc hư cấu. Viết bốn câu, trong đó có một câu **his/her**, một câu **likes + -ing**, một câu **usually**, và một câu hỏi **How often…?**. Nói lại mà không nhìn toàn văn.\n\n**Đối chiếu** *This is my friend An. Her hobby is photography. She likes walking. She usually takes photos on Sundays.*\n",
+      "listening": {
+        "audioFile": "english-02-l02.mp3",
+        "lines": [
+          {
+            "speaker": "Leo",
+            "text": "This is my sister, Emma. She likes swimming."
+          },
+          {
+            "speaker": "Maya",
+            "text": "How often does she swim?"
+          },
+          {
+            "speaker": "Leo",
+            "text": "She swims twice a week, on Tuesday and Saturday."
+          },
+          {
+            "speaker": "Maya",
+            "text": "I usually swim on Saturday, too."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Emma bơi bao nhiêu lần một tuần?",
+          "options": [
+            "Once",
+            "Twice",
+            "Three times",
+            "Every day"
+          ],
+          "answerIndex": 1,
+          "explanation": "Twice a week nghĩa là hai lần mỗi tuần."
+        },
+        {
+          "id": "q2",
+          "question": "Câu nào tự nhiên?",
+          "options": [
+            "She likes swimming.",
+            "She like swimming.",
+            "She swimming likes.",
+            "She likes swim every."
+          ],
+          "answerIndex": 0,
+          "explanation": "She dùng likes, theo sau là dạng -ing trong mẫu bài."
+        },
+        {
+          "id": "q3",
+          "question": "Chọn cách đặt usually phù hợp.",
+          "options": [
+            "Usually he is busy never.",
+            "He busy usually is.",
+            "He is usually busy.",
+            "He usually is busy every."
+          ],
+          "answerIndex": 2,
+          "explanation": "Sau động từ be, vị trí thường dùng là “is usually”."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "twice a week",
+          "back": "hai lần một tuần"
+        },
+        {
+          "id": "fc2",
+          "front": "How often…?",
+          "back": "Hỏi bao lâu làm một lần hoặc làm thường xuyên đến mức nào."
+        },
+        {
+          "id": "fc3",
+          "front": "my sister / her hobby",
+          "back": "chị/em gái của tôi / sở thích của cô ấy"
+        }
+      ]
+    },
+    {
+      "id": "english-02-l03",
+      "title": "Đang làm gì và thường làm gì?",
+      "summary": "Phân biệt thói quen với hành động đang diễn ra.",
+      "minutes": 24,
+      "bodyMarkdown": "## Mục tiêu\n\nNói về việc đang làm lúc này và đối chiếu nó với việc thường làm. Dùng **am/is/are + động từ-ing** cho hành động đang diễn ra.\n\n| Ý | Mẫu câu |\n| --- | --- |\n| Thói quen | I work at home on Fridays. |\n| Ngay lúc này | I'm working at a café right now. |\n| Hỏi đang làm gì | What are you doing? |\n| Hỏi việc thường làm | What do you usually do after work? |\n\nKhông thêm **am/is/are** vào trước động từ ở câu hiện tại đơn như *I work at home*. Khi đổi sang tiếp diễn, cần cả **be** và **-ing**. Một số động từ chỉ trạng thái, như *know* trong *I know her*, thường không dùng tiếp diễn trong nghĩa cơ bản.\n\n### Thực hành\n\n- Nghe và ghi Maya đang ở đâu, đang làm gì, rồi ghi thói quen khác với hôm nay.\n- Đọc hai cặp câu mẫu. Tạo ba cặp tương tự với *study*, *eat* và *take the bus*.\n- Nói như đang gọi cho bạn: một câu việc đang làm, một câu kế hoạch gần hoặc thói quen.\n- Viết tin nhắn ngắn: *I'm on the bus. I'm coming home now.* Đổi phương tiện và điểm đến theo tình huống của bạn.\n\n**Tự kiểm** Hai loại câu của bạn có dấu hiệu thời gian khác nhau, như *every day* và *right now*.\n",
+      "listening": {
+        "audioFile": "english-02-l03.mp3",
+        "lines": [
+          {
+            "speaker": "Leo",
+            "text": "Hi, Maya. What are you doing?"
+          },
+          {
+            "speaker": "Maya",
+            "text": "I’m studying at the library right now."
+          },
+          {
+            "speaker": "Leo",
+            "text": "Do you usually study there?"
+          },
+          {
+            "speaker": "Maya",
+            "text": "No. I usually study at home, but the library is quiet today."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Maya hiện đang học ở đâu?",
+          "options": [
+            "At home",
+            "At the library",
+            "On the bus",
+            "At a shop"
+          ],
+          "answerIndex": 1,
+          "explanation": "“I’m studying at the library right now” nói vị trí hiện tại."
+        },
+        {
+          "id": "q2",
+          "question": "Mẫu nào diễn tả việc đang xảy ra?",
+          "options": [
+            "I studying now.",
+            "I study now every day.",
+            "I’m studying now.",
+            "I studies now."
+          ],
+          "answerIndex": 2,
+          "explanation": "Hiện tại tiếp diễn dùng am/is/are + -ing."
+        },
+        {
+          "id": "q3",
+          "question": "Cụm nào thường gợi ý thói quen?",
+          "options": [
+            "Right now",
+            "At the moment",
+            "Every Friday",
+            "This second"
+          ],
+          "answerIndex": 2,
+          "explanation": "Every Friday chỉ sự lặp lại hằng tuần."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "right now",
+          "back": "ngay lúc này"
+        },
+        {
+          "id": "fc2",
+          "front": "What are you doing?",
+          "back": "Bạn đang làm gì?"
+        },
+        {
+          "id": "fc3",
+          "front": "I usually study at home.",
+          "back": "Tôi thường học ở nhà."
+        }
+      ]
+    }
+  ]
+}

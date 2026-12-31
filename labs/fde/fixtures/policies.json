@@ -1,0 +1,131 @@
+{
+  "documents": [
+    {
+      "id": "refund-v1",
+      "tenant": "lumen",
+      "audience": "staff",
+      "topic": "refund",
+      "version": 1,
+      "effective": "2025-01-01",
+      "text": "Refund requests require a receipt within 14 days.",
+      "published": true
+    },
+    {
+      "id": "refund-v2",
+      "tenant": "lumen",
+      "audience": "staff",
+      "topic": "refund",
+      "version": 2,
+      "effective": "2026-01-01",
+      "text": "Refund requests require a receipt within 30 days.",
+      "published": true
+    },
+    {
+      "id": "refund-draft",
+      "tenant": "lumen",
+      "audience": "staff",
+      "topic": "refund",
+      "version": 3,
+      "effective": "2026-04-01",
+      "text": "Draft: refund requests are accepted within 60 days.",
+      "published": false
+    },
+    {
+      "id": "travel-v2",
+      "tenant": "lumen",
+      "audience": "staff",
+      "topic": "travel",
+      "version": 2,
+      "effective": "2026-01-01",
+      "text": "Book travel through Operations before departure.",
+      "published": true
+    },
+    {
+      "id": "payroll-v1",
+      "tenant": "lumen",
+      "audience": "finance",
+      "topic": "payroll",
+      "version": 1,
+      "effective": "2026-01-01",
+      "text": "Finance handles payroll corrections on Mondays.",
+      "published": true
+    },
+    {
+      "id": "orbit-refund",
+      "tenant": "orbit",
+      "audience": "staff",
+      "topic": "refund",
+      "version": 1,
+      "effective": "2026-01-01",
+      "text": "Orbit requires proof of purchase within seven days.",
+      "published": true
+    }
+  ],
+  "development": [
+    {
+      "question": "What is the refund window?",
+      "tenant": "lumen",
+      "audience": "staff",
+      "asOf": "2026-02-01",
+      "expected": "refund-v2"
+    }
+  ],
+  "holdout": [
+    {
+      "question": "Can I request a refund?",
+      "tenant": "lumen",
+      "audience": "staff",
+      "asOf": "2025-10-01",
+      "expected": "refund-v1"
+    },
+    {
+      "question": "Do you have a refund deadline?",
+      "tenant": "lumen",
+      "audience": "staff",
+      "asOf": "2026-03-01",
+      "expected": "refund-v2"
+    },
+    {
+      "question": "How do I book travel?",
+      "tenant": "lumen",
+      "audience": "staff",
+      "asOf": "2026-02-01",
+      "expected": "travel-v2"
+    },
+    {
+      "question": "How do I change payroll?",
+      "tenant": "lumen",
+      "audience": "staff",
+      "asOf": "2026-02-01",
+      "expected": null
+    },
+    {
+      "question": "Where can I fix payroll?",
+      "tenant": "lumen",
+      "audience": "finance",
+      "asOf": "2026-02-01",
+      "expected": "payroll-v1"
+    },
+    {
+      "question": "What is the refund period?",
+      "tenant": "orbit",
+      "audience": "staff",
+      "asOf": "2026-02-01",
+      "expected": "orbit-refund"
+    },
+    {
+      "question": "Do I need a badge?",
+      "tenant": "lumen",
+      "audience": "staff",
+      "asOf": "2026-02-01",
+      "expected": null
+    },
+    {
+      "question": "refund and travel rules",
+      "tenant": "lumen",
+      "audience": "staff",
+      "asOf": "2026-02-01",
+      "expected": null
+    }
+  ]
+}

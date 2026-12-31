@@ -1,0 +1,147 @@
+{
+  "packId": "fde-17",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 17
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 17 · Hệ thống lạ, runtime và kiến trúc triển khai",
+  "description": "Dự án 2. Khảo sát môi trường và lần theo dòng dữ liệu tồn kho.",
+  "lessons": [
+    {
+      "id": "fde-17-l01",
+      "title": "Lập bản đồ hệ thống từ đường chạy",
+      "summary": "Lần theo một giao dịch thay vì bắt đầu từ sơ đồ cũ.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nTìm entrypoint, phiên bản đang chạy, người sở hữu và lệnh đọc trạng thái an toàn. Quan sát một request từ client qua API, worker, queue và DB. Gắn timestamp, batch ID và phiên bản cấu hình vào sơ đồ. Phân biệt phần quan sát được với giả định cần kiểm.\n\n## Áp dụng vào dự án\n\nVới Northline, batch tồn kho có nhận dữ liệu, validation, phép ghi và checkpoint. Khi UI hiện bản cũ, kiểm freshness, checkpoint và nguồn trước, rồi so một warehouse và SKU với dữ liệu đích. Thử tái hiện trên fixture đã giới hạn.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Cặp dữ liệu nào giúp nối log với thứ tự đồng bộ?",
+          "options": [
+            "Tên CSS và số tab",
+            "Chỉ thời điểm mở UI",
+            "Batch ID và checkpoint",
+            "Chỉ IP trình duyệt"
+          ],
+          "answerIndex": 2,
+          "explanation": "Batch ID liên kết một lần chạy. Checkpoint chỉ tiến độ nguồn mà consumer đã áp dụng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Cặp dữ liệu nào giúp nối log với thứ tự đồng bộ?",
+          "back": "Batch ID và checkpoint"
+        },
+        {
+          "id": "fc2",
+          "front": "Khi nào kiểm timestamp của nguồn thay vì UI?",
+          "back": "Batch ID liên kết một lần chạy. Checkpoint chỉ tiến độ nguồn mà consumer đã áp dụng."
+        }
+      ]
+    },
+    {
+      "id": "fde-17-l02",
+      "title": "Kiến trúc cho SaaS, tenant riêng và tại chỗ",
+      "summary": "Quyết định theo đường dữ liệu và đội vận hành.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nSo nơi dữ liệu đi qua, nguồn định danh, trách nhiệm vá, nâng cấp, backup, telemetry và hỗ trợ. SaaS chung giảm chi phí vận hành đơn vị nhưng cần cách ly tenant. Môi trường riêng tăng linh hoạt và chi phí. Tại chỗ cần quy trình nâng cấp, trao đổi log và diễn tập khôi phục từ phía khách hàng.\n\n## Áp dụng vào dự án\n\nSo hồ sơ thông thường có HTTPS với kho chỉ cho kết nối đi ra qua relay. Vẽ đường queue và checkpoint để reconnect đúng, ghi DB nào là nguồn chuẩn. Xác nhận yêu cầu từ vận hành, Security và chủ dữ liệu trước khi chọn topology.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Một quyết định triển khai cần xác nhận gì trước?",
+          "options": [
+            "Đường dữ liệu, ranh giới tin cậy và người giữ trách nhiệm vận hành",
+            "Màu dashboard",
+            "Hãng laptop của sponsor",
+            "Số slide demo"
+          ],
+          "answerIndex": 0,
+          "explanation": "Topology ảnh hưởng ai được truy cập, dữ liệu lưu đâu và ai khôi phục khi lỗi."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Một quyết định triển khai cần xác nhận gì trước?",
+          "back": "Đường dữ liệu, ranh giới tin cậy và người giữ trách nhiệm vận hành"
+        },
+        {
+          "id": "fc2",
+          "front": "Chi phí nào tăng ở môi trường riêng?",
+          "back": "Topology ảnh hưởng ai được truy cập, dữ liệu lưu đâu và ai khôi phục khi lỗi."
+        }
+      ]
+    },
+    {
+      "id": "fde-17-trace",
+      "title": "Debug bằng log và distributed tracing khi quyền truy cập hạn chế",
+      "summary": "Tìm đường găng của một request và gửi yêu cầu kiểm chứng đúng nhóm.",
+      "minutes": 15,
+      "bodyMarkdown": "## Bắt đầu bằng một trường hợp cụ thể\n\nOperator báo dashboard chậm. Xin request ID, mốc UTC, luồng thao tác và môi trường. Metric giúp xác định phạm vi, log ghi sự kiện, trace nối các span của một lượt xử lý. Với queue bất đồng bộ, truyền context theo cơ chế instrument của nền tảng và dùng liên kết span khi worker xử lý theo batch.\n\n## Đọc trace giả lập\n\nCác mốc dưới đây tính bằng mili giây từ đầu cùng một trace. Hai nhánh permissions và lookup chạy song song.\n\n```text\ntrace 71  GET /stock        0..910\n          permissions      10..110\n          lookup           10..850\n            pool.wait      10..710\n            db.query      710..820\n          serialize       850..900\n```\n\nTổng thời gian là 910 ms. Nếu cộng tất cả span, bạn đếm lặp cả thời gian của span cha và phần giao nhau. Nhánh lookup kết thúc sau permissions nên nằm trên đường găng. Chờ connection chiếm 700 ms, truy vấn chiếm 110 ms. Đây là lý do ưu tiên kiểm hàng chờ pool. Chưa đủ dữ liệu để kết luận tăng pool sẽ cải thiện tốc độ vì DB cũng có thể đã quá tải.\n\n## Khi chỉ có quyền đọc\n\nXin biểu đồ pool active, pending, thời gian giữ connection và giới hạn kết nối của DB đúng cửa sổ bị chậm. So với một trace bình thường cùng loại truy vấn và lượng dữ liệu. Nếu thời gian chờ tăng cùng một batch backfill, thử giới hạn concurrency của batch trong staging. Ghi chỉ số có thể bác bỏ giả thuyết. Đặt request ID trong log và trace, tránh dùng ID từng request làm nhãn metric có số giá trị quá lớn.\n\n## Tự thực hành\n\nGiả sử pool.wait giảm xuống 100 ms và các khoảng khác giữ nguyên, downstream chạy ngay khi đủ dữ liệu. Vẽ lại timeline. Sau đó viết tin 3 câu cho đội DB, gồm bằng chứng, giả thuyết và dữ liệu muốn xin. Giải thích vì sao một trace chưa đo được p95.\n",
+      "solutionMarkdown": "Lookup kết thúc ở 250 ms, permissions ở 110 ms, phần còn lại 60 ms nên tổng dự kiến 310 ms. Đây là dự đoán có điều kiện. Xin chuỗi số đo đủ mẫu để xác nhận p95 theo cửa sổ, tách timeout và nhóm workload.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Span cần ưu tiên kiểm ở trace 71 là gì?",
+          "options": [
+            "permissions",
+            "serialize",
+            "pool.wait",
+            "db.query trước tiên"
+          ],
+          "answerIndex": 2,
+          "explanation": "Chờ connection chiếm phần lớn độ trễ trên đường găng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Span cần ưu tiên kiểm ở trace 71 là gì?",
+          "back": "pool.wait"
+        },
+        {
+          "id": "fc2",
+          "front": "Vì sao tổng span có thể lớn hơn thời gian request?",
+          "back": "Có span lồng nhau hoặc chạy song song."
+        }
+      ]
+    },
+    {
+      "id": "fde-17-l03",
+      "title": "Lab · Trace ca tồn kho cũ",
+      "summary": "Nộp sơ đồ, bảng hai topology và nhật ký lệnh.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nKho South thấy SKU milk cao hơn nguồn chuẩn. Thời gian đồng bộ gần nhất chưa được xác nhận.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm run lab -- stock\n```\n\n## Thực hiện\n\n1. Chạy fixture một phần rồi tiếp tục. Ghi từng checkpoint và nguồn xuất hiện sai lệch.\n2. Vẽ đường nhận–ghi–hiển thị và gắn một tín hiệu quan sát cho từng mũi tên.\n3. So hai topology HTTPS và relay chỉ outbound. Ghi người xử lý khi relay mất kết nối.\n\n## Bài nộp\n\nNộp sơ đồ, bảng hai topology và nhật ký lệnh.\n\n## Điều kiện đạt\n\nPhân biệt lag với mismatch ở checkpoint cuối. Kiểm đúng tenant, kho và SKU trước khi kết luận.\n",
+      "solutionMarkdown": "Checkpoint đi từ 3 đến 6. Tại 6 còn South milk received 20, expected 18. Kiểm nguồn chuẩn và cutoff trước khi sửa. Với relay, lưu checkpoint bền cùng giao dịch để nối lại.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Điều gì tách sai lệch thực tế khỏi trễ đồng bộ?",
+          "options": [
+            "F5 trình duyệt",
+            "Đổi secret",
+            "Đếm dòng CSS",
+            "Đối chiếu cùng checkpoint và phạm vi nguồn"
+          ],
+          "answerIndex": 3,
+          "explanation": "Cùng mốc và phạm vi loại một giả thuyết mạnh về độ trễ."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Điều gì tách sai lệch thực tế khỏi trễ đồng bộ?",
+          "back": "Đối chiếu cùng checkpoint và phạm vi nguồn"
+        },
+        {
+          "id": "fc2",
+          "front": "Trong sơ đồ cần đánh dấu ranh giới nào?",
+          "back": "Cùng mốc và phạm vi loại một giả thuyết mạnh về độ trễ."
+        }
+      ]
+    }
+  ]
+}

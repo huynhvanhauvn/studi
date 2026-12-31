@@ -1,0 +1,113 @@
+{
+  "packId": "fde-14",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 14
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 14 · Pilot, adoption và đào tạo khách hàng",
+  "description": "Dự án 1. Thiết kế đo sử dụng thật và chuyển giao thao tác.",
+  "lessons": [
+    {
+      "id": "fde-14-l01",
+      "title": "Đo adoption như thay đổi hành vi",
+      "summary": "Quan sát việc có ích theo vai trò và thời gian.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nĐặt một hành vi mục tiêu: agent tự điều chuyển và hoàn tất ticket thật. Định nghĩa eligible cohort trước khi tính adoption, phân biệt một lần thử với lặp lại. Đo bằng sự kiện workflow và phỏng vấn để tìm lý do. Lưu baseline với khoảng thời gian, cỡ mẫu và yếu tố mùa vụ.\n\n## Áp dụng vào dự án\n\nTrong 12 agent đủ điều kiện, 8 hoàn thành workflow. Hãy hỏi bốn người còn lại về quyền, kỹ năng, ca trực và tần suất dùng; chọn cách trợ giúp theo nguyên nhân. Dùng P50 cho ca thường và P90 cho đuôi chậm, luôn ghi cỡ mẫu.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Mẫu số adoption trong pilot là gì?",
+          "options": [
+            "Tất cả tài khoản IdP",
+            "Số lượt đăng nhập",
+            "Agent đủ điều kiện trong cửa sổ đo",
+            "Số ticket mới"
+          ],
+          "answerIndex": 2,
+          "explanation": "Mẫu số theo cohort giúp phân biệt người có cơ hội sử dụng với người ngoài phạm vi."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Mẫu số adoption trong pilot là gì?",
+          "back": "Agent đủ điều kiện trong cửa sổ đo"
+        },
+        {
+          "id": "fc2",
+          "front": "Vì sao lượt đăng nhập chưa chứng minh adoption?",
+          "back": "Mẫu số theo cohort giúp phân biệt người có cơ hội sử dụng với người ngoài phạm vi."
+        }
+      ]
+    },
+    {
+      "id": "fde-14-l02",
+      "title": "Workshop tự phục vụ và kế hoạch hỗ trợ",
+      "summary": "Để đội khách hàng tự thao tác và biết lúc cần trợ giúp.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nWorkshops tốt dùng bài làm thật và teach-back: người vận hành tự hoàn thành, giải thích điểm kiểm và xử lý một lỗi. Tài liệu chia khởi đầu, runbook và câu hỏi thường gặp. Kênh hỗ trợ cần giờ, quyền quyết định, cách định mức tác động và đồ cần gửi.\n\n## Áp dụng vào dự án\n\nChuẩn bị một ticket chuẩn, một category thiếu và một vấn đề quyền. Quan sát người học nói cách sửa trước khi đưa đáp án. Thu thập lỗi do hệ thống, doc và quyền để điều chỉnh từng nhóm riêng.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Bằng chứng chuyển giao mạnh nhất là gì?",
+          "options": [
+            "Người nhận tự xử lý ca mới bằng runbook",
+            "Biên bản họp đủ người",
+            "Agent đã mở tài liệu",
+            "Video của người dạy"
+          ],
+          "answerIndex": 0,
+          "explanation": "Teach-back với ca mới cho thấy kỹ năng có thể dùng khi người dạy vắng mặt."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Bằng chứng chuyển giao mạnh nhất là gì?",
+          "back": "Người nhận tự xử lý ca mới bằng runbook"
+        },
+        {
+          "id": "fc2",
+          "front": "Ba thành phần cần có trong đường hỗ trợ?",
+          "back": "Teach-back với ca mới cho thấy kỹ năng có thể dùng khi người dạy vắng mặt."
+        }
+      ]
+    },
+    {
+      "id": "fde-14-l03",
+      "title": "Lab · Đo adoption và dạy lại workflow",
+      "summary": "Nộp bảng kết quả có phương pháp và kịch bản workshop.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nSponsor báo 8/12 agent dùng pilot và muốn mở toàn tổ chức.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm run lab -- metrics\n```\n\n## Thực hiện\n\n1. Chạy số liệu metrics và kiểm công thức P50/P90.\n2. Viết script workshop 20 phút bằng Việt hoặc Anh với ca thiếu category. Cho người khác làm lại nếu có thể.\n3. Đề xuất người cần hỗ trợ và điều kiện đủ để mở cohort tiếp theo.\n\n## Bài nộp\n\nNộp bảng kết quả có phương pháp và kịch bản workshop.\n\n## Điều kiện đạt\n\nTrình bày số ticket trong mỗi kỳ, tỷ lệ 8/12 và giới hạn kết luận tác động. Có teach-back.\n",
+      "solutionMarkdown": "Fixture cho P50 28→20 và P90 56→38, mỗi kỳ 10 mẫu. Adoption 66,7%. Chia bốn người còn lại theo nguyên nhân thật rồi thử thêm một cohort. Workshop kết thúc bằng tự chọn queue và đọc audit.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Số liệu nào cần giữ cạnh P90?",
+          "options": [
+            "Tên máy chủ",
+            "Số commits",
+            "Cỡ mẫu và quy tắc phân vị",
+            "Màu dashboard"
+          ],
+          "answerIndex": 2,
+          "explanation": "Cỡ mẫu và quy tắc phân vị giúp tái lập phép tính và đọc độ ổn định của đuôi."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Số liệu nào cần giữ cạnh P90?",
+          "back": "Cỡ mẫu và quy tắc phân vị"
+        },
+        {
+          "id": "fc2",
+          "front": "Điều gì nên làm trước khi mở rộng từ một pilot nhỏ?",
+          "back": "Cỡ mẫu và quy tắc phân vị giúp tái lập phép tính và đọc độ ổn định của đuôi."
+        }
+      ]
+    }
+  ]
+}

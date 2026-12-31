@@ -1,0 +1,148 @@
+{
+  "packId": "ios-08",
+  "course": {
+    "id": "ios-native",
+    "title": "Lập trình iOS native với Swift và SwiftUI",
+    "chapter": 8
+  },
+  "subject": "iOS",
+  "title": "Chương 8 · Đồ án Nhật ký học iOS",
+  "description": "Lắp ứng dụng SwiftUI dùng SwiftData với quy tắc nhập liệu, bộ lọc và test.",
+  "lessons": [
+    {
+      "id": "ios-08-l01",
+      "title": "Đồ án 1 · Luật nhập và kho SwiftData",
+      "summary": "Tạo project, viết model và lưu bản ghi có xử lý lỗi.",
+      "minutes": 65,
+      "bodyMarkdown": "## Mục tiêu đồ án\n\nNhật ký học iOS ghi phiên học với tên, số phút và trạng thái hoàn thành. Bản đầu dùng dữ liệu cục bộ trên thiết bị. Khi app mở lại, dữ liệu đã lưu vẫn đọc được. File SwiftData lấy schema từ model. Đổi schema ở phiên bản đã phát hành cần kiểm tra store cũ.\n\n| Hành vi | Kết quả cần đạt |\n| --- | --- |\n| Thêm phiên | Tên có nội dung, số phút 1–240, báo lỗi rõ. |\n| Hoàn thành | Đổi trạng thái của đúng bản ghi. |\n| Bộ lọc | Tất cả, Đang mở, Đã xong. |\n| Xóa | Hiện xác nhận, Hủy để giữ dữ liệu. |\n| Mở lại | Đọc được phiên và trạng thái đã lưu. |\n\nTạo dự án iOS App tên `StudyJournal`, SwiftUI, Swift, iOS 17 trở lên. Chọn storage None vì bài viết SwiftData từ đầu. Bật hoặc thêm unit test target để dùng bài 3. Giữ tên module StudyJournal cho import của test.\n\nLưu mã sau vào `StudyRules.swift`. StudyDraft là kiểu thuần, trả nil với dữ liệu sai và tránh đưa khoảng trắng thừa vào store.\n\n```swift\nimport Foundation\n\nstruct StudyDraft: Equatable {\n    let title: String\n    let minutes: Int\n\n    init?(title: String, minutesText: String) {\n        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)\n        let trimmedMinutes = minutesText.trimmingCharacters(in: .whitespacesAndNewlines)\n        guard !trimmedTitle.isEmpty,\n              let minutes = Int(trimmedMinutes),\n              (1...240).contains(minutes) else {\n            return nil\n        }\n\n        self.title = trimmedTitle\n        self.minutes = minutes\n    }\n}\n\nenum StudyFilter: CaseIterable, Hashable {\n    case all\n    case open\n    case completed\n\n    func includes(isDone: Bool) -> Bool {\n        switch self {\n        case .all: true\n        case .open: !isDone\n        case .completed: isDone\n        }\n    }\n}\n```\n\nLưu tiếp `StudyStore.swift`. Nơi sở hữu context sẽ tắt autosave cho mẫu này vì mỗi thao tác đều lưu tường minh. Transaction ở mức ứng dụng là một thay đổi đồng bộ rồi save. Nếu save lỗi, rollback đưa context về các giá trị đã lưu trước đó. Dùng context chỉ cho đồ án và tránh để các thay đổi chưa lưu khác chen vào.\n\n```swift\nimport Foundation\nimport SwiftData\n\n@Model\nfinal class StudyEntry {\n    var title: String\n    var minutes: Int\n    var createdAt: Date\n    var isDone: Bool\n\n    init(title: String, minutes: Int, createdAt: Date = .now, isDone: Bool = false) {\n        self.title = title\n        self.minutes = minutes\n        self.createdAt = createdAt\n        self.isDone = isDone\n    }\n}\n\n@MainActor\nenum StudyStore {\n    static func add(_ draft: StudyDraft, in context: ModelContext) throws {\n        let entry = StudyEntry(title: draft.title, minutes: draft.minutes)\n        try commit(in: context) { context.insert(entry) }\n    }\n\n    static func toggle(_ entry: StudyEntry, in context: ModelContext) throws {\n        try commit(in: context) { entry.isDone.toggle() }\n    }\n\n    static func delete(_ entry: StudyEntry, in context: ModelContext) throws {\n        try commit(in: context) { context.delete(entry) }\n    }\n\n    private static func commit(in context: ModelContext, change: () -> Void) throws {\n        change()\n        do {\n            try context.save()\n        } catch {\n            context.rollback()\n            throw error\n        }\n    }\n}\n```\n\n### Thực hành\n\nGhi quy tắc cho `\"  Ôn Swift \"`, `\"0\"` và `\"240\"`. Giải thích sự khác biệt giữa thêm model vào context và ghi thành công vào store. Sau khi lắp entry point ở bài kế tiếp, thử tạo rồi mở lại ứng dụng trên cùng Simulator. Test store thật có file khác với test in-memory.\n\n[ModelContext](https://developer.apple.com/documentation/swiftdata/modelcontext) · [SwiftData](https://developer.apple.com/documentation/swiftdata)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Vì sao tắt autosave trong mẫu này?",
+          "options": [
+            "Mỗi hành động chủ động save và cần xử lý lỗi tại đúng điểm",
+            "Để SwiftData luôn không lưu",
+            "Để route hồi phục bằng mạng",
+            "Để xóa trống mọi dữ liệu"
+          ],
+          "answerIndex": 0,
+          "explanation": "Entrypoint cấu hình context cho các thao tác ghi tường minh."
+        },
+        {
+          "id": "q2",
+          "question": "Rollback trong context có thể hủy gì?",
+          "options": [
+            "Những thay đổi chưa lưu trong context",
+            "Toàn bộ bản ghi đã ghi thành công",
+            "Xcode project",
+            "Tất cả file ứng dụng"
+          ],
+          "answerIndex": 0,
+          "explanation": "Do đó nên tránh trộn thay đổi chưa lưu độc lập vào cùng context."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "StudyDraft chấp nhận số phút nào?",
+          "back": "Số nguyên từ 1 đến 240, sau khi trim chuỗi đầu vào."
+        },
+        {
+          "id": "fc2",
+          "front": "@Model StudyEntry chứa gì?",
+          "back": "Tên, thời lượng, thời điểm tạo và trạng thái hoàn thành."
+        }
+      ]
+    },
+    {
+      "id": "ios-08-l02",
+      "title": "Đồ án 2 · Lắp màn hình, lọc và lưu",
+      "summary": "Kết nối SwiftData với SwiftUI, form nhập, checkbox và xác nhận xóa.",
+      "minutes": 85,
+      "bodyMarkdown": "## Tích hợp model container\n\nThay tệp App do template tạo bằng `StudyJournalApp.swift`. Chỉ giữ một kiểu gắn `@main`. Nếu không mở được kho, UI cho biết lỗi và không tự tạo bản trắng đè dữ liệu cũ. Container được đưa xuống cây view bằng modifier modelContainer.\n\n```swift\nimport SwiftData\nimport SwiftUI\n\n@main\nstruct StudyJournalApp: App {\n    private let store: Result<ModelContainer, Error>\n\n    init() {\n        store = Result {\n            let container = try ModelContainer(for: StudyEntry.self)\n            container.mainContext.autosaveEnabled = false\n            return container\n        }\n    }\n\n    var body: some Scene {\n        WindowGroup {\n            switch store {\n            case .success(let container):\n                JournalView()\n                    .modelContainer(container)\n            case .failure:\n                ContentUnavailableView(\n                    \"Không mở được nhật ký\",\n                    systemImage: \"exclamationmark.triangle\",\n                    description: Text(\"Dữ liệu chưa được mở. Hãy đóng và mở lại ứng dụng.\")\n                )\n            }\n        }\n    }\n}\n```\n\nThêm `JournalView.swift`. @Query đọc các phiên được sắp theo lúc tạo. Bộ lọc chỉ thay đổi danh sách đang hiển thị. Các nút hành động truy cập đúng bản ghi, báo lỗi nếu write thất bại và không xóa nội dung form khi chưa lưu được.\n\n```swift\nimport SwiftData\nimport SwiftUI\n\nstruct JournalView: View {\n    @Environment(\\.modelContext) private var context\n    @Query(sort: \\StudyEntry.createdAt, order: .reverse) private var entries: [StudyEntry]\n    @State private var filter: StudyFilter = .all\n    @State private var title = \"\"\n    @State private var minutes = \"\"\n    @State private var formError: String?\n    @State private var showSaveError = false\n    @State private var showDelete = false\n    @State private var pendingDeletion: StudyEntry?\n\n    private var visibleEntries: [StudyEntry] {\n        entries.filter { filter.includes(isDone: $0.isDone) }\n    }\n\n    var body: some View {\n        NavigationStack {\n            List {\n                Section(\"Thêm phiên học\") {\n                    TextField(\"Tên phiên học\", text: $title)\n                        .accessibilityIdentifier(\"entryTitle\")\n                    TextField(\"Số phút\", text: $minutes)\n                        .keyboardType(.numberPad)\n                        .accessibilityIdentifier(\"entryMinutes\")\n                    if let formError {\n                        Text(formError)\n                            .foregroundStyle(.red)\n                    }\n                    Button(\"Lưu phiên\", action: addEntry)\n                        .accessibilityIdentifier(\"saveEntry\")\n                }\n\n                Section(\"Nhật ký\") {\n                    Picker(\"Bộ lọc\", selection: $filter) {\n                        Text(\"Tất cả\").tag(StudyFilter.all)\n                        Text(\"Đang mở\").tag(StudyFilter.open)\n                        Text(\"Đã xong\").tag(StudyFilter.completed)\n                    }\n\n                    if visibleEntries.isEmpty {\n                        Text(\"Chưa có phiên học trong mục này.\")\n                            .foregroundStyle(.secondary)\n                    }\n\n                    ForEach(visibleEntries) { entry in\n                        row(entry)\n                    }\n                }\n            }\n            .navigationTitle(\"Nhật ký học\")\n            .confirmationDialog(\n                \"Xóa phiên học?\",\n                isPresented: $showDelete,\n                titleVisibility: .visible,\n                presenting: pendingDeletion\n            ) { entry in\n                Button(\"Xóa phiên\", role: .destructive) {\n                    pendingDeletion = nil\n                    save { try StudyStore.delete(entry, in: context) }\n                }\n                Button(\"Hủy\", role: .cancel) {\n                    pendingDeletion = nil\n                }\n            } message: { entry in\n                Text(entry.title)\n            }\n            .alert(\"Không lưu được thay đổi\", isPresented: $showSaveError) {\n                Button(\"Đóng\", role: .cancel) {}\n            } message: {\n                Text(\"Dữ liệu trước đó vẫn được giữ. Bạn có thể thử lại.\")\n            }\n        }\n    }\n\n    private func row(_ entry: StudyEntry) -> some View {\n        HStack(alignment: .top) {\n            VStack(alignment: .leading) {\n                Text(entry.title)\n                    .font(.headline)\n                Text(\"\\(entry.minutes) phút · \\(entry.isDone ? \"Đã xong\" : \"Đang mở\")\")\n                    .foregroundStyle(.secondary)\n            }\n            Spacer(minLength: 8)\n            Button {\n                save { try StudyStore.toggle(entry, in: context) }\n            } label: {\n                Image(systemName: entry.isDone ? \"checkmark.circle.fill\" : \"circle\")\n                    .frame(minWidth: 44, minHeight: 44)\n            }\n            .buttonStyle(.borderless)\n            .accessibilityLabel(entry.isDone ? \"Đánh dấu chưa xong\" : \"Đánh dấu đã xong\")\n            Button(role: .destructive) {\n                pendingDeletion = entry\n                showDelete = true\n            } label: {\n                Image(systemName: \"trash\")\n                    .frame(minWidth: 44, minHeight: 44)\n            }\n            .buttonStyle(.borderless)\n            .accessibilityLabel(\"Xóa \\(entry.title)\")\n        }\n    }\n\n    private func addEntry() {\n        guard let draft = StudyDraft(title: title, minutesText: minutes) else {\n            formError = \"Nhập tên và thời lượng từ 1 đến 240 phút.\"\n            return\n        }\n        formError = nil\n        save {\n            try StudyStore.add(draft, in: context)\n            title = \"\"\n            minutes = \"\"\n            filter = .all\n        }\n    }\n\n    private func save(_ operation: () throws -> Void) {\n        do {\n            try operation()\n        } catch {\n            showSaveError = true\n        }\n    }\n}\n```\n\n### Chạy và đối chiếu\n\n1. Run trên iPhone Simulator. Lần đầu danh sách rỗng.\n2. Nhập tên trắng, 0 phút, rồi một phiên “Đọc SwiftUI” 25 phút. Thông báo chỉ xuất hiện với dữ liệu không hợp lệ. Sau khi lưu thành công, form được làm trống.\n3. Thêm “Ôn SwiftData” 40 phút. Đánh dấu phiên đầu đã xong. Chọn lần lượt Đang mở, Đã xong và Tất cả.\n4. Nhấn Xóa, chọn Hủy, rồi làm lại và xác nhận. Thử mở lại app và đối chiếu các mục còn sống cùng trạng thái.\n5. Bật chữ lớn và thử VoiceOver; nút hoàn thành, nút xóa phải có tên rõ trong ngữ cảnh.\n\n### Nâng cấp\n\nChuyển form thêm sang sheet và thêm màn chi tiết bằng NavigationStack. Khi bổ sung ngày dự kiến, giữ cùng ID và đưa thay đổi schema vào test migration. Với nhiều dữ liệu, cân nhắc truy vấn có predicate thay vì lọc toàn bộ trong bộ nhớ.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Danh sách hiển thị lấy dữ liệu cập nhật từ đâu?",
+          "options": [
+            "@Query trên container SwiftData đã inject",
+            "Một chuỗi được hardcode lại mỗi lần",
+            "Một lịch timer tự tạo mẫu",
+            "Một file HTML"
+          ],
+          "answerIndex": 0,
+          "explanation": "Query tương tác với container của scene và nhận thay đổi SwiftData."
+        },
+        {
+          "id": "q2",
+          "question": "Khi ghi dữ liệu thất bại, form xử lý thế nào?",
+          "options": [
+            "Giữ bản nhập và báo lỗi",
+            "Xóa luôn bản nhập dù lỗi",
+            "Báo thành công",
+            "Xóa toàn bộ container"
+          ],
+          "answerIndex": 0,
+          "explanation": "Draft chỉ bị xóa khi thao tác thêm đã lưu thành công."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Điều gì xảy ra khi đổi filter?",
+          "back": "Chỉ tính lại tập hiển thị từ entries, không sửa store."
+        },
+        {
+          "id": "fc2",
+          "front": "Confirmation dialog được dùng ở đâu?",
+          "back": "Trước hành động xóa để người dùng có thể hủy."
+        }
+      ]
+    },
+    {
+      "id": "ios-08-l03",
+      "title": "Đồ án 3 · Kiểm thử và nghiệm thu",
+      "summary": "Test quy tắc, query SwiftData trong kho thử và chuẩn bị bàn giao.",
+      "minutes": 65,
+      "bodyMarkdown": "## Unit và integration tests\n\nLưu đoạn mã dưới vào target test. Chạy Product → Test trong Xcode. Các bài test gồm quy tắc đầu vào, bộ lọc và luồng đọc, ghi, đổi trạng thái, xóa trên container SwiftData cô lập. Chúng không thay thế kiểm tra lưu bền trên cùng Simulator sau khi app bị đóng.\n\n```swift\nimport SwiftData\nimport Testing\n@testable import StudyJournal\n\nstruct StudyJournalTests {\n    @Test\n    func validatesDraft() {\n        #expect(StudyDraft(title: \"  Ôn Swift \", minutesText: \" 25 \")?.title == \"Ôn Swift\")\n        #expect(StudyDraft(title: \"Ôn Swift\", minutesText: \"1\")?.minutes == 1)\n        #expect(StudyDraft(title: \"Ôn Swift\", minutesText: \"240\")?.minutes == 240)\n        #expect(StudyDraft(title: \" \", minutesText: \"25\") == nil)\n        for input in [\"\", \"0\", \"241\", \"-2\", \"2.5\", \"99999999999999999999999\"] {\n            #expect(StudyDraft(title: \"Ôn Swift\", minutesText: input) == nil)\n        }\n    }\n\n    @Test\n    func appliesFilters() {\n        #expect(StudyFilter.all.includes(isDone: false))\n        #expect(StudyFilter.all.includes(isDone: true))\n        #expect(StudyFilter.open.includes(isDone: false))\n        #expect(!StudyFilter.open.includes(isDone: true))\n        #expect(StudyFilter.completed.includes(isDone: true))\n        #expect(!StudyFilter.completed.includes(isDone: false))\n    }\n\n    @MainActor @Test\n    func writesReadsTogglesAndDeletes() throws {\n        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)\n        let container = try ModelContainer(for: StudyEntry.self, configurations: configuration)\n        let writer = ModelContext(container)\n        writer.autosaveEnabled = false\n        let draft = try #require(StudyDraft(title: \"Ôn SwiftData\", minutesText: \"30\"))\n        try StudyStore.add(draft, in: writer)\n\n        let reader = ModelContext(container)\n        let saved = try #require(reader.fetch(FetchDescriptor<StudyEntry>()).first)\n        #expect(saved.title == \"Ôn SwiftData\")\n        #expect(saved.minutes == 30)\n        #expect(!saved.isDone)\n\n        try StudyStore.toggle(saved, in: reader)\n        let newReader = ModelContext(container)\n        let toggled = try #require(newReader.fetch(FetchDescriptor<StudyEntry>()).first)\n        #expect(toggled.isDone)\n\n        try StudyStore.delete(toggled, in: newReader)\n        let remaining = try ModelContext(container).fetch(FetchDescriptor<StudyEntry>())\n        #expect(remaining.isEmpty)\n    }\n}\n```\n\n```sh\nxcodebuild -scheme StudyJournal -destination 'platform=iOS Simulator,name=TEN_SIMULATOR' test\n```\n\nThay TEN_SIMULATOR bằng tên thực tế. Nếu nhiều runtime có cùng tên, chỉ định UDID. Chạy UI test của chương 7 nếu đã tạo target. Đối chiếu trên iPhone và ít nhất một cửa sổ iPad nếu phạm vi bài nộp có hỗ trợ.\n\n## Rubric 100 điểm\n\nDùng bảng dưới đây để nghiệm thu đồ án. Chạy mỗi kịch bản ít nhất một lần từ một bản cài mới và ghi lại các điểm chưa đạt.\n\n| Hạng mục | Điểm | Bằng chứng |\n| --- | ---: | --- |\n| Nghiệp vụ | 30 | Kiểm lỗi nhập, thêm, toggle, lọc và xóa có xác nhận. |\n| Dữ liệu | 25 | Giữ dữ liệu qua lần mở lại, ghi lỗi có phản hồi. |\n| UI và trợ năng | 15 | Chữ lớn, nhãn rõ, điều khiển truy cập được khi dùng bàn phím. |\n| Chất lượng mã | 15 | Phân tách quy tắc, store và view, dùng actor và context đúng phạm vi. |\n| Kiểm thử và bàn giao | 15 | Test chạy, build Simulator hoặc archive phù hợp, hướng dẫn tái tạo. |\n\n### Bài nộp\n\nNộp mã nguồn, bản build phù hợp của bạn, kết quả test và môi trường đã thử. Trình bày đường đi của thao tác bấm Lưu từ SwiftUI qua StudyDraft đến SwiftData. Minh chứng quan trọng nhất đối với lưu bền là tạo bản ghi, đóng ứng dụng, mở lại và đối chiếu nó với dữ liệu trước khi đóng.\n\n### Bài mở rộng\n\nNâng cấp store có deadline, thêm bộ lọc theo ngày, thử schema migration trên dữ liệu phiên bản cũ. Khi muốn đồng bộ đa thiết bị, thiết kế nhận diện, xung đột và kiểm thử tài khoản trước khi đưa vào sản phẩm.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Test in-memory của đồ án xác minh được phần nào?",
+          "options": [
+            "Thêm, đọc, toggle và xóa qua SwiftData trong kho thử",
+            "Phát hành App Store chính thức",
+            "Mọi migration trên dữ liệu cũ",
+            "Ứng dụng đã chạy trên mọi iPhone"
+          ],
+          "answerIndex": 0,
+          "explanation": "Store thử xác nhận hành vi dữ liệu với vòng đời cô lập."
+        },
+        {
+          "id": "q2",
+          "question": "Minh chứng tốt để kiểm lưu bền là gì?",
+          "options": [
+            "Lưu, đóng, mở lại và đối chiếu bản ghi",
+            "Chỉ nhìn chữ sau một lần vừa lưu",
+            "Chỉ xem icon",
+            "Chỉ chạy formatter"
+          ],
+          "answerIndex": 0,
+          "explanation": "Kiểm sau khi tiến trình khởi động lại chứng minh dữ liệu đã được ghi."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Rubric giúp làm gì?",
+          "back": "Đối chiếu bài nộp với hành vi và bằng chứng cần trước khi bàn giao."
+        },
+        {
+          "id": "fc2",
+          "front": "Tạo schema mới rồi test cài mới có đủ để kiểm migration?",
+          "back": "Không, còn cần mở store cũ đại diện và xác minh dữ liệu."
+        }
+      ]
+    }
+  ]
+}

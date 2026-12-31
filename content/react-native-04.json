@@ -1,0 +1,148 @@
+{
+  "packId": "react-native-04",
+  "course": {
+    "id": "react-native",
+    "title": "React Native thực chiến với Community CLI và TypeScript",
+    "chapter": 4
+  },
+  "subject": "React Native",
+  "title": "Chương 4 · Điều hướng và kiến trúc ứng dụng",
+  "description": "Tạo Native Stack, truyền route có kiểu và tách repository khỏi giao diện.",
+  "lessons": [
+    {
+      "id": "react-native-04-l01",
+      "title": "React Navigation Native Stack với Community CLI",
+      "summary": "Cài navigation, tích hợp native và chạy luồng danh sách → chi tiết.",
+      "minutes": 60,
+      "bodyMarkdown": "## Cài bốn gói tương thích với nhau\n\n```sh\nnpm install @react-navigation/native@7 @react-navigation/native-stack@7 react-native-screens react-native-safe-area-context\n```\n\nĐối chiếu phiên bản react-native-screens với React Native và kiến trúc của app. Với project CocoaPods, cài Pods lại từ ios và build lại. Trên Android dùng hướng dẫn version đang cài để cấu hình khôi phục fragment. Hướng dẫn React Navigation 7 hiện hành dùng RNScreensFragmentFactory trước `super.onCreate` trong MainActivity. Nếu tài liệu của phiên bản yêu cầu thay đổi predictive back, áp dụng vào application/activity tương ứng và kiểm tra nút Back. Không gọi `super.onCreate` hai lần.\n\n```kotlin\nimport android.os.Bundle\nimport com.swmansion.rnscreens.fragment.restoration.RNScreensFragmentFactory\n\n// Ghép vào MainActivity hiện có.\noverride fun onCreate(savedInstanceState: Bundle?) {\n    supportFragmentManager.fragmentFactory = RNScreensFragmentFactory()\n    super.onCreate(savedInstanceState)\n}\n```\n\nĐặt một NavigationContainer ở gốc. Type mô tả tham số của từng route. Màn chi tiết nhận ID ổn định để truy lại model.\n\n```tsx\nimport {NavigationContainer} from '@react-navigation/native';\nimport {createNativeStackNavigator, type NativeStackScreenProps} from '@react-navigation/native-stack';\nimport {Button, Text} from 'react-native';\n\ntype Root = {Home: undefined; Detail: {id: number}};\nconst Stack = createNativeStackNavigator<Root>();\n\nfunction Home({navigation}: NativeStackScreenProps<Root, 'Home'>) {\n  return <Button title=\"Mở phiên 12\" onPress={() => navigation.navigate('Detail', {id: 12})} />;\n}\n\nfunction Detail({route}: NativeStackScreenProps<Root, 'Detail'>) {\n  return <Text>Phiên học {route.params.id}</Text>;\n}\n\nexport default function App() {\n  return (\n    <NavigationContainer>\n      <Stack.Navigator>\n        <Stack.Screen name=\"Home\" component={Home} />\n        <Stack.Screen name=\"Detail\" component={Detail} />\n      </Stack.Navigator>\n    </NavigationContainer>\n  );\n}\n```\n\n### Thực hành\n\nMở Detail và thử Back. Xoay màn rồi chạy lại flow. Sửa tạm kiểu id sang string tại chỗ gọi để thấy compiler báo mismatch. Phục hồi và thử log route params. Thêm màn form và `goBack` sau khi lưu.\n\n[React Navigation 7 Getting Started](https://reactnavigation.org/docs/7.x/getting-started/) · [Native Stack](https://reactnavigation.org/docs/7.x/native-stack-navigator/)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Route Detail nên mang loại dữ liệu nào?",
+          "options": [
+            "ID ổn định",
+            "Toàn bộ store và các callback",
+            "Một native View object",
+            "Một token bí mật"
+          ],
+          "answerIndex": 0,
+          "explanation": "Chỉ truyền dữ liệu gọn, serialize được và tra cứu dữ liệu cần thiết ở màn đích."
+        },
+        {
+          "id": "q2",
+          "question": "Cài react-native-screens rồi chỉ Fast Refresh đủ không?",
+          "options": [
+            "Không, binary native cần build lại",
+            "Có mọi trường hợp",
+            "Chỉ iOS mới cần npm",
+            "Có nếu sửa theme"
+          ],
+          "answerIndex": 0,
+          "explanation": "Native module cần được liên kết và biên dịch vào ứng dụng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Param list dùng làm gì?",
+          "back": "Ràng buộc tên route và kiểu tham số tại lúc kiểm kiểu."
+        },
+        {
+          "id": "fc2",
+          "front": "Khi thêm màn hình, Native Stack giữ gì?",
+          "back": "Một stack màn hình để chuyển tiếp và quay lại theo quy tắc navigation."
+        }
+      ]
+    },
+    {
+      "id": "react-native-04-l02",
+      "title": "Params, deep link và vòng đời focus",
+      "summary": "Phân biệt input từ URL với kiểu biên dịch và xử lý màn không còn focus.",
+      "minutes": 50,
+      "bodyMarkdown": "## Deep link là dữ liệu từ bên ngoài\n\nTypeScript mô tả route nhưng URL vẫn là text từ bên ngoài. Với React Navigation, cấu hình linking, đồng thời thêm cấu hình native cho scheme/app links/universal links. Parse và xác thực lại trước khi đọc repository. Mã sau minh họa phần cấu hình JavaScript (dùng Root ở bài trước). Không tự giả định route ID hợp lệ.\n\n```ts\nimport type {LinkingOptions} from '@react-navigation/native';\n\nexport const linking: LinkingOptions<Root> = {\n  prefixes: ['studylog://'],\n  config: {\n    screens: {\n      Home: '',\n      Detail: {\n        path: 'sessions/:id',\n        parse: {id: raw => /^\\d+$/.test(raw) ? Number(raw) : NaN},\n      },\n    },\n  },\n};\n\nexport function validSessionId(id: unknown): id is number {\n  return typeof id === 'number' && Number.isSafeInteger(id) && id > 0;\n}\n```\n\nTruyền `linking` vào NavigationContainer. Route phải hiển thị lỗi khi ID sai hoặc đã bị xóa. Trên Android đăng ký intent filter phù hợp. Trên iOS đăng ký URL type hoặc ứng dụng hỗ trợ Universal Links theo tài liệu. Màn đi xuống dưới stack có thể còn mounted, nên useEffect với [] không phản ánh mọi lần focus. Dùng useFocusEffect/cleanup cho nguồn chỉ cần khi màn đang nhìn thấy.\n\n### Thực hành\n\nThử ID hợp lệ và ID chữ, deep link vào một mục đã xóa. Trên Android dùng lệnh dưới với một emulator của bạn sau khi thêm scheme. Kiểm tra Back vẫn có hành vi phù hợp.\n\n```sh\nadb shell am start -a android.intent.action.VIEW -d 'studylog://sessions/12'\n```\n\nTrên iOS Simulator có thể dùng `xcrun simctl openurl booted 'studylog://sessions/12'`. Chỉ dùng scheme đã cấu hình. Ghi lại trường hợp khởi động lạnh và mở khi app đang chạy.\n\n[Configuring links](https://reactnavigation.org/docs/7.x/configuring-links/) · [useFocusEffect](https://reactnavigation.org/docs/7.x/use-focus-effect/)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Deep link truyền ID sai thì nên làm gì?",
+          "options": [
+            "Kiểm tra và hiển thị trạng thái không hợp lệ",
+            "Ép kiểu bằng as rồi đọc DB",
+            "Xóa danh sách",
+            "Bỏ kiểm tra vì có TypeScript"
+          ],
+          "answerIndex": 0,
+          "explanation": "Link là dữ liệu bên ngoài, nên validate lúc chạy."
+        },
+        {
+          "id": "q2",
+          "question": "Màn mất focus có phải chắc chắn đã unmount?",
+          "options": [
+            "Không, màn dưới stack có thể còn mounted",
+            "Có trong mọi navigator",
+            "Có nếu đã build release",
+            "Có khi đổi màu"
+          ],
+          "answerIndex": 0,
+          "explanation": "Lifecycle mount và navigation focus là hai tín hiệu khác nhau."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "prefixes trong cấu hình linking dùng để làm gì?",
+          "back": "Cho biết những prefix URL nào được điều hướng bởi app."
+        },
+        {
+          "id": "fc2",
+          "front": "Khi nào dùng useFocusEffect?",
+          "back": "Khi nguồn cần bật lúc màn có focus và dọn khi màn mất focus."
+        }
+      ]
+    },
+    {
+      "id": "react-native-04-l03",
+      "title": "Context, reducer và repository",
+      "summary": "Hoạch định state theo phạm vi, viết adapter có thể kiểm thử.",
+      "minutes": 55,
+      "bodyMarkdown": "## Chọn phạm vi đủ dùng\n\nState hiển thị nhỏ giữ ở màn. Dữ liệu dùng nhiều màn đưa vào Context hoặc một store phù hợp. Object Context thay đổi sẽ cập nhật người tiêu thụ, nên không dồn tất cả AppState không liên quan vào một context duy nhất. Viết repository có interface nhỏ và để UI nhận model đã được kiểm tra.\n\n```ts\ntype Session = {id: number; title: string; done: boolean};\n\ntype Action =\n  | {type: 'replace'; sessions: Session[]}\n  | {type: 'toggle'; id: number};\n\nexport function sessionReducer(sessions: Session[], action: Action): Session[] {\n  switch (action.type) {\n    case 'replace':\n      return action.sessions;\n    case 'toggle':\n      return sessions.map(item =>\n        item.id === action.id ? {...item, done: !item.done} : item,\n      );\n  }\n}\n\nexport interface SessionRepository {\n  load(): Promise<Session[]>;\n  save(items: Session[]): Promise<void>;\n}\n```\n\nReducer giữ thuần. Không gọi save trong reducer, updater hoặc render. Tác vụ ghi là lời gọi tường minh của controller/hook. Nếu hai người dùng trong app có dữ liệu riêng, phạm vi store phải rõ. Đồ án dùng một snapshot và một luồng ghi ở gốc. Khi dữ liệu mạng lớn, cân nhắc một thư viện cache server-state theo nhu cầu của project. Không đồng bộ thủ công nhiều bộ nhớ cache vô ích.\n\n### Thực hành\n\nTạo adapter in-memory trả 2 việc. Dùng reducer để toggle việc thứ nhất và kiểm tra object ban đầu giữ nguyên. Sau đó đổi repo cho ném lỗi save, mô tả dữ liệu nào hiển thị, lỗi nào báo và cách thử lại. Thiết kế một nguồn snapshot để hai màn nhận cùng dữ liệu.\n\n[Scaling up with reducer and context](https://react.dev/learn/scaling-up-with-reducer-and-context)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Reducer có nên gọi ghi AsyncStorage trực tiếp không?",
+          "options": [
+            "Không, reducer cần thuần",
+            "Có mọi lần gọi",
+            "Chỉ trên iOS",
+            "Có khi filter"
+          ],
+          "answerIndex": 0,
+          "explanation": "Tác dụng phụ nên nằm trong nơi điều phối thao tác, dễ kiểm thử và retry."
+        },
+        {
+          "id": "q2",
+          "question": "Lợi ích khi UI dựa trên interface repository?",
+          "options": [
+            "Thay kho thật bằng fake khi test",
+            "Buộc UI có chi tiết SQL",
+            "Tạo thêm dữ liệu trùng",
+            "Phụ thuộc từng version Android"
+          ],
+          "answerIndex": 0,
+          "explanation": "Interface tách giao diện khỏi cơ chế lưu cụ thể."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Context hợp để chia sẻ dữ liệu nào?",
+          "back": "Dữ liệu cùng phạm vi cần bởi nhiều màn hoặc component."
+        },
+        {
+          "id": "fc2",
+          "front": "Reducer trả gì?",
+          "back": "State mới mô tả kết quả của một action, không thực hiện I/O."
+        }
+      ]
+    }
+  ]
+}

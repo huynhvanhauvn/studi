@@ -1,0 +1,38 @@
+{
+  "name": "studi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
+  "scripts": {
+    "dev": "npm run build:ota && npm run build:labs && vite",
+    "build:ota": "node scripts/build-ota.mjs",
+    "build:labs": "node scripts/build-labs.mjs",
+    "build": "npm run build:labs && tsc --noEmit && vite build && node scripts/build-sw.mjs",
+    "preview": "vite preview",
+    "author": "node scripts/author.mjs",
+    "mcp": "node scripts/mcp.mjs",
+    "mcp:http": "node scripts/mcp.mjs --http",
+    "test:mcp": "node --test scripts/mcp.test.mjs",
+    "deploy": "sh scripts/deploy-pages.sh"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "5.3.1",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "highlight.js": "11.11.1",
+    "idb": "7.1.1",
+    "lucide-react": "1.23.0",
+    "markdown-it": "14.1.1",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3",
+    "vite": "8.1.3"
+  }
+}

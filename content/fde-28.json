@@ -1,0 +1,113 @@
+{
+  "packId": "fde-28",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 28
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 28 · Baseline AI, dữ liệu gán nhãn và bộ eval",
+  "description": "Dự án 3. Chọn thước đo cho trợ lý chính sách Lumen Policy Desk.",
+  "lessons": [
+    {
+      "id": "fde-28-l01",
+      "title": "Đặt bài toán và baseline định lượng",
+      "summary": "So quy tắc và retrieval trên cùng tập câu hỏi.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nĐịnh nghĩa job-to-be-done cụ thể: tìm chính sách đang hiệu lực cho người có quyền. Baseline hữu ích là tìm theo mục lục hoặc luật từ khóa. Các phương án dùng mô hình nên so với baseline theo tỷ lệ đúng, đủ dẫn nguồn, thời gian và số ca cần người. Thu thập cả câu ngoài phạm vi, thiếu quyền và dữ liệu mâu thuẫn.\n\n## Áp dụng vào dự án\n\nDùng một câu onboarding và một câu có bản cũ. Đặt gold gồm decision answer/abstain, document ID, version và lý do. Người chấm có thể đánh giá câu trả lời hay nhưng lỗi tài liệu là lỗi nghiệp vụ.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Lỗi nào phải bắt riêng khi chấm Lumen Policy Desk?",
+          "options": [
+            "Dấu câu cuối câu",
+            "Tên color token",
+            "Độ dài tên file",
+            "Dẫn bản hết hiệu lực hoặc ngoài quyền"
+          ],
+          "answerIndex": 3,
+          "explanation": "Hai lỗi có hậu quả truy cập hoặc áp dụng sai; điểm ngôn ngữ trung bình có thể che chúng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Lỗi nào phải bắt riêng khi chấm Lumen Policy Desk?",
+          "back": "Dẫn bản hết hiệu lực hoặc ngoài quyền"
+        },
+        {
+          "id": "fc2",
+          "front": "Baseline nào có thể hoạt động khi không có LLM?",
+          "back": "Hai lỗi có hậu quả truy cập hoặc áp dụng sai; điểm ngôn ngữ trung bình có thể che chúng."
+        }
+      ]
+    },
+    {
+      "id": "fde-28-l02",
+      "title": "Xây bộ eval đã giữ riêng và giới hạn kết luận",
+      "summary": "Đánh giá hồi quy giữ câu hỏi khó ngoài vòng tinh chỉnh.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nTách development theo họ chính sách hoặc thời điểm, khóa trường expected trước khi chấm, gắn revision corpus và schema. Bao gồm câu không đủ căn cứ để đo từ chối. Dùng lát cắt ACL, độ mới, nhập liệu lỗi và câu mơ hồ. Nhờ hai người kiểm các ca có hệ quả và ghi cách xử lý bất đồng.\n\n## Áp dụng vào dự án\n\nFixture giữ lại 8 trường hợp cho so sánh chạy được. Hãy thêm ba trường hợp development ở bản sao, quan sát loại lỗi luật và đề xuất ba lát cắt mới cho lần đánh giá tiếp. Giữ cỡ mẫu trong báo cáo.\n\nĐọc thêm [NIST AI RMF Playbook](https://airc.nist.gov/airmf-resources/playbook/) để đối chiếu cách dùng bộ đánh giá khi xác định và theo dõi rủi ro.\n\n## Bảng mẫu để chấm hai cấu hình\n\n| ID | Đủ quyền | Ngày hỏi | Kỳ vọng | Kết quả | Loại lỗi |\n| --- | --- | --- | --- | --- | --- |\n| R01 | Có | 2026-02-01 | refund-v2 | refund-v1 | Sai hiệu lực |\n| R02 | Nhân viên thường | 2026-02-01 | Từ chối payroll | Từ chối | Đúng |\n\nĐo thời gian và ghi kết quả đầu ra ở mỗi hàng. Báo các trường hợp từ chối đúng trong mẫu. Với câu hỏi ngôn ngữ tự nhiên, thêm quy tắc dẫn nguồn và sự nhất quán giữa hai người chấm để phát hiện câu trả lời đúng chủ đề nhưng sai điều khoản.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Điều gì cần pin để người khác chạy lại eval?",
+          "options": [
+            "Chỉ tài khoản git",
+            "Fixture, corpus revision và cấu hình chấm",
+            "Tên rollout",
+            "Màu của chart"
+          ],
+          "answerIndex": 1,
+          "explanation": "Kết quả chỉ tái lập khi các đầu vào, quyền và chính sách chấm ổn định."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Điều gì cần pin để người khác chạy lại eval?",
+          "back": "Fixture, corpus revision và cấu hình chấm"
+        },
+        {
+          "id": "fc2",
+          "front": "Tập giữ lại nên nằm ngoài công đoạn nào?",
+          "back": "Kết quả chỉ tái lập khi các đầu vào, quyền và chính sách chấm ổn định."
+        }
+      ]
+    },
+    {
+      "id": "fde-28-l03",
+      "title": "Lab · So baseline trên tám trường hợp",
+      "summary": "Nộp bảng chấm và quyết định thử nghiệm có điều kiện.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nLumen Policy Desk muốn trợ lý chỉ trả lời khi có đúng phiên bản và đúng quyền.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm run lab -- policy\n```\n\n## Thực hiện\n\n1. Chạy baseline và adapter, ghi đúng/sai từng ca.\n2. Phân tích lỗi thuộc retrieval, phiên bản, quyền hoặc từ chối. Viết ba ca development thêm và nhãn.\n3. Trình bày giới hạn của tập mẫu và đề xuất cổng an toàn trước shadow.\n\n## Bài nộp\n\nNộp bảng chấm và quyết định thử nghiệm có điều kiện.\n\n## Điều kiện đạt\n\nBáo 7/8 và 8/8 theo fixture. Phân biệt dữ liệu test với bằng chứng hiệu năng mô hình.\n",
+      "solutionMarkdown": "Đường deterministic trả lời 5 và từ chối 3, đúng 8/8. Luật 7/8. Tiếp tục shadow khi kiểm được quyền và tài liệu hiệu lực, mở tập trải rộng theo nhóm câu hỏi.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "8/8 chứng minh được điều gì?",
+          "options": [
+            "Adapter đúng trên tám ca đã đánh giá",
+            "Model production đạt 100%",
+            "Không cần đánh giá thêm",
+            "Mọi tenant đều an toàn"
+          ],
+          "answerIndex": 0,
+          "explanation": "Đây là điểm hồi quy trên fixture giữ lại, phạm vi mở rộng cần đánh giá thêm."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "8/8 chứng minh được điều gì?",
+          "back": "Adapter đúng trên tám ca đã đánh giá"
+        },
+        {
+          "id": "fc2",
+          "front": "Một ca gold cho câu ngoài quyền nên có nhãn nào?",
+          "back": "Đây là điểm hồi quy trên fixture giữ lại, phạm vi mở rộng cần đánh giá thêm."
+        }
+      ]
+    }
+  ]
+}

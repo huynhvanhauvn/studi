@@ -1,0 +1,262 @@
+{
+  "packId": "english-05",
+  "course": {
+    "id": "english-communication",
+    "title": "Tiếng Anh giao tiếp A1–A2",
+    "chapter": 5
+  },
+  "subject": "Tiếng Anh",
+  "title": "Chương 5 · Kết nối và trao đổi lịch sự",
+  "description": "Mời bạn gặp mặt, so sánh lựa chọn và viết tin nhắn yêu cầu hỗ trợ.",
+  "lessons": [
+    {
+      "id": "english-05-l01",
+      "title": "Lời mời và tin nhắn xác nhận",
+      "summary": "Mời, nhận lời hoặc từ chối lịch sự rồi chốt lại thông tin.",
+      "minutes": 25,
+      "bodyMarkdown": "## Mục tiêu\n\nViết một lời mời ngắn có hoạt động, thời gian và địa điểm. Nếu không đi được, đưa ra lựa chọn khác khi muốn tiếp tục hẹn.\n\n| Mục đích | Câu mẫu |\n| --- | --- |\n| Mời | Would you like to join us for lunch? |\n| Nhận lời | I'd love to. What time? |\n| Từ chối lịch sự | Thanks for asking, but I can't make it. |\n| Đề xuất khác | How about Friday instead? |\n\nSau **Would you like to** là động từ nguyên mẫu. Với **How about**, dùng một danh từ/cụm thời gian hoặc **-ing**: *How about Saturday?* / *How about meeting near the park?* **Can't make it** trong ngữ cảnh này nghĩa là không đến được, không phải không làm được một vật.\n\n### Thực hành\n\nNghe để biết lịch đầu tiên thay thành ngày nào. Đọc lời mời mẫu *Would you like to join us for lunch on Friday at noon?* và khoanh hoạt động, ngày, giờ. Viết hai phiên bản trả lời: một nhận lời và hỏi địa điểm, một từ chối rồi đề xuất giờ khác. Nói thành cặp hội thoại sáu lượt.\n\n**Mẫu cuối** *Saturday at noon works for me. Let's meet outside the café. See you there!*\n",
+      "listening": {
+        "audioFile": "english-05-l01.mp3",
+        "lines": [
+          {
+            "speaker": "Maya",
+            "text": "Would you like to join us for lunch on Friday at noon?"
+          },
+          {
+            "speaker": "Leo",
+            "text": "Thanks for asking, but I can’t make it on Friday. How about Saturday instead?"
+          },
+          {
+            "speaker": "Maya",
+            "text": "Saturday at noon works for me. The same café?"
+          },
+          {
+            "speaker": "Leo",
+            "text": "Yes. See you there."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Họ chốt ăn trưa vào ngày nào?",
+          "options": [
+            "Friday",
+            "Saturday",
+            "Sunday",
+            "Thursday"
+          ],
+          "answerIndex": 1,
+          "explanation": "Họ chuyển từ thứ Sáu sang thứ Bảy."
+        },
+        {
+          "id": "q2",
+          "question": "Câu nào là một lời mời?",
+          "options": [
+            "Would you like to join us?",
+            "I don’t know the word.",
+            "This desk is larger.",
+            "Which platform is it?"
+          ],
+          "answerIndex": 0,
+          "explanation": "Would you like to…? mời người đối diện tham gia hoạt động."
+        },
+        {
+          "id": "q3",
+          "question": "Chọn câu đề xuất đúng.",
+          "options": [
+            "How about to meeting?",
+            "How about meet later?",
+            "How about meeting later?",
+            "How meeting about later?"
+          ],
+          "answerIndex": 2,
+          "explanation": "Khi theo sau How about là động từ, dùng dạng -ing trong mẫu này."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "I’d love to. (trong lời mời)",
+          "back": "Mình rất muốn / mình nhận lời."
+        },
+        {
+          "id": "fc2",
+          "front": "I can't make it.",
+          "back": "Mình không đến được."
+        },
+        {
+          "id": "fc3",
+          "front": "Would you like to join us?",
+          "back": "Bạn có muốn tham gia cùng chúng mình không?"
+        }
+      ]
+    },
+    {
+      "id": "english-05-l02",
+      "title": "So sánh hai lựa chọn và nêu lý do",
+      "summary": "Nêu ưu tiên, dùng so sánh hơn và because để giải thích.",
+      "minutes": 24,
+      "bodyMarkdown": "## Mục tiêu\n\nSo sánh hai địa điểm hoặc phương án bằng ít nhất hai đặc điểm. Dùng một lý do để người nghe hiểu vì sao bạn chọn phương án đó.\n\n| Tính từ | Mẫu thường gặp |\n| --- | --- |\n| cheap | cheaper than |\n| quiet | quieter than |\n| convenient | more convenient than |\n| good | better than |\n\nNhiều tính từ ngắn thêm **-er**; nhiều tính từ dài dùng **more**. Có ngoại lệ và một số từ cho phép cả hai, nên học theo cụm thường dùng. Không ghép cả hai dấu hiệu ở ví dụ cơ bản: dùng *cheaper*, tránh *more cheaper*. **I prefer A to B** cho biết sở thích giữa hai lựa chọn.\n\n### Thực hành\n\n1. Nghe và ghi phương án rẻ hơn, phương án yên tĩnh hơn và phương án được chọn.\n2. Đọc bảng giả định: *Bus $3, 40 minutes. Train $5, 20 minutes.* Viết hai câu so sánh giá và thời gian.\n3. Nói lựa chọn của bạn với **I prefer… because…**. Thử cùng dữ liệu nhưng đổi yêu cầu sang ngân sách tối đa 4 đô la.\n4. Viết 40–60 từ đánh giá hai quán cà phê hoặc hai nơi học. Nêu cả điểm bất lợi của nơi mình chọn.\n\n**Mẫu** *The bus is cheaper than the train, but the train is faster. I prefer the train because I'm in a hurry.*\n",
+      "listening": {
+        "audioFile": "english-05-l02.mp3",
+        "lines": [
+          {
+            "speaker": "Maya",
+            "text": "The café near the station is cheaper than the one in the park."
+          },
+          {
+            "speaker": "Leo",
+            "text": "True, but the café in the park is quieter."
+          },
+          {
+            "speaker": "Maya",
+            "text": "I prefer the one in the park because we need to study."
+          },
+          {
+            "speaker": "Leo",
+            "text": "Good idea. Let’s go there."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Họ chọn quán nào?",
+          "options": [
+            "The café near the station",
+            "The café in the park",
+            "A restaurant",
+            "Neither café"
+          ],
+          "answerIndex": 1,
+          "explanation": "Họ chọn quán trong công viên vì yên tĩnh hơn để học."
+        },
+        {
+          "id": "q2",
+          "question": "Dạng so sánh đúng của cheap trong câu này?",
+          "options": [
+            "more cheaper",
+            "cheap than",
+            "cheaper than",
+            "cheapest than"
+          ],
+          "answerIndex": 2,
+          "explanation": "Dùng cheaper than khi so sánh hai giá."
+        },
+        {
+          "id": "q3",
+          "question": "Câu nào nêu lý do?",
+          "options": [
+            "The bus is blue.",
+            "I prefer the train because it is faster.",
+            "Is today Tuesday?",
+            "The train leaves at noon."
+          ],
+          "answerIndex": 1,
+          "explanation": "Because nối ưu tiên với lý do."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "quieter than",
+          "back": "yên tĩnh hơn"
+        },
+        {
+          "id": "fc2",
+          "front": "I prefer A to B.",
+          "back": "Tôi thích A hơn B."
+        },
+        {
+          "id": "fc3",
+          "front": "better than",
+          "back": "tốt hơn"
+        }
+      ]
+    },
+    {
+      "id": "english-05-l03",
+      "title": "Nhắn tin và yêu cầu hỗ trợ",
+      "summary": "Viết yêu cầu nêu việc cần giúp, bối cảnh và mốc phản hồi.",
+      "minutes": 27,
+      "bodyMarkdown": "## Mục tiêu\n\nViết tin nhắn hoặc email ngắn để người nhận biết ngay bạn muốn họ làm gì. Trình tự hữu ích: **chào → bối cảnh → yêu cầu → thời hạn (nếu có) → cảm ơn**.\n\n| Ý | Mẫu |\n| --- | --- |\n| Hỏi lịch sự | Could you send me the link? |\n| Nêu vấn đề | I can't open the file. |\n| Hỏi hạn | Could you reply by Friday? |\n| Xác nhận đã nhận | Thanks, I've got it. |\n\n**By Friday** nghĩa là chậm nhất vào thứ Sáu. **On Friday** nói việc xảy ra vào thứ Sáu. Trong tin nhắn ngắn, ưu tiên câu cụ thể: *Could you send me the new link by noon?* Khi gọi điện, xác nhận địa chỉ hoặc giờ bằng cách nhắc lại.\n\n### Thực hành\n\nNghe và ghi vấn đề, yêu cầu và hạn trả lời. Sau đó viết email 45–65 từ xin file mới vì bản hiện tại không mở. Thêm dòng tiêu đề như *New link for the class notes*. Đọc thành tiếng, giữ ngữ điệu lịch sự và rõ ở câu yêu cầu.\n\n**Mẫu** *Hi Alex, I can't open the class notes. Could you send me a new link by noon tomorrow? Thanks for your help. — Linh*\n",
+      "listening": {
+        "audioFile": "english-05-l03.mp3",
+        "lines": [
+          {
+            "speaker": "Maya",
+            "text": "Hi Leo. I can’t open the class notes. Could you send me a new link by noon tomorrow?"
+          },
+          {
+            "speaker": "Leo",
+            "text": "Sure. I’ll send it this afternoon."
+          },
+          {
+            "speaker": "Maya",
+            "text": "Thanks. Could you send it to my school email?"
+          },
+          {
+            "speaker": "Leo",
+            "text": "Of course. I’ll send it there."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Maya cần link mới chậm nhất khi nào?",
+          "options": [
+            "This evening",
+            "By noon tomorrow",
+            "On Friday evening",
+            "Next week"
+          ],
+          "answerIndex": 1,
+          "explanation": "By noon tomorrow chỉ hạn chót là trưa ngày mai."
+        },
+        {
+          "id": "q2",
+          "question": "Câu nào là yêu cầu rõ và lịch sự?",
+          "options": [
+            "Link.",
+            "Could you send me the new link, please?",
+            "I new link want you.",
+            "Send new link maybe."
+          ],
+          "answerIndex": 1,
+          "explanation": "Câu này nêu hành động cụ thể bằng Could you… please?"
+        },
+        {
+          "id": "q3",
+          "question": "“By Friday” trong yêu cầu nghĩa là gì?",
+          "options": [
+            "Chậm nhất thứ Sáu",
+            "Sau thứ Sáu",
+            "Ngày mai bất kỳ",
+            "Chỉ đúng lúc nửa đêm"
+          ],
+          "answerIndex": 0,
+          "explanation": "By đặt mốc hoàn thành muộn nhất."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Could you send me the link?",
+          "back": "Bạn gửi giúp tôi đường dẫn được không?"
+        },
+        {
+          "id": "fc2",
+          "front": "by noon tomorrow",
+          "back": "chậm nhất vào trưa ngày mai"
+        },
+        {
+          "id": "fc3",
+          "front": "I can't open the file.",
+          "back": "Tôi không mở được tệp."
+        }
+      ]
+    }
+  ]
+}

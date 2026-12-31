@@ -1,0 +1,250 @@
+{
+  "packId": "english-07",
+  "course": {
+    "id": "english-communication",
+    "title": "Tiếng Anh giao tiếp A1–A2",
+    "chapter": 7
+  },
+  "subject": "Tiếng Anh",
+  "title": "Chương 7 · Tiếng Anh dùng trong công nghệ",
+  "description": "Đọc hướng dẫn ngắn, cập nhật công việc và mô tả lỗi bằng tiếng Anh đơn giản.",
+  "lessons": [
+    {
+      "id": "english-07-l01",
+      "title": "Đọc hướng dẫn cài đặt và chạy thử",
+      "summary": "Tìm động từ thao tác, điều kiện phải có và kết quả mong đợi.",
+      "minutes": 27,
+      "bodyMarkdown": "## Mục tiêu\n\nĐọc một hướng dẫn ngắn và xác định **làm gì trước, ở đâu, và làm gì nếu có lỗi**. Các hướng dẫn kỹ thuật hay bắt đầu bằng động từ nguyên mẫu: **open**, **install**, **run**, **check**.\n\n| Cụm | Ý nghĩa |\n| --- | --- |\n| Open the project folder. | Mở thư mục dự án. |\n| Install the dependencies. | Cài các phụ thuộc. |\n| Run the app locally. | Chạy ứng dụng trên máy. |\n| If you see an error, read the first message. | Nếu thấy lỗi, đọc thông báo đầu tiên. |\n\n**Before** và **after** quyết định thứ tự. *Check the Node version before you install the packages* nghĩa là kiểm tra trước khi cài. Đừng đoán thao tác chỉ từ một từ quen. Đọc cả câu, đặc biệt với **don't**, **only**, **before** và **unless**.\n\n### Thực hành\n\n- Nghe hướng dẫn và ghi ba bước theo thứ tự. Đánh dấu việc cần làm nếu app chưa mở.\n- Đọc đoạn: *Before you run the app, open the project folder and check the setup guide. If a package is missing, install it first.* Viết lại dưới dạng checklist.\n- Nói hướng dẫn cho một bạn mới học trong 40–60 giây. Dùng *first*, *next* và một câu *if…*.\n- Viết một block 4–5 dòng cho README của bài tập. Dùng lệnh thật chỉ khi bạn đã biết công cụ và môi trường đúng; đề bài ngôn ngữ không đòi chạy lệnh mới.\n",
+      "listening": {
+        "audioFile": "english-07-l01.mp3",
+        "lines": [
+          {
+            "speaker": "Trainer",
+            "text": "First, open the project folder. Next, check the Node version. Then install the packages and run the app. If the app does not open, read the first error message."
+          },
+          {
+            "speaker": "Learner",
+            "text": "So I check the Node version before I install the packages?"
+          },
+          {
+            "speaker": "Trainer",
+            "text": "Exactly."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Cần làm gì trước khi cài package?",
+          "options": [
+            "Publish the app",
+            "Delete the project",
+            "Check the Node version",
+            "Open the camera"
+          ],
+          "answerIndex": 2,
+          "explanation": "Trainer nói kiểm phiên bản Node trước bước cài."
+        },
+        {
+          "id": "q2",
+          "question": "“Run the app locally” nghĩa gần nhất?",
+          "options": [
+            "Đưa app lên store",
+            "Chạy ứng dụng trên máy",
+            "Đổi tên công ty",
+            "Thay hệ điều hành"
+          ],
+          "answerIndex": 1,
+          "explanation": "Locally chỉ môi trường cục bộ trong ngữ cảnh này."
+        },
+        {
+          "id": "q3",
+          "question": "Từ nào mở một điều kiện?",
+          "options": [
+            "If",
+            "First",
+            "Locally",
+            "Folder"
+          ],
+          "answerIndex": 0,
+          "explanation": "If dẫn vào điều kiện xảy ra trước khi áp dụng bước sau."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "dependency",
+          "back": "phụ thuộc của dự án"
+        },
+        {
+          "id": "fc2",
+          "front": "check the version",
+          "back": "kiểm tra phiên bản"
+        },
+        {
+          "id": "fc3",
+          "front": "the first error message",
+          "back": "thông báo lỗi đầu tiên"
+        }
+      ]
+    },
+    {
+      "id": "english-07-l02",
+      "title": "Cập nhật công việc bằng ba câu",
+      "summary": "Nói việc đã xong, việc sắp làm và điều đang cản trở.",
+      "minutes": 26,
+      "bodyMarkdown": "## Mục tiêu\n\nGửi cập nhật ngắn cho bạn cùng nhóm. Mẫu **Yesterday / Today / I need help with…** giúp tách việc xong, việc sắp làm và hỗ trợ cần. Không cần thuật ngữ khó khi một câu ngắn đã đủ ý.\n\n| Phần | Ví dụ |\n| --- | --- |\n| Việc đã làm | Yesterday, I tested the login screen. |\n| Việc hôm nay | Today, I'm going to fix the error message. |\n| Việc cần giúp | I need help with the Android build. |\n| Nếu đang chờ | I'm waiting for a test device. |\n\nSau **help with** dùng danh từ hoặc dạng -ing: *help with testing*. Nếu đang làm dở, *I'm working on…* mô tả việc hiện tại. Thêm một câu hỏi cụ thể như *Could you check the build log with me?* khi cần người khác hành động.\n\n### Thực hành\n\nNghe và ghi ba mục **done / next / help**. Đổi vai, kể một cập nhật 30–45 giây cho bài Flutter, Android, iOS hoặc React Native ở Studi. Viết lại thành 3–4 câu cho chat nhóm. Khi đọc lần cuối, kiểm từng việc có động từ cụ thể (tested, wrote, fixed, check).\n\n**Mẫu** *Yesterday, I added a form. Today, I'm going to test it on an emulator. I need help with one error.*\n",
+      "listening": {
+        "audioFile": "english-07-l02.mp3",
+        "lines": [
+          {
+            "speaker": "Maya",
+            "text": "Yesterday, I tested the login screen. Today, I’m going to fix the error message. I need help with the Android build."
+          },
+          {
+            "speaker": "Leo",
+            "text": "Could you send me the first error message?"
+          },
+          {
+            "speaker": "Maya",
+            "text": "Sure. I’ll send it after this call."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Maya cần hỗ trợ phần nào?",
+          "options": [
+            "The iOS icon",
+            "The Android build",
+            "The design of the login screen",
+            "The team calendar"
+          ],
+          "answerIndex": 1,
+          "explanation": "Cô nói “I need help with the Android build”."
+        },
+        {
+          "id": "q2",
+          "question": "Câu nào nói việc dự định làm hôm nay?",
+          "options": [
+            "I tested it yesterday.",
+            "Today, I’m going to test it.",
+            "I need a test device.",
+            "Could you send me the log?"
+          ],
+          "answerIndex": 1,
+          "explanation": "Be going to nói dự định trong câu này."
+        },
+        {
+          "id": "q3",
+          "question": "Mẫu nào đúng khi nhờ giúp việc kiểm thử?",
+          "options": [
+            "I need help with testing.",
+            "I need help to testing.",
+            "I help with need testing.",
+            "I need with help test."
+          ],
+          "answerIndex": 0,
+          "explanation": "Help with có thể theo sau bằng dạng -ing."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "I’m working on the login screen.",
+          "back": "Tôi đang làm màn hình đăng nhập."
+        },
+        {
+          "id": "fc2",
+          "front": "I need help with…",
+          "back": "Tôi cần hỗ trợ về…"
+        },
+        {
+          "id": "fc3",
+          "front": "I’ll send it after this call.",
+          "back": "Tôi sẽ gửi sau cuộc gọi này."
+        }
+      ]
+    },
+    {
+      "id": "english-07-l03",
+      "title": "Báo lỗi và đề nghị kiểm tra lại",
+      "summary": "Viết lỗi có bối cảnh, bước tái hiện, kỳ vọng và kết quả thực tế.",
+      "minutes": 30,
+      "bodyMarkdown": "## Mục tiêu\n\nViết báo cáo lỗi ngắn bằng tiếng Anh để người khác tái hiện. Sử dụng từ phổ thông và chọn chi tiết chứng minh vấn đề. Tránh gửi thông tin cá nhân hoặc log chứa bí mật.\n\n| Phần | Ví dụ |\n| --- | --- |\n| Tóm tắt | The Save button stays disabled. |\n| Thiết bị | I tested it on an Android emulator. |\n| Các bước | Open Settings. Change the name. Tap outside the field. |\n| Kỳ vọng | The Save button should become active. |\n| Thực tế | The button stays disabled. |\n\nDùng mệnh lệnh cho bước tái hiện, **should** cho kỳ vọng và hiện tại đơn cho lỗi lặp lại. **It happens when…** đưa điều kiện phát sinh. Nếu lỗi đã được sửa, nhắn *Could you check it again on the same device?* và cho biết bản build cần thử.\n\n### Thực hành\n\n1. Nghe lỗi Maya báo, ghi thiết bị, bước cuối và kỳ vọng. So sánh từ *blank* và *disabled* trong ngữ cảnh.\n2. Đọc ví dụ, chuyển báo cáo thành ba bước để bạn học tái hiện.\n3. Nói tóm tắt trong 30 giây mà vẫn đủ điều kiện gây lỗi.\n4. Viết báo cáo 55–80 từ cho lỗi tưởng tượng về bộ lọc hoặc nút gửi. Sau đó tự đóng vai người nhận và kiểm xem có đủ bước để thử không.\n",
+      "listening": {
+        "audioFile": "english-07-l03.mp3",
+        "lines": [
+          {
+            "speaker": "Maya",
+            "text": "On the Android emulator, open the notes screen and tap Save. The app should show a success message, but the screen goes blank."
+          },
+          {
+            "speaker": "Leo",
+            "text": "Does it happen every time?"
+          },
+          {
+            "speaker": "Maya",
+            "text": "Yes, on this build. Could you check it on the same emulator?"
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Kết quả mong đợi sau khi bấm Save là gì?",
+          "options": [
+            "The screen goes blank.",
+            "The app opens the camera.",
+            "The app shows a success message.",
+            "The app closes."
+          ],
+          "answerIndex": 2,
+          "explanation": "Maya dùng should show a success message để mô tả kỳ vọng."
+        },
+        {
+          "id": "q2",
+          "question": "Kết quả thực tế là gì?",
+          "options": [
+            "The screen goes blank.",
+            "A success message appears.",
+            "The button turns green.",
+            "The emulator restarts."
+          ],
+          "answerIndex": 0,
+          "explanation": "“But the screen goes blank” mô tả lỗi xảy ra."
+        },
+        {
+          "id": "q3",
+          "question": "Câu nào phù hợp để nhờ bạn thử lại?",
+          "options": [
+            "Was yesterday?",
+            "Could you check it again on the same device?",
+            "You check can maybe it?",
+            "Does it again could?"
+          ],
+          "answerIndex": 1,
+          "explanation": "Câu nêu hành động và điều kiện kiểm rõ ràng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "steps to reproduce",
+          "back": "các bước tái hiện"
+        },
+        {
+          "id": "fc2",
+          "front": "expected result / actual result",
+          "back": "kết quả mong đợi / kết quả thực tế"
+        },
+        {
+          "id": "fc3",
+          "front": "The screen goes blank.",
+          "back": "Màn hình trở nên trống."
+        }
+      ]
+    }
+  ]
+}

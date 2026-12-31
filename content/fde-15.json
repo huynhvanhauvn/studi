@@ -1,0 +1,113 @@
+{
+  "packId": "fde-15",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 15
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 15 · Feedback sản phẩm, bằng chứng và hồ sơ nghề",
+  "description": "Dự án 1. Biến quan sát tại khách hàng thành thay đổi dùng lại.",
+  "lessons": [
+    {
+      "id": "fde-15-l01",
+      "title": "Từ yêu cầu riêng sang insight sản phẩm",
+      "summary": "Phân biệt triệu chứng, vấn đề và tính năng.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nViết chuỗi quan sát, đối tượng, phạm vi, căn nguyên giả định, dữ liệu kiểm và phương án. So giữa khách hàng một và hai để tìm bất biến. Thay đổi lặp được vào core qua RFC, khác biệt nghiệp vụ giữ ở cấu hình có schema, yêu cầu tạm có chủ sở hữu và ngày xem lại.\n\n## Áp dụng vào dự án\n\nOrbit và Lumen có mapping queue khác nhau. Logic version, idempotency và audit giống nhau. Đề xuất cấu hình mapping có kiểm tra và dry run. Đính kèm tần suất ticket thiếu category, công sửa tay và câu hỏi cần Product xác nhận.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Phần nào có thể đưa vào core?",
+          "options": [
+            "Tên các queue riêng của Orbit",
+            "Cơ chế version và audit cho config mapping",
+            "Payload ticket thật",
+            "Quyền riêng cho một sponsor"
+          ],
+          "answerIndex": 1,
+          "explanation": "Một cơ chế chung giúp nhiều tenant cấu hình khác nhau mà giữ kiểm soát giống nhau."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Phần nào có thể đưa vào core?",
+          "back": "Cơ chế version và audit cho config mapping"
+        },
+        {
+          "id": "fc2",
+          "front": "Insight nên có loại bằng chứng nào?",
+          "back": "Một cơ chế chung giúp nhiều tenant cấu hình khác nhau mà giữ kiểm soát giống nhau."
+        }
+      ]
+    },
+    {
+      "id": "fde-15-l02",
+      "title": "Case study và báo cáo tác động",
+      "summary": "Trình bày công việc với mốc đo, phạm vi và trách nhiệm.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nCase study nêu tình huống, ràng buộc, lựa chọn, đóng góp cá nhân, kết quả, hạn chế và bước tiếp theo. Khi chưa có đối chứng, mô tả so sánh trước–sau và yếu tố nhiễu. Khi đưa vào portfolio, dùng dữ liệu tổng hợp hoặc giả lập theo phạm vi được phép.\n\n## Áp dụng vào dự án\n\nViết bản sponsor 5 câu về thời gian xử lý, adoption và quyết định. Bản kỹ thuật đính test, ADR, runbook và tái lập số đo. Chuẩn bị câu trả lời tiếng Anh cho câu hỏi Your impact versus the team’s impact.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Cách viết nào khớp với fixture?",
+          "options": [
+            "Tất cả khách hàng giảm 28%",
+            "P50 giảm từ 28 xuống 20 trong hai mẫu mô phỏng 10 ticket",
+            "Tôi một mình tạo mọi cải thiện",
+            "SLO production đã đạt"
+          ],
+          "answerIndex": 1,
+          "explanation": "Mệnh đề phải khớp nguồn đo, phạm vi, mẫu số và quyền công bố."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Cách viết nào khớp với fixture?",
+          "back": "P50 giảm từ 28 xuống 20 trong hai mẫu mô phỏng 10 ticket"
+        },
+        {
+          "id": "fc2",
+          "front": "Case study nên phân biệt đóng góp nào?",
+          "back": "Mệnh đề phải khớp nguồn đo, phạm vi, mẫu số và quyền công bố."
+        }
+      ]
+    },
+    {
+      "id": "fde-15-l03",
+      "title": "Lab · Product brief và case study song ngữ",
+      "summary": "Nộp brief, case study và danh sách dữ liệu được công bố.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nHai khách hàng cần mapping khác nhau. Product hỏi lợi ích khi thêm cấu hình.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm run lab -- metrics\n```\n\n## Thực hiện\n\n1. Trích hai tín hiệu từ fixture và hồ sơ khách hàng, ghi nguồn từng tín hiệu.\n2. Viết brief một trang có nguyên nhân, phương án, chi phí duy trì và phép đo.\n3. Viết đoạn tiếng Anh 120 từ cho sponsor, kèm bản đồ bằng chứng.\n\n## Bài nộp\n\nNộp brief, case study và danh sách dữ liệu được công bố.\n\n## Điều kiện đạt\n\nMọi số có nguồn và được đánh dấu mô phỏng. Giải thích phần cấu hình, migration và tính tương thích.\n",
+      "solutionMarkdown": "Đề xuất config versioned với schema và dry run; core giữ authorization và audit. Đánh giá số lỗi mapping, thời gian onboarding tenant và số lần phải sửa cấu hình sau rollout.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Số đo nào kiểm giả thuyết productization trực tiếp?",
+          "options": [
+            "Số hình trên slide",
+            "Thời gian từ nhận mapping đến tenant chạy qua UAT",
+            "Số dòng code tổng cộng",
+            "Lượt mở tài liệu"
+          ],
+          "answerIndex": 1,
+          "explanation": "Mốc nhận mapping tới UAT phản ánh độ khó cấu hình thực tế của khách hàng tiếp theo."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Số đo nào kiểm giả thuyết productization trực tiếp?",
+          "back": "Thời gian từ nhận mapping đến tenant chạy qua UAT"
+        },
+        {
+          "id": "fc2",
+          "front": "Portfolio nên ghi gì cạnh số liệu giả lập?",
+          "back": "Mốc nhận mapping tới UAT phản ánh độ khó cấu hình thực tế của khách hàng tiếp theo."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "packId": "english-03",
+  "course": {
+    "id": "english-communication",
+    "title": "Tiếng Anh giao tiếp A1–A2",
+    "chapter": 3
+  },
+  "subject": "Tiếng Anh",
+  "title": "Chương 3 · Ăn uống, mua sắm và đi lại",
+  "description": "Gọi món, hỏi giá, hỏi đường và xác nhận thông tin chuyến đi.",
+  "lessons": [
+    {
+      "id": "english-03-l01",
+      "title": "Gọi món và yêu cầu lịch sự",
+      "summary": "Đặt một món, đổi thành phần và hỏi hình thức thanh toán.",
+      "minutes": 25,
+      "bodyMarkdown": "## Mục tiêu\n\nGọi món trong quán với **I'd like…**, nhờ thay đổi bằng **Could I have…?**, rồi hỏi thanh toán. **I'd like** là dạng rút gọn của **I would like**.\n\n| Mẫu | Ví dụ |\n| --- | --- |\n| I'd like + món/số lượng | I'd like two sandwiches, please. |\n| Could I have + lựa chọn? | Could I have it without onions? |\n| Can I pay + cách thanh toán? | Can I pay by card? |\n| For here or to go? | Dùng tại quán hay mang đi? |\n\n**A sandwich / two sandwiches** đếm được. Với **water**, thường nói **some water** hoặc **a glass of water** khi đếm theo đơn vị. Đồ uống có thể được gọi bằng đơn vị phục vụ như *two coffees*, tức hai phần cà phê.\n\n### Thực hành\n\n1. Nghe xem khách gọi món gì, yêu cầu bỏ gì và ăn tại quán hay mang đi.\n2. Đọc thực đơn mẫu: *soup $4; chicken sandwich $6; tea $2*. Chọn bữa tối đa 8 đô la trước thuế và viết lời gọi món.\n3. Đổi vai khách/nhân viên. Khách yêu cầu thay một thành phần. Nhân viên nhắc lại đơn rồi hỏi *For here or to go?*\n4. Viết bốn lượt thoại bằng lựa chọn khác. Đọc thành tiếng theo cụm, ngắt nhẹ trước *please*.\n\n**Tự kiểm** Sau *I'd like*, có món hoặc cụm danh từ; sau *Could I*, có động từ phù hợp như *have* hoặc *pay*.\n",
+      "listening": {
+        "audioFile": "english-03-l01.mp3",
+        "lines": [
+          {
+            "speaker": "Clerk",
+            "text": "Hi. What can I get you?"
+          },
+          {
+            "speaker": "Customer",
+            "text": "I’d like a chicken sandwich and some water, please. Could I have the sandwich without onions?"
+          },
+          {
+            "speaker": "Clerk",
+            "text": "Of course. For here or to go?"
+          },
+          {
+            "speaker": "Customer",
+            "text": "To go, please. Can I pay by card?"
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Khách muốn bỏ thành phần nào?",
+          "options": [
+            "Chicken",
+            "Onions",
+            "Bread",
+            "Water"
+          ],
+          "answerIndex": 1,
+          "explanation": "Without onions nghĩa là không có hành."
+        },
+        {
+          "id": "q2",
+          "question": "Câu gọi món lịch sự nào đúng?",
+          "options": [
+            "I would sandwich like.",
+            "I like you sandwich.",
+            "I’d like a sandwich, please.",
+            "I’d like to a sandwich."
+          ],
+          "answerIndex": 2,
+          "explanation": "Cụm I’d like + món dùng để đặt món."
+        },
+        {
+          "id": "q3",
+          "question": "“A glass of water” đếm đơn vị nào?",
+          "options": [
+            "Water như một danh từ đếm được",
+            "A glass",
+            "Một quán",
+            "Không đơn vị nào"
+          ],
+          "answerIndex": 1,
+          "explanation": "Glass là đơn vị đếm, water là thứ chứa trong ly."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "For here or to go?",
+          "back": "Dùng tại quán hay mang đi?"
+        },
+        {
+          "id": "fc2",
+          "front": "without onions",
+          "back": "không có hành"
+        },
+        {
+          "id": "fc3",
+          "front": "Can I pay by card?",
+          "back": "Tôi thanh toán bằng thẻ được không?"
+        }
+      ]
+    },
+    {
+      "id": "english-03-l02",
+      "title": "Hỏi giá, kích cỡ và số lượng",
+      "summary": "So sánh lựa chọn và dùng how much/how many đúng ngữ cảnh.",
+      "minutes": 24,
+      "bodyMarkdown": "## Mục tiêu\n\nHỏi giá của một món, kiểm xem có kích cỡ khác và xác nhận số lượng cần mua. Khi hỏi giá, **How much is this?** dùng ngay cả khi món hàng đếm được. Khi hỏi số lượng, chọn **how many** với danh từ đếm được số nhiều, **how much** với danh từ không đếm được.\n\n| Ý | Mẫu |\n| --- | --- |\n| Hỏi giá | How much is this shirt? |\n| Hỏi lựa chọn | Do you have this in a larger size? |\n| Hỏi số áo | How many shirts do you need? |\n| Hỏi lượng nước | How much water do we need? |\n\nDùng **some** thường gặp trong câu khẳng định hoặc lời mời như *Would you like some tea?*. Dùng **any** thường gặp ở câu hỏi trung tính và phủ định: *Do you have any blue shirts?* và *We don't have any today.* [Countable and uncountable nouns](https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/nouns-countable-uncountable)\n\n### Thực hành\n\n- Nghe và ghi màu, kích cỡ, giá chiếc áo khách muốn.\n- Đọc bảng giá giả định: *small $12; medium $15; large $15*. Chọn hai áo với ngân sách 30 đô la.\n- Nói một câu hỏi giá, một câu hỏi kích cỡ, một câu xác nhận tổng tiền.\n- Viết đoạn thoại 4 lượt. Thêm tình huống không còn màu xanh và đề xuất màu khác.\n",
+      "listening": {
+        "audioFile": "english-03-l02.mp3",
+        "lines": [
+          {
+            "speaker": "Customer",
+            "text": "How much is this blue shirt?"
+          },
+          {
+            "speaker": "Clerk",
+            "text": "It’s fifteen dollars. What size do you need?"
+          },
+          {
+            "speaker": "Customer",
+            "text": "Medium, please. Do you have any in medium?"
+          },
+          {
+            "speaker": "Clerk",
+            "text": "Yes. Here’s a blue one in medium."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Giá chiếc áo là bao nhiêu?",
+          "options": [
+            "$50",
+            "$12",
+            "$15",
+            "$25"
+          ],
+          "answerIndex": 2,
+          "explanation": "Fifteen dollars là 15 đô la."
+        },
+        {
+          "id": "q2",
+          "question": "Điền từ: “How ___ shirts do you need?”",
+          "options": [
+            "much",
+            "many",
+            "some",
+            "large"
+          ],
+          "answerIndex": 1,
+          "explanation": "Shirts đếm được và ở số nhiều, nên dùng many."
+        },
+        {
+          "id": "q3",
+          "question": "Câu nào hỏi một cách tự nhiên xem có áo xanh không?",
+          "options": [
+            "Do you have any blue shirts?",
+            "Are any shirts you have?",
+            "Do you any have blue shirt?",
+            "How many water?"
+          ],
+          "answerIndex": 0,
+          "explanation": "Do you have any + danh từ số nhiều là mẫu phù hợp."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "How much is this shirt?",
+          "back": "Chiếc áo này giá bao nhiêu?"
+        },
+        {
+          "id": "fc2",
+          "front": "in a larger size",
+          "back": "ở cỡ lớn hơn"
+        },
+        {
+          "id": "fc3",
+          "front": "any blue shirts",
+          "back": "chiếc áo xanh nào (trong câu hỏi/phủ định)"
+        }
+      ]
+    },
+    {
+      "id": "english-03-l03",
+      "title": "Hỏi đường và xác nhận chuyến đi",
+      "summary": "Lấy chỉ dẫn ngắn và xác nhận giờ, sân ga trước khi đi.",
+      "minutes": 25,
+      "bodyMarkdown": "## Mục tiêu\n\nHỏi một nơi ở đâu, theo dõi hai hoặc ba chặng chỉ dẫn và xác nhận thông tin đi lại. Các mệnh lệnh ngắn dùng động từ nguyên mẫu: **go**, **turn**, **take**.\n\n| Cụm | Nghĩa |\n| --- | --- |\n| Go straight. | Đi thẳng. |\n| Turn left at the bank. | Rẽ trái ở chỗ ngân hàng. |\n| It's across from the library. | Nó ở đối diện thư viện. |\n| The train leaves from platform four. | Tàu khởi hành ở sân ga số bốn. |\n\nDùng **Excuse me, where is…?** hoặc **Could you tell me how to get to…?**. Sau *Could you tell me*, câu hỏi gián tiếp thường dùng trật tự câu trần thuật: *where the station is*. Cách xác nhận: *So I turn left at the bank, right?*\n\n### Thực hành\n\n1. Vẽ sơ đồ đơn giản gồm ngân hàng, thư viện, ga tàu. Nghe để đặt nhà ga và ghi sân ga trong chuyến đi.\n2. Đọc thông báo mẫu: *Train to Riverside. Departure: 10:20. Platform 4.* Tìm ba thông tin cần biết.\n3. Nói chỉ dẫn từ nhà bạn tới một điểm quen thuộc bằng ba chặng. Đổi vai, nhắc lại chặng cuối để xác nhận.\n4. Viết tin nhắn ngắn cho bạn học: điểm hẹn, giờ và cách nhận ra địa điểm.\n",
+      "listening": {
+        "audioFile": "english-03-l03.mp3",
+        "lines": [
+          {
+            "speaker": "Traveler",
+            "text": "Excuse me. Where is the train station?"
+          },
+          {
+            "speaker": "Guide",
+            "text": "Go straight and turn left at the bank. The station is across from the library."
+          },
+          {
+            "speaker": "Traveler",
+            "text": "Thank you. Which platform is the train to Riverside?"
+          },
+          {
+            "speaker": "Guide",
+            "text": "Platform four. It leaves at ten twenty."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Nhà ga đối diện nơi nào?",
+          "options": [
+            "The bank",
+            "The library",
+            "The airport",
+            "A café"
+          ],
+          "answerIndex": 1,
+          "explanation": "Across from the library nghĩa là đối diện thư viện."
+        },
+        {
+          "id": "q2",
+          "question": "Chuyến tàu đi Riverside rời lúc nào?",
+          "options": [
+            "10:02",
+            "4:20",
+            "10:20",
+            "12:10"
+          ],
+          "answerIndex": 2,
+          "explanation": "Ten twenty là 10 giờ 20."
+        },
+        {
+          "id": "q3",
+          "question": "Câu nào có trật tự đúng?",
+          "options": [
+            "Could you tell me where is the station?",
+            "Could you tell me where the station is?",
+            "Could you tell where the is station?",
+            "Could you the station where is?"
+          ],
+          "answerIndex": 1,
+          "explanation": "Trong câu hỏi gián tiếp, dùng where + chủ ngữ + động từ."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "across from",
+          "back": "đối diện"
+        },
+        {
+          "id": "fc2",
+          "front": "Which platform?",
+          "back": "Sân ga nào?"
+        },
+        {
+          "id": "fc3",
+          "front": "Go straight and turn left.",
+          "back": "Đi thẳng rồi rẽ trái."
+        }
+      ]
+    }
+  ]
+}

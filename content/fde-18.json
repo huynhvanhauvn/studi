@@ -1,0 +1,113 @@
+{
+  "packId": "fde-18",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 18
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 18 · Adapter, API version và tương thích",
+  "description": "Dự án 2. Ổn định mô hình dữ liệu nội bộ khi hai nguồn khác phiên bản.",
+  "lessons": [
+    {
+      "id": "fde-18-l01",
+      "title": "Hợp đồng và lớp chuẩn hóa",
+      "summary": "Đưa khác biệt API và file về mô hình chung.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nHợp đồng ghi required, nullable, đơn vị, timezone, ID và ý nghĩa số 0. Adapter parse, validate, ghi source ID và chuyển lỗi đến hàng xử lý. Mô hình nội bộ biểu diễn absent riêng với zero. Bao API bằng phân trang, timeout, retry có giới hạn, tôn trọng rate limit và thực hiện dedup ở đích.\n\n## Áp dụng vào dự án\n\nV1 CSV có sku, qty, warehouse; V2 API có itemCode, onHand, location. Giữ offset và raw record trong fixture hoặc kho hạn chế. Từ chối quantity âm nếu miền nghiệp vụ không chấp nhận, ghi sku và reason để người sở hữu sửa.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Một trường quantity rỗng nên xử lý thế nào?",
+          "options": [
+            "Tự đặt 0",
+            "Tự đặt bằng dữ liệu lần trước",
+            "Bỏ warehouse khỏi record",
+            "Theo hợp đồng nullable hoặc từ chối có lý do"
+          ],
+          "answerIndex": 3,
+          "explanation": "Rỗng và không có hàng mang nghĩa nghiệp vụ khác nhau."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Một trường quantity rỗng nên xử lý thế nào?",
+          "back": "Theo hợp đồng nullable hoặc từ chối có lý do"
+        },
+        {
+          "id": "fc2",
+          "front": "Thông tin nào giúp truy gốc record đã chuẩn hóa?",
+          "back": "Rỗng và không có hàng mang nghĩa nghiệp vụ khác nhau."
+        }
+      ]
+    },
+    {
+      "id": "fde-18-l02",
+      "title": "Contract test và vòng đời phiên bản",
+      "summary": "Nâng tích hợp trong khi nguồn cũ vẫn phục vụ.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nPhân biệt trường thêm, đổi kiểu, đổi ý nghĩa và bỏ trường. Duy trì fixture hai phiên bản, kiểm output chuẩn hóa tương đương và input sai cho kết quả rõ ràng. Tạo cửa sổ chuyển đổi, đo sử dụng version qua telemetry, thông báo owner và mốc sunset.\n\n## Áp dụng vào dự án\n\nNguồn mới dùng “on hand” bao gồm hàng giữ chỗ. So lại định nghĩa với nguồn cũ “available”. Dù cả hai đều là số, cần trường riêng hoặc phép chuyển có công thức được chấp nhận. Đưa ví dụ reserved 2 và onHand 10 vào test.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Điều gì có thể là breaking change dù schema giữ nguyên?",
+          "options": [
+            "Thêm trường tùy chọn chưa dùng",
+            "Thay ý nghĩa quantity",
+            "Đổi thứ tự key JSON",
+            "Tăng cảnh báo nội bộ"
+          ],
+          "answerIndex": 1,
+          "explanation": "Cùng kiểu dữ liệu có thể diễn đạt số khác nhau và làm downstream hiểu sai."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Điều gì có thể là breaking change dù schema giữ nguyên?",
+          "back": "Thay ý nghĩa quantity"
+        },
+        {
+          "id": "fc2",
+          "front": "Điều gì cần theo dõi trước khi sunset v1?",
+          "back": "Cùng kiểu dữ liệu có thể diễn đạt số khác nhau và làm downstream hiểu sai."
+        }
+      ]
+    },
+    {
+      "id": "fde-18-l03",
+      "title": "Lab · Hai nguồn, một mô hình chuẩn",
+      "summary": "Nộp adapter hoặc patch, fixture sáu ca và thông báo đối tác.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nNguồn CSV cũ vẫn xuất mỗi giờ trong khi API mới chạy realtime.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm run lab -- stock\nnpm test\n```\n\n## Thực hiện\n\n1. Viết hai hàm thuần bạn có thể chạy bằng Node hoặc TS để chuẩn hóa đồng thời CSV fixture đơn giản và JSON.\n2. Viết test cho record tương đương, zero, null, sai kiểu, SKU không có và đổi nghĩa quantity.\n3. Thử thêm nguồn vào stage đọc, ghi chỉ số từng version và định ngày sunset có điều kiện.\n\n## Bài nộp\n\nNộp adapter hoặc patch, fixture sáu ca và thông báo đối tác.\n\n## Điều kiện đạt\n\nGiữ source ID. Phân biệt zero với thiếu. Giải thích version chịu trách nhiệm về semantics.\n\n## Mẫu chuẩn hóa hai nguồn\n\nĐoạn mẫu nhận hàng CSV đã parse thành object và phản hồi API. Hợp đồng demo coi hai trường quantity cùng ngữ nghĩa. Giữ normalized record và source ID, sau đó bổ sung schema rõ hơn cho phần record thiếu.\n\n```typescript\nfunction normalizeStock(source: 'csv-v1' | 'api-v2', row: Record<string, unknown>) {\n  const sku = source === 'csv-v1' ? row.sku : row.itemCode\n  const warehouse = source === 'csv-v1' ? row.warehouse : row.location\n  const raw = source === 'csv-v1' ? row.qty : row.onHand\n  const quantity = source === 'csv-v1' && typeof raw === 'string' && /^\\d+$/.test(raw)\n    ? Number(raw)\n    : raw\n  if (typeof sku !== 'string' || !sku.trim() || typeof warehouse !== 'string' || !warehouse.trim()) {\n    return { status: 'invalid-key' }\n  }\n  if (typeof quantity !== 'number' || !Number.isSafeInteger(quantity) || quantity < 0) {\n    return { status: 'invalid-quantity', sku, warehouse }\n  }\n  return { status: 'valid', source, sku, warehouse, quantity }\n}\n```\n\nChạy hai lần với số 0 và chuỗi '0', rồi thử chuỗi rỗng và null. Kiểm source tag giữ được ở đầu ra hợp lệ. Nếu nguồn V2 cung cấp hàng giữ chỗ, hãy dùng trường riêng, xác nhận định nghĩa trước khi hợp nhất.\n",
+      "solutionMarkdown": "CSV 0 và API onHand 0 cùng là số 0 nếu semantics đã xác nhận. Null được đánh dấu thiếu. Nếu API dùng onHand còn CSV dùng available, phải giữ hai trường hoặc tính available = onHand − reserved qua contract được duyệt.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Khi output khác mà cả input đều parse được, nên kiểm trước điều gì?",
+          "options": [
+            "Dung lượng bộ nhớ UI",
+            "Tên kho bằng tiếng Anh",
+            "Semantics của hai trường",
+            "Số job CI"
+          ],
+          "answerIndex": 2,
+          "explanation": "Tương thích phải bao gồm hành vi nghiệp vụ, không chỉ shape."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi output khác mà cả input đều parse được, nên kiểm trước điều gì?",
+          "back": "Semantics của hai trường"
+        },
+        {
+          "id": "fc2",
+          "front": "Có cần giữ consumer cũ trong cửa sổ migration không?",
+          "back": "Tương thích phải bao gồm hành vi nghiệp vụ, không chỉ shape."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "packId": "ios-06",
+  "course": {
+    "id": "ios-native",
+    "title": "Lập trình iOS native với Swift và SwiftUI",
+    "chapter": 6
+  },
+  "subject": "iOS",
+  "title": "Chương 6 · Khả năng của iOS và trải nghiệm",
+  "description": "Dùng picker hệ thống, điều chỉnh cho iPad và hoàn thiện khả năng tiếp cận.",
+  "lessons": [
+    {
+      "id": "ios-06-l01",
+      "title": "PhotosPicker, quyền và vòng đời tải ảnh",
+      "summary": "Nhập một ảnh người dùng chọn mà giữ phạm vi truy cập phù hợp.",
+      "minutes": 50,
+      "bodyMarkdown": "## Cho người dùng chọn qua UI hệ thống\n\nPhotosPicker trả item người dùng chọn. Dùng API này khi chỉ cần nhập một ảnh. Để tự duyệt toàn bộ thư viện hoặc dùng camera, đọc yêu cầu quyền và purpose string tương ứng. Không xin quyền sớm nếu người dùng chưa cần thao tác. Khi app hiện lời giải thích, mô tả việc cụ thể sẽ làm với dữ liệu.\n\n```swift\nimport PhotosUI\nimport SwiftUI\nimport UIKit\n\nstruct StudyPhotoPicker: View {\n    @State private var selection: PhotosPickerItem?\n    @State private var image: UIImage?\n    @State private var imageError = false\n\n    var body: some View {\n        VStack {\n            PhotosPicker(\"Chọn ảnh minh họa\", selection: $selection, matching: .images)\n            if let image {\n                Image(uiImage: image)\n                    .resizable()\n                    .scaledToFit()\n                    .accessibilityLabel(\"Ảnh minh họa phiên học\")\n            }\n            if imageError {\n                Text(\"Không đọc được ảnh.\")\n            }\n        }\n        .task(id: selection) {\n            guard let selection else { return }\n            imageError = false\n            do {\n                let data = try await selection.loadTransferable(type: Data.self)\n                try Task.checkCancellation()\n                guard let data, let decoded = UIImage(data: data) else {\n                    imageError = true\n                    return\n                }\n                image = decoded\n            } catch {\n                if !Task.isCancelled { imageError = true }\n            }\n        }\n    }\n}\n```\n\nẢnh lớn có thể tốn bộ nhớ. Với sản phẩm thật, cân nhắc downsample và lưu tham chiếu file trong sandbox thay vì copy ảnh lớn vào mọi model. Trong UIKit cũ, có thể đi theo hướng UIViewRepresentable để đưa một control vào SwiftUI, quản lý delegate trong Coordinator và dọn tài nguyên đúng vòng đời.\n\n### Thực hành\n\nNhập một ảnh trên Simulator, mở picker lần hai rồi Hủy. Ảnh đã tải trước đó phải còn. Chọn hai ảnh liên tiếp để kiểm tra kết quả cũ không áp đè ảnh mới. Sau đó viết bảng theo nhu cầu camera, picker hệ thống và thư viện đầy đủ, nêu quyền/kịch bản từ chối.\n\n[PhotosPicker](https://developer.apple.com/documentation/photosui/photospicker) · [UIViewRepresentable](https://developer.apple.com/documentation/swiftui/uiviewrepresentable)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "PhotosPicker phù hợp với nhu cầu nào?",
+          "options": [
+            "Nhập tệp ảnh được người dùng chọn",
+            "Đọc tất cả ảnh mà không tương tác",
+            "Ký archive",
+            "Tự đồng bộ toàn bộ DB"
+          ],
+          "answerIndex": 0,
+          "explanation": "Picker do hệ thống hiển thị và trả item người dùng chủ động chọn."
+        },
+        {
+          "id": "q2",
+          "question": "Vì sao .task(id: selection) hữu ích?",
+          "options": [
+            "Lượt cũ có thể bị hủy khi lựa chọn đổi",
+            "Tự lưu ảnh vào CloudKit",
+            "Tạo ảnh mới liên tục",
+            "Bỏ nhu cầu kiểm lỗi"
+          ],
+          "answerIndex": 0,
+          "explanation": "Task theo selection giúp đồng bộ vòng đời tải với lựa chọn hiện tại."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "UIViewRepresentable dùng khi nào?",
+          "back": "Khi cần dùng một UIView của UIKit bên trong cây SwiftUI."
+        },
+        {
+          "id": "fc2",
+          "front": "Điều gì cần cân nhắc khi nhập ảnh lớn?",
+          "back": "Chi phí bộ nhớ, downsampling và nơi giữ dữ liệu lâu dài."
+        }
+      ]
+    },
+    {
+      "id": "ios-06-l02",
+      "title": "Adaptive UI, Dynamic Type và VoiceOver",
+      "summary": "Thử bố cục trên iPhone/iPad với chữ lớn và trình đọc màn hình.",
+      "minutes": 50,
+      "bodyMarkdown": "## Chọn bố cục bằng khả năng chứa nội dung\n\nMàn hình rộng có thể hiển thị nhiều cột qua NavigationSplitView. Trên cửa sổ nhỏ, để hệ thống co lại hoặc thiết kế route đơn. SwiftUI đưa proposal cho layout, nên thử cả iPad split screen, xoay máy, chữ lớn và trạng thái keyboard. Dùng ViewThatFits cho nhóm nội dung có hai cách sắp xếp và ưu tiên phiên bản ngang nếu có thể vừa.\n\n```swift\nimport SwiftUI\n\nstruct SessionActions: View {\n    let onSave: () -> Void\n    let onCancel: () -> Void\n\n    var body: some View {\n        ViewThatFits(in: .horizontal) {\n            HStack {\n                Button(\"Lưu phiên học\", action: onSave)\n                Button(\"Hủy thay đổi\", role: .cancel, action: onCancel)\n            }\n            .fixedSize(horizontal: true, vertical: false)\n\n            VStack(alignment: .leading) {\n                Button(\"Lưu phiên học\", action: onSave)\n                Button(\"Hủy thay đổi\", role: .cancel, action: onCancel)\n            }\n        }\n    }\n}\n```\n\nDùng nhãn có nghĩa cho nút chỉ chứa hình. Trạng thái hoàn thành nên có chữ hoặc thông tin VoiceOver ngoài màu sắc. Dùng `accessibilityLabel` cho tên được đọc, `accessibilityIdentifier` để công cụ test có định danh ổn định. Dùng VoiceOver thật hoặc công cụ Accessibility Inspector để kiểm tra thứ tự và tên nút.\n\n### Thực hành\n\nThử màn 320 điểm bề rộng, iPad dạng chia màn và nhóm Dynamic Type lớn. Kiểm tra nút Lưu/Hủy vẫn có thể đọc và bấm. Bật VoiceOver, đi từng control theo thứ tự và đối chiếu tên hành động. Thử Reduce Motion nếu thêm animation hoặc transition.\n\n[Accessibility in SwiftUI](https://developer.apple.com/documentation/swiftui/accessibility) · [ViewThatFits](https://developer.apple.com/documentation/swiftui/viewthatfits)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Accessibility Identifier khác Accessibility Label ở đâu?",
+          "options": [
+            "Identifier dùng làm điểm bám test, label diễn đạt tên cho công nghệ hỗ trợ",
+            "Hai API luôn cùng nghĩa",
+            "Identifier chỉ đổi màu",
+            "Label dùng ký ứng dụng"
+          ],
+          "answerIndex": 0,
+          "explanation": "Label diễn đạt cho người sử dụng. Identifier là định danh chia sẻ với công cụ test."
+        },
+        {
+          "id": "q2",
+          "question": "Tại sao phải kiểm iPad Split View?",
+          "options": [
+            "Bề rộng cửa sổ thay đổi dù thiết bị vẫn là iPad",
+            "Để đổi bundle ID",
+            "Để xem thư mục DerivedData",
+            "Để bỏ iPhone"
+          ],
+          "answerIndex": 0,
+          "explanation": "Bố cục cần thích nghi với không gian của cửa sổ thực tế."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi nào dùng ViewThatFits?",
+          "back": "Khi có vài bố cục thay thế và muốn chọn cái đầu tiên vừa không gian."
+        },
+        {
+          "id": "fc2",
+          "front": "Nút chỉ icon cần gì?",
+          "back": "Tên hành động rõ nghĩa, đủ vùng bấm và kiểm tra bằng VoiceOver."
+        }
+      ]
+    },
+    {
+      "id": "ios-06-l03",
+      "title": "String Catalog, định dạng và đo hiệu năng",
+      "summary": "Bản địa hóa chuỗi, kiểm tra số/ngày và chẩn đoán chậm theo số đo.",
+      "minutes": 55,
+      "bodyMarkdown": "## Tách bản địa hóa khỏi dữ liệu\n\nTạo String Catalog `Localizable.xcstrings` trong Xcode và thêm locale cần hỗ trợ. Các string literal SwiftUI và `String(localized:)` cho phép công cụ thu thập thông điệp. Soạn plural cho từng ngôn ngữ phù hợp. Lưu Date và số ở dạng có kiểu, rồi định dạng theo locale khi hiển thị.\n\n```swift\nimport SwiftUI\n\nstruct SessionMetadata: View {\n    let startedAt: Date\n    let minutes: Int\n\n    var body: some View {\n        VStack(alignment: .leading) {\n            Text(startedAt, format: .dateTime.day().month().year())\n            Text(\"Thời lượng: \\(minutes) phút\")\n        }\n    }\n}\n```\n\nSau khi build, mở String Catalog, kiểm key được thu thập, thêm tiếng Anh và chỉnh variation theo số nhiều nếu phù hợp. Giữ phép nội suy trong thông điệp để dịch giả đổi vị trí biến. Không ghép dữ liệu người dùng thành key dịch.\n\n## Đo trước khi sửa\n\nChạy Instruments trong cùng một kịch bản: mở màn, cuộn danh sách, bấm lọc. Dùng Time Profiler cho CPU, Allocations cho bộ nhớ, và công cụ SwiftUI phù hợp để quan sát update. Kiểm tra việc parse hoặc sort dữ liệu lớn có diễn ra nhiều lần trong body. Dữ liệu đã tối ưu nên được kiểm thử với cùng thao tác và cùng đích. Đừng đưa việc viết file hoặc lưu cả danh sách cache vào mỗi frame.\n\n### Thực hành\n\nThử locale tiếng Việt và tiếng Anh. Đối chiếu ngày tháng, danh từ số lượng và nhãn dài. Tạo 500 phiên mẫu, dùng Instruments hoặc một phép đo có kiểm soát. Ghi nhận thao tác chậm, thay một nguyên nhân cụ thể rồi đo lại.\n\n[Localizing with a string catalog](https://developer.apple.com/documentation/xcode/localizing-and-varying-text-with-a-string-catalog) · [Improving app performance](https://developer.apple.com/documentation/xcode/improving-your-app-s-performance)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Dữ liệu ngày nên lưu thế nào trước khi hiển thị theo locale?",
+          "options": [
+            "Date có kiểu, định dạng lúc render",
+            "Một chuỗi phụ thuộc thiết bị lúc nhập",
+            "Một SF Symbol",
+            "Theo text đã dịch của hệ thống"
+          ],
+          "answerIndex": 0,
+          "explanation": "Date lưu ý nghĩa của thời điểm, formatter chỉ thay cách hiển thị."
+        },
+        {
+          "id": "q2",
+          "question": "Bước đầu khi tối ưu một màn chậm?",
+          "options": [
+            "Đo bằng kịch bản tái hiện ổn định",
+            "Đổi ngẫu nhiên tất cả view",
+            "Xóa logic kiểm lỗi",
+            "Chỉ đo lúc debugger dừng breakpoint"
+          ],
+          "answerIndex": 0,
+          "explanation": "Số đo giúp chọn đúng nguyên nhân và đối chiếu sau sửa."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "String Catalog chứa gì?",
+          "back": "Thông điệp dịch, thông tin nội suy và các biến thể theo ngôn ngữ."
+        },
+        {
+          "id": "fc2",
+          "front": "Time Profiler dùng để làm gì?",
+          "back": "Xác định phần mã tiêu tốn thời gian CPU trong kịch bản đo."
+        }
+      ]
+    }
+  ]
+}

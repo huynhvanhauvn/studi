@@ -1,0 +1,113 @@
+{
+  "packId": "fde-36",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 36
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 36 · Capstone 3 và phỏng vấn FDE",
+  "description": "Dự án 3. Dẫn một ca end-to-end, bảo vệ quyết định và bàn giao có bằng chứng.",
+  "lessons": [
+    {
+      "id": "fde-36-l01",
+      "title": "Bài onsite FDE: discovery, thiết kế và debug",
+      "summary": "Trình bày giao điểm giữa kỹ thuật và nhu cầu khách hàng.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nMở bằng câu hỏi ai dùng, việc gì, hiện tốn bao lâu, ai duyệt và quyền dữ liệu. Chọn lát cắt và tiêu chí. Vẽ hệ thống, nêu đặc điểm bất biến, demo trường hợp tốt và lỗi, nhận một tín hiệu mới rồi kiểm bằng log hoặc test. Giải thích đánh đổi với ngôn ngữ phù hợp đối tượng.\n\n## Áp dụng vào dự án\n\nVới Lumen Policy Desk, nêu corpus version, truy cập theo role và fallback. Khi được báo người dùng thấy citation đã hết hiệu lực, hỏi ngày nghiệp vụ, ID/version và cache scope. Dùng fixture để kiểm chính sách trước khi sửa giả thuyết.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Câu hỏi đầu khi thấy citation cũ là gì?",
+          "options": [
+            "Ngày nghiệp vụ, version nguồn và nhóm quyền của người dùng",
+            "Ai phải chịu lỗi ngay",
+            "Nên đổi font gì",
+            "Có thể mở cho mọi tenant không"
+          ],
+          "answerIndex": 0,
+          "explanation": "Ba dữ kiện giúp tái hiện điều kiện ảnh hưởng tính hiệu lực và truy cập."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Câu hỏi đầu khi thấy citation cũ là gì?",
+          "back": "Ngày nghiệp vụ, version nguồn và nhóm quyền của người dùng"
+        },
+        {
+          "id": "fc2",
+          "front": "Discovery nên xác định người nào có thể duyệt?",
+          "back": "Ba dữ kiện giúp tái hiện điều kiện ảnh hưởng tính hiệu lực và truy cập."
+        }
+      ]
+    },
+    {
+      "id": "fde-36-l02",
+      "title": "Portfolio 18 năng lực và bảo vệ trước hội đồng",
+      "summary": "Liên kết kỹ năng với hiện vật và phản biện bằng bằng chứng.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nLập ma trận có mục tiêu, artifact, ca kiểm, trạng thái và phần bạn chịu trách nhiệm. Chọn một ví dụ mạnh cho discovery, thương mại, code, tích hợp, dữ liệu, cloud, quyền, AI, vận hành và adoption. Dùng đoạn tình huống–hành động–kết quả, thêm rủi ro và điều học. Hội đồng yêu cầu một phương án khi dữ kiện đổi.\n\n## Áp dụng vào dự án\n\nHồ sơ gồm Project 1, 2, 3, ADR và code. Đặt runbook và test cạnh từng lời khẳng định. Dùng hồ sơ giả lập cho phỏng vấn tiếng Anh, nói khi nào cần Security, chuyên gia lĩnh vực hoặc người sở hữu quy trình.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Nếu hội đồng thay ràng buộc, bạn nên làm gì?",
+          "options": [
+            "Giữ câu trả lời cũ mặc định",
+            "Hứa sẽ sửa mọi thứ",
+            "Cập nhật giả định, hệ quả, phép kiểm và quyết định",
+            "Bỏ qua tác động lên người dùng"
+          ],
+          "answerIndex": 2,
+          "explanation": "Phán đoán nghề nghiệp thể hiện ở cách xử lý dữ kiện mới và duy trì bằng chứng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Nếu hội đồng thay ràng buộc, bạn nên làm gì?",
+          "back": "Cập nhật giả định, hệ quả, phép kiểm và quyết định"
+        },
+        {
+          "id": "fc2",
+          "front": "Một portfolio entry nên nối đến bằng chứng nào?",
+          "back": "Phán đoán nghề nghiệp thể hiện ở cách xử lý dữ kiện mới và duy trì bằng chứng."
+        }
+      ]
+    },
+    {
+      "id": "fde-36-l03",
+      "title": "Lab · Ngày triển khai Lumen Policy Desk",
+      "summary": "Nộp dossier ba dự án, ma trận bằng chứng, quyết định rollout, runbook và video hoặc bản ghi lời nói.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nGiữa buổi review, Lumen Policy Desk vừa đổi chính sách có ngày hiệu lực, nhóm reviewer bị thu hồi quyền, sponsor đề nghị mở mọi tenant.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm test\nnpm run lab -- tickets\nnpm run lab -- stock\nnpm run lab -- policy\n```\n\n## Thực hiện\n\n1. Dùng 10 phút discovery/thiết kế, 10 phút demo và debug, 5 phút quyết định và giao việc. Chạy policy, tickets, stock và test làm bằng chứng bổ trợ.\n2. Dừng khi chưa đủ bằng chứng quyền, xử lý version, cho người dùng đường tay và ghi xác minh.\n3. Nộp ma trận 18 năng lực từ kế hoạch khóa, portfolio ngắn và bản nói tiếng Anh 3 phút. Nhờ hội đồng mô phỏng thay ràng buộc sau demo.\n\n## Bài nộp\n\nNộp dossier ba dự án, ma trận bằng chứng, quyết định rollout, runbook và video hoặc bản ghi lời nói.\n\n## Điều kiện đạt\n\nChặn lỗi quyền, khớp phiên bản, có lý do giữ hoặc mở cohort. Tự chấm từng năng lực 0 chưa có bằng chứng, 1 giải thích được, 2 tự làm có kiểm, 3 bảo vệ được khi gặp dữ kiện mới.\n\n## Đánh giá mốc\n\nTrình bày trong 10 phút, kèm một lệnh, tài liệu hoặc log người chấm có thể kiểm. Sau khi bạn chốt quyết định đầu tiên, người chấm đọc tình huống sau.\n\n> Quyền reviewer bị thu hồi đúng ngày chính sách mới có hiệu lực. Chọn phạm vi, xác minh hai ranh giới và bàn giao.\n\nChấm bốn mục theo thang 0–2: đúng bất biến nghiệp vụ, bằng chứng tái lập, quyết định khi điều kiện đổi, và bàn giao rõ người thực hiện. Mỗi mục nhận 0 nếu thiếu, 1 nếu làm được nhưng còn giả định phải kiểm, 2 nếu bằng chứng đủ để người khác chạy lại. Mốc đạt từ 6/8 và từng bất biến về quyền, dữ liệu, rollback có trong đề phải được chứng minh. Lưu cả bài đầu và phần sửa.\n\n\n## Ma trận portfolio 18 năng lực\n\n| Năng lực | Bằng chứng tối thiểu |\n| --- | --- |\n| Sở hữu delivery | Vai trò, quyền quyết định và lịch sử thay đổi phạm vi (tuần 1, 16) |\n| Discovery | Sơ đồ as-is, người dùng và ví dụ ngoại lệ (tuần 2) |\n| Giá trị và quản lý phạm vi | Baseline, pilot, UAT và đổi phạm vi (tuần 3, 33) |\n| Giao tiếp khách hàng | Discovery hoặc cập nhật incident bằng Anh, biên bản xác nhận (tuần 2, 11, 27) |\n| Kiến trúc và đánh đổi | ADR, biên giới hệ thống và phương án (tuần 4, 17) |\n| Kỹ thuật phần mềm full-stack | Workflow có kiểm tra input, trạng thái và phản hồi UI (tuần 7) |\n| Tích hợp API và hệ cũ | Hợp đồng, replay và adapter tương thích (tuần 5, 18) |\n| Kỹ thuật dữ liệu và phân tích | Quality gate, CDC và chênh lệch có nguồn (tuần 6, 19–20) |\n| Hạ tầng doanh nghiệp | Hai môi trường và config phiên bản hóa (tuần 22, 24) |\n| Định danh, bảo mật và quản trị | Quyền, thu hồi, audit và bằng chứng bảo mật (tuần 8, 21–23, 29) |\n| Chất lượng và phát hành | Pipeline, UAT, rollout và rollback (tuần 9–10, 26) |\n| Độ tin cậy và điều phối sự cố | SLO, timeline, backup và phục hồi (tuần 10–11, 24, 27) |\n| AI và thiết kế workflow | Baseline, nguồn, schema, người duyệt và fallback (tuần 12, 28–30) |\n| Eval và vận hành AI | Tập giữ lại, ngưỡng, chi phí, drift và tắt (tuần 13, 31–32) |\n| Adoption và chuyển giao | Báo cáo cohort, teach-back và đường hỗ trợ (tuần 14, 26) |\n| Kinh tế và mở rộng | Chi phí trên kết quả, dự báo và dải giả định (tuần 25, 33) |\n| Productization và mentoring | Connector, brief cho Product và code review (tuần 15, 34) |\n| Phán đoán nghề nghiệp | Quyết định có chủ sở hữu, hạn và bằng chứng sau dữ kiện mới (tuần 27, 36) |\n",
+      "solutionMarkdown": "Giữ rollout, vô hiệu cache quyền cũ, kiểm lại corpus hiệu lực và test theo vai. Cho tra qua đường chính thức tới khi xác minh đạt. Mẫu: We are holding the rollout until access revocation and policy version checks pass on the agreed cohort. Include a checkpoint time and the decision owner.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Điều kiện ưu tiên nhất trước khi mở rộng là gì?",
+          "options": [
+            "Quyền thu hồi và phiên bản hiện hành đã được xác minh",
+            "Sponsor đã duyệt slide",
+            "Ba dự án dùng cùng màu",
+            "Số câu hỏi khảo sát đã tăng"
+          ],
+          "answerIndex": 0,
+          "explanation": "Vi phạm quyền hoặc văn bản hiệu lực sai là lỗi phải xử lý trước tăng phạm vi."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Điều kiện ưu tiên nhất trước khi mở rộng là gì?",
+          "back": "Quyền thu hồi và phiên bản hiện hành đã được xác minh"
+        },
+        {
+          "id": "fc2",
+          "front": "Hội đồng nên chấm gì khi xuất hiện thay đổi phút cuối?",
+          "back": "Vi phạm quyền hoặc văn bản hiệu lực sai là lỗi phải xử lý trước tăng phạm vi."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "packId": "android-03",
+  "course": {
+    "id": "android-native",
+    "title": "Lập trình Android native với Kotlin và Jetpack Compose",
+    "chapter": 3
+  },
+  "subject": "Android",
+  "title": "Chương 3 · Giao diện với Jetpack Compose",
+  "description": "Làm chủ Modifier, danh sách, form và state của component.",
+  "lessons": [
+    {
+      "id": "android-03-l01",
+      "title": "Composable, Modifier và Material 3",
+      "summary": "Xây thẻ phiên học có bố cục thích ứng với nội dung.",
+      "minutes": 45,
+      "bodyMarkdown": "## Mô tả UI theo dữ liệu\n\nComposable nhận dữ liệu và dựng giao diện. Recomposition có thể chạy lại một phần của UI sau khi state được đọc thay đổi. Dùng `MaterialTheme` để chia sẻ typography và màu. `Modifier` là chuỗi thao tác bố cục, vẽ hoặc tương tác. Thứ tự có nghĩa: vùng click bọc ngoài padding khác với click đặt sau padding.\n\nĐặt hàm dưới trong package lab. Import `androidx.compose.foundation.layout.*`, `androidx.compose.material3.*`, `androidx.compose.runtime.Composable`, `androidx.compose.ui.Modifier` và `androidx.compose.ui.unit.dp`.\n\n```kotlin\n@Composable\nfun SessionCard(\n    title: String,\n    minutes: Int,\n    done: Boolean,\n    onClick: () -> Unit,\n    modifier: Modifier = Modifier,\n) {\n    Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {\n        Column(Modifier.padding(16.dp)) {\n            Text(title, style = MaterialTheme.typography.titleMedium)\n            Spacer(Modifier.height(4.dp))\n            val status = if (done) \"Đã xong\" else \"Đang mở\"\n            Text(\"$minutes phút · $status\")\n        }\n    }\n}\n```\n\nCho caller truyền modifier từ vùng chứa. Dùng `dp` cho kích thước UI và `sp` hoặc typography theme cho văn bản. Dùng Row để xếp ngang, Column để xếp dọc và Box để căn hoặc chồng nội dung. Dành đủ chỗ cho chuỗi dài thay vì khóa chiều cao cứng.\n\n### Thực hành\n\nHiện hai thẻ trong Column, một có tiêu đề dài. Tăng cỡ chữ hệ thống rồi kiểm tra thẻ thứ hai vẫn mở được. Đặt padding từ caller và đổi vị trí Modifier.background so với padding trong một ví dụ nhỏ để nhìn phần nền thay đổi.\n\n[Compose modifiers](https://developer.android.com/develop/ui/compose/modifiers) · [Compose Material 3](https://developer.android.com/develop/ui/compose/designsystems/material3)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Thứ tự modifier có ảnh hưởng đến kết quả không?",
+          "options": [
+            "Có, các thao tác bọc nhau theo thứ tự",
+            "Không với mọi modifier",
+            "Chỉ có trong Kotlin 1",
+            "Chỉ có khi signed release"
+          ],
+          "answerIndex": 0,
+          "explanation": "Thứ tự quyết định vùng đo, vẽ và hit test ở các bước."
+        },
+        {
+          "id": "q2",
+          "question": "Khi có tiêu đề dài và chữ lớn, cách phù hợp nhất?",
+          "options": [
+            "Hiện hẳn ra ngoài cửa sổ",
+            "Để card giãn và kiểm tra nội dung thực tế",
+            "Dùng chiều cao cố định nhỏ hơn",
+            "Giảm font hệ thống"
+          ],
+          "answerIndex": 1,
+          "explanation": "UI nên thích ứng với nội dung và thiết lập trợ năng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Modifier mặc định nên để ở đâu trong API composable?",
+          "back": "Đặt modifier: Modifier = Modifier để caller tùy bố cục."
+        },
+        {
+          "id": "fc2",
+          "front": "Đơn vị dp và sp khác nhau thế nào?",
+          "back": "dp dùng đo giao diện theo mật độ, sp phản ánh cả cỡ chữ người dùng."
+        }
+      ]
+    },
+    {
+      "id": "android-03-l02",
+      "title": "LazyColumn, key và trạng thái rỗng",
+      "summary": "Hiện danh sách dài, giữ định danh hàng khi lọc hoặc đổi thứ tự.",
+      "minutes": 45,
+      "bodyMarkdown": "## Danh sách được dựng theo nhu cầu\n\nDùng `LazyColumn` cho danh sách có thể dài. Khóa của hàng nên là ID nghiệp vụ ổn định. Khi thêm hay lọc, item có thể đổi vị trí nhưng ID vẫn như cũ. Với danh sách rỗng, giải thích phù hợp: chưa tạo mục hoặc không có mục khớp bộ lọc.\n\nDùng `StudySession` ở chương 2 và `SessionCard` ở bài trước. Import thêm `androidx.compose.foundation.lazy.LazyColumn` và `androidx.compose.foundation.lazy.items`.\n\n```kotlin\n@Composable\nfun SessionList(\n    sessions: List<StudySession>,\n    onOpen: (Long) -> Unit,\n) {\n    if (sessions.isEmpty()) {\n        Box(\n            modifier = Modifier.fillMaxSize(),\n            contentAlignment = Alignment.Center,\n        ) {\n            Text(\"Không có phiên học trong mục này.\")\n        }\n    } else {\n        LazyColumn(\n            contentPadding = PaddingValues(16.dp),\n            verticalArrangement = Arrangement.spacedBy(8.dp),\n        ) {\n            items(items = sessions, key = { it.id }) { session ->\n                SessionCard(session.title, session.minutes, session.done, {\n                    onOpen(session.id)\n                })\n            }\n        }\n    }\n}\n```\n\nThêm import `Box`, `Alignment`, `PaddingValues`, `Arrangement` và `fillMaxSize` theo các package Compose foundation/layout, ui. Khi đặt LazyColumn dưới phần đầu cố định trong Column, dùng `Modifier.weight(1f)` ở vùng chứa phù hợp để cấp chiều cao còn lại. Trong phần hiển thị trường hợp tải, dùng state riêng để không nhầm loading với kết quả rỗng.\n\n### Thực hành\n\nSinh 250 mục có ID từ 1 trở lên. Lọc theo trạng thái Done rồi đảo thứ tự. Chạm hàng đầu và in ID. ID phải khớp dữ liệu, kể cả khi chỉ số hiện tại đã đổi. Thêm kéo xuống và xoay máy, quan sát vị trí cuộn với `rememberLazyListState` và chính sách giữ UI state của bạn.\n\n[Lists and grids in Compose](https://developer.android.com/develop/ui/compose/lists)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Key nào tốt cho hàng có thể đổi vị trí?",
+          "options": [
+            "ID ổn định của phiên học",
+            "Chỉ số hiện tại",
+            "Số ngẫu nhiên mỗi lần",
+            "Một chuỗi chung"
+          ],
+          "answerIndex": 0,
+          "explanation": "ID giữ nguyên qua thay đổi thứ tự."
+        },
+        {
+          "id": "q2",
+          "question": "Compose dùng LazyColumn để làm gì?",
+          "options": [
+            "Tạo và bố trí các mục danh sách theo nhu cầu",
+            "Bắt buộc nạp hết UI một lần",
+            "Đóng gói AAB",
+            "Tạo migration Room"
+          ],
+          "answerIndex": 0,
+          "explanation": "Lazy layout giới hạn công việc vào phần cần hiển thị."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "List rỗng có đồng nghĩa đang tải không?",
+          "back": "Không. Hai trạng thái cần được mô hình hóa khác nhau."
+        },
+        {
+          "id": "fc2",
+          "front": "Khi nào dùng contentPadding cho LazyColumn?",
+          "back": "Khi cần chừa khoảng quanh các mục bên trong vùng cuộn."
+        }
+      ]
+    },
+    {
+      "id": "android-03-l03",
+      "title": "Form, state hoisting và side effects",
+      "summary": "Xác thực dữ liệu nhập, nâng state và chọn vòng đời cho tác dụng phụ.",
+      "minutes": 55,
+      "bodyMarkdown": "## Nâng state đến nơi sở hữu\n\n`TitleField` nhận giá trị và callback. Cha điều phối bản nháp, quy tắc và lưu. Khi dùng một state ở nhiều thành phần, nâng lên cha chung. Với bản nháp nhỏ thuộc UI, `rememberSaveable` giữ qua tái tạo có hỗ trợ lưu. ViewModel giữ nghiệp vụ và dữ liệu màn hình.\n\n```kotlin\n@Composable\nfun TitleField(\n    value: String,\n    onChange: (String) -> Unit,\n    submitted: Boolean,\n) {\n    val invalid = submitted && value.isBlank()\n    OutlinedTextField(\n        value = value,\n        onValueChange = onChange,\n        label = { Text(\"Tên phiên học\") },\n        singleLine = true,\n        isError = invalid,\n        supportingText = if (invalid) ({ Text(\"Nhập tên phiên học.\") }) else null,\n        modifier = Modifier.fillMaxWidth(),\n    )\n}\n```\n\nTrong cha, khai báo `var draft by rememberSaveable { mutableStateOf(\"\") }`. Import delegation `getValue`, `setValue` và `androidx.compose.runtime.saveable.rememberSaveable`. Truyền callback `{ draft = it }`. Khi nhấn Lưu, thử trim và xác thực rồi mới gửi. Khóa nút khi đang ghi và giữ nội dung nếu ghi thất bại.\n\nDùng `LaunchedEffect(key)` khi một state đầu vào cần khởi động coroutine gắn với composition. Khi key đổi, công việc trước bị hủy. Dùng `DisposableEffect(key)` cho đăng ký listener cần hủy đăng ký. Tránh gọi ghi dữ liệu, gửi analytics hay mở route trực tiếp trong thân composable.\n\n### Thực hành\n\nThêm trường thời lượng, hiển thị lỗi bằng `parseMinutes` chương 2. Bấm Lưu với chuỗi trắng và 0 phút. Sau đó sửa thành tên hợp lệ và 25 phút. Bản submit chỉ xuất hiện cho trường hợp hợp lệ. Xoay máy khi đang nhập và kiểm tra bản nháp của UI.\n\n[State trong Compose](https://developer.android.com/develop/ui/compose/state) · [Side-effects](https://developer.android.com/develop/ui/compose/side-effects)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "State hoisting dùng kiểu giao tiếp nào?",
+          "options": [
+            "Giá trị xuống, sự kiện lên",
+            "Hai nguồn dữ liệu sao chép độc lập",
+            "Mỗi lần vẽ chạy ghi DB",
+            "Tự mở Activity với mọi build"
+          ],
+          "answerIndex": 0,
+          "explanation": "Cha sở hữu state, composable nhận state và gửi hành động."
+        },
+        {
+          "id": "q2",
+          "question": "Khi key của LaunchedEffect đổi, khối trước sẽ ra sao?",
+          "options": [
+            "Chạy vô hạn",
+            "Bị hủy và effect chạy theo key mới",
+            "Luôn ghi xuống Room",
+            "Biến thành DisposableEffect"
+          ],
+          "answerIndex": 1,
+          "explanation": "Key xác định vòng đời coroutine được effect khởi tạo."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "rememberSaveable phù hợp dữ liệu nào?",
+          "back": "State UI nhỏ có thể lưu và khôi phục, ví dụ chuỗi đang nhập."
+        },
+        {
+          "id": "fc2",
+          "front": "DisposableEffect phù hợp trường hợp nào?",
+          "back": "Khi cần đăng ký và gỡ một listener theo vòng đời composition."
+        }
+      ]
+    }
+  ]
+}

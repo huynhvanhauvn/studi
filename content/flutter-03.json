@@ -1,0 +1,148 @@
+{
+  "packId": "flutter-03",
+  "course": {
+    "id": "flutter",
+    "title": "Flutter từ cơ bản đến thực chiến",
+    "chapter": 3
+  },
+  "subject": "Flutter từ cơ bản đến thực chiến",
+  "title": "Chương 3 · Dart bất đồng bộ",
+  "description": "Kết hợp Future, Stream và dữ liệu JSON có kiểm tra kiểu.",
+  "lessons": [
+    {
+      "id": "flutter-03-l01",
+      "title": "Future, await và lỗi bất đồng bộ",
+      "summary": "Chạy tác vụ theo thứ tự hoặc song song và xử lý timeout.",
+      "minutes": 35,
+      "bodyMarkdown": "## Future biểu diễn một kết quả đến sau\n\n`Future<T>` hoàn thành với một giá trị hoặc lỗi. `await` nhường lượt trong khi chờ, rồi tiếp tục hàm async. Tác vụ CPU đồng bộ chạy lâu vẫn có thể chặn UI dù được viết bên trong một hàm async.\n\n```dart\nimport 'dart:async';\n\nFuture<int> sessionMinutes(int minutes) async {\n  await Future<void>.delayed(const Duration(milliseconds: 80));\n  if (minutes < 0) throw ArgumentError.value(minutes);\n  return minutes;\n}\n\nFuture<void> main() async {\n  try {\n    final result = await Future.wait([\n      sessionMinutes(20),\n      sessionMinutes(30),\n    ]).timeout(const Duration(seconds: 1));\n    print(result); // [20, 30]\n  } on TimeoutException {\n    print('Đã quá thời gian chờ');\n  } on ArgumentError catch (error) {\n    print('Đầu vào sai: $error');\n  } finally {\n    print('Kết thúc lượt tải');\n  }\n}\n```\n\nHai lời gọi được khởi tạo trước khi chờ cả nhóm. `Future.wait` trả các giá trị theo thứ tự đầu vào. Dùng hai lần `await` nối tiếp khi tác vụ sau cần kết quả trước. Timeout của Future bọc ngoài giới hạn thời gian chờ, và tác vụ nguồn vẫn có thể tiếp tục chạy.\n\n### Thực hành\n\nĐổi 30 thành -1 để quan sát nhánh lỗi. Đặt timeout 10 ms để quan sát nhánh timeout. Trong bản gốc, thử tính tổng các phiên. Kết quả là 50. Nếu UI cho phép tìm kiếm liên tiếp, thử tưởng tượng kết quả cũ về sau kết quả mới. Bài FutureBuilder sẽ xử lý việc gắn kết quả đúng lượt.\n\n[Asynchronous programming](https://dart.dev/libraries/async/async-await)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Hai Future độc lập được tạo trước Future.wait có thể tiến triển thế nào?",
+          "options": [
+            "Chỉ Future cuối chạy",
+            "Có thể tiến triển đồng thời",
+            "Bắt buộc theo thứ tự",
+            "Chỉ chạy khi đóng app"
+          ],
+          "answerIndex": 1,
+          "explanation": "Cả hai tác vụ đã được khởi tạo trước lần await duy nhất."
+        },
+        {
+          "id": "q2",
+          "question": "Future.timeout có tự hủy tác vụ nguồn không?",
+          "options": [
+            "Có trong mọi trường hợp",
+            "Không tự hủy tác vụ nguồn",
+            "Chỉ với số nguyên",
+            "Nó ngăn thực thi finally"
+          ],
+          "answerIndex": 1,
+          "explanation": "Timeout chỉ làm Future bọc ngoài kết thúc theo luật timeout."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi nào dùng await nối tiếp?",
+          "back": "Khi thao tác sau phụ thuộc kết quả hoặc tác động của thao tác trước."
+        },
+        {
+          "id": "fc2",
+          "front": "Đặt việc dọn dẹp bất kể thành công hay lỗi ở đâu?",
+          "back": "Trong finally."
+        }
+      ]
+    },
+    {
+      "id": "flutter-03-l02",
+      "title": "Stream và vòng đời subscription",
+      "summary": "Nhận nhiều sự kiện và dọn subscription khi rời màn hình.",
+      "minutes": 35,
+      "bodyMarkdown": "## Một chuỗi giá trị theo thời gian\n\nStream có thể phát dữ liệu, lỗi và tín hiệu kết thúc. Nguồn ví dụ dưới đây bắt đầu đếm từ 1 và phát ba lần.\n\n```dart\nStream<int> ticks() => Stream<int>.periodic(\n  const Duration(milliseconds: 250),\n  (index) => index + 1,\n).take(3);\n\nFuture<void> main() async {\n  await for (final tick in ticks()) {\n    print(tick);\n  }\n}\n```\n\n`await for` tiêu thụ tuần tự. Với `listen`, giữ `StreamSubscription` nếu cần dừng nghe chủ động. Stream single-subscription dành cho một người nghe. Broadcast hỗ trợ nhiều người nghe và bạn không nên giả định người vào sau nhận được lịch sử.\n\n### Gắn với widget\n\nĐoạn dưới là thành phần của một `State` có trường số nguyên `elapsed`. Đặt `import 'dart:async';` ở đầu file và đưa hàm `ticks` vào cùng thư viện.\n\n```dart\nStreamSubscription<int>? _subscription;\n\n@override\nvoid initState() {\n  super.initState();\n  _subscription = ticks().listen((value) {\n    if (!mounted) return;\n    setState(() => elapsed = value);\n  });\n}\n\n@override\nvoid dispose() {\n  unawaited(_subscription?.cancel());\n  super.dispose();\n}\n```\n\nNếu một stream chỉ phục vụ render, `StreamBuilder` có thể quản lý subscription. Chuẩn bị stream trong vòng đời phù hợp để các lần build không tạo lại nguồn.\n\n### Thực hành\n\nDùng `StreamBuilder<int>` hiện mỗi giá trị. Quan sát chưa có dữ liệu, có dữ liệu và kết thúc. Nếu đẩy sang màn khác, kiểm tra màn vẫn nằm trong stack hay đã bị hủy trước khi kỳ vọng `dispose` chạy.\n\n[Using streams](https://dart.dev/libraries/async/using-streams)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Đối tượng nào dùng khi cần dừng nghe stream?",
+          "options": [
+            "BuildContext",
+            "StreamSubscription",
+            "ThemeData",
+            "FutureOr"
+          ],
+          "answerIndex": 1,
+          "explanation": "Subscription là kết nối tới nguồn và có phương thức cancel."
+        },
+        {
+          "id": "q2",
+          "question": "Nếu widget tự listen tới stream thì nên cancel khi nào?",
+          "options": [
+            "Sau mỗi build",
+            "Khi widget dispose",
+            "Trước super.initState",
+            "Chỉ khi ứng dụng hết RAM"
+          ],
+          "answerIndex": 1,
+          "explanation": "Dispose là điểm kết thúc vòng đời của State."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Future và Stream dùng cho dạng kết quả nào?",
+          "back": "Future cho một kết quả hay lỗi, Stream cho chuỗi sự kiện."
+        },
+        {
+          "id": "fc2",
+          "front": "StreamBuilder làm gì?",
+          "back": "Lắng nghe stream và dựng UI theo snapshot trong vòng đời widget."
+        }
+      ]
+    },
+    {
+      "id": "flutter-03-l03",
+      "title": "Đọc JSON thành kiểu dữ liệu rõ ràng",
+      "summary": "Xác thực dữ liệu ở biên hệ thống và viết mô hình serialize được.",
+      "minutes": 40,
+      "bodyMarkdown": "## Parse ở ranh giới\n\n`jsonDecode` có thể trả map, list, số, chuỗi, bool hoặc null. Kiểm tra cả kiểu gốc lẫn trường trước khi đưa vào model. Chuyển thông tin bất hợp lệ thành lỗi có thể kiểm thử.\n\n```dart\nimport 'dart:convert';\n\nclass Topic {\n  const Topic(this.id, this.title);\n\n  final int id;\n  final String title;\n\n  factory Topic.fromJson(Object? json) {\n    if (json case {'id': int id, 'title': String title}\n        when title.trim().isNotEmpty) {\n      return Topic(id, title.trim());\n    }\n    throw const FormatException('Chủ đề cần id dạng số và tiêu đề.');\n  }\n\n  Map<String, Object?> toJson() => {'id': id, 'title': title};\n}\n\nList<Topic> decodeTopics(String body) {\n  final Object? json = jsonDecode(body);\n  if (json is! List) throw const FormatException('Cần một danh sách.');\n  return json.map(Topic.fromJson).toList(growable: false);\n}\n\nvoid main() {\n  final topics = decodeTopics('[{\"id\":1,\"title\":\" Widget \"}]');\n  print(jsonEncode(topics.map((topic) => topic.toJson()).toList()));\n}\n```\n\nPattern map yêu cầu khóa và kiểu tương ứng, đồng thời cho phép trường bổ sung để tương thích khi API mở rộng. Với trường tùy chọn, quyết định trước giá trị mặc định hay từ chối loại dữ liệu khác. Viết unit test cho JSON sai cú pháp, sai schema và dữ liệu đúng.\n\n### Thực hành\n\nThử `[]`, `{}`, `[{\"id\":\"1\",\"title\":\"Dart\"}]` và `[{\"id\":1,\"title\":\" \"}]`. Chỉ trường hợp đầu trả danh sách rỗng. Thêm test round-trip cho một danh sách gồm hai chủ đề. So sánh ID và tiêu đề sau khi encode rồi decode.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Tại sao kiểm tra Object? trước khi tạo Topic?",
+          "options": [
+            "Vì JSON có thể chứa kiểu hoặc cấu trúc khác dự kiến",
+            "Để đổi màu AppBar",
+            "Vì mọi JSON đều là list",
+            "Để bỏ qua lỗi API"
+          ],
+          "answerIndex": 0,
+          "explanation": "JSON đúng cú pháp có thể sai hợp đồng nghiệp vụ."
+        },
+        {
+          "id": "q2",
+          "question": "Trường hợp nào nên báo FormatException theo ví dụ?",
+          "options": [
+            "ID số và tiêu đề hợp lệ",
+            "Tiêu đề chỉ gồm dấu cách",
+            "Danh sách rỗng",
+            "Obj hợp lệ có thêm trường mới"
+          ],
+          "answerIndex": 1,
+          "explanation": "Điều kiện guard yêu cầu tiêu đề sau khi trim còn nội dung."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Parse JSON tốt nhất nằm ở đâu?",
+          "back": "Ở lớp dữ liệu hoặc ranh giới đọc dữ liệu, trước khi UI dùng model."
+        },
+        {
+          "id": "fc2",
+          "front": "Round-trip test là gì?",
+          "back": "Encode rồi decode và đối chiếu các thuộc tính quan trọng."
+        }
+      ]
+    }
+  ]
+}

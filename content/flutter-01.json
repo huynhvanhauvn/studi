@@ -1,0 +1,148 @@
+{
+  "packId": "flutter-01",
+  "course": {
+    "id": "flutter",
+    "title": "Flutter từ cơ bản đến thực chiến",
+    "chapter": 1
+  },
+  "subject": "Flutter từ cơ bản đến thực chiến",
+  "title": "Chương 1 · Khởi động",
+  "description": "Cài Flutter, chạy ứng dụng đầu tiên và làm quen với cách đọc lỗi.",
+  "lessons": [
+    {
+      "id": "flutter-01-l01",
+      "title": "Lộ trình và môi trường phát triển",
+      "summary": "Cài Flutter SDK và chuẩn bị một thiết bị để chạy bài tập.",
+      "minutes": 25,
+      "bodyMarkdown": "## Kết quả của khóa học\n\nBạn sẽ xây **Study Tasks**, ứng dụng quản lý việc học có danh sách, bộ lọc, màn hình thêm việc và lưu cục bộ. Các chương đầu dùng một dự án thử nghiệm để học từng kỹ thuật. Chương 10 cung cấp mã tham chiếu hoàn chỉnh để bạn lắp và kiểm thử đồ án trong một dự án riêng.\n\n### Cách học\n\nĐọc theo thứ tự chương. Chạy đoạn mã, dự đoán kết quả trước khi thay đổi, rồi làm bài thực hành. Dùng quiz để kiểm tra khái niệm và dùng thẻ để ôn lại. Bạn có thể bắt đầu bằng web và dùng thiết bị Android hoặc iOS khi học kiểm thử thiết bị. Kiến thức lập trình cơ bản có ích. Chương 2 ôn Dart từ kiểu dữ liệu đến mô hình.\n\n## Cài công cụ\n\n1. Cài Flutter SDK kênh stable và đưa thư mục `flutter/bin` vào PATH. Dart đi kèm Flutter SDK.\n2. Cài VS Code cùng tiện ích Flutter hoặc dùng Android Studio. Mở terminal mới để nhận PATH.\n3. Chọn một đích. Web dùng Chrome. Android cần Android SDK và emulator hoặc máy thật. iOS cần macOS, Xcode và simulator hoặc máy thật.\n4. Kiểm tra những mục liên quan đến đích bạn chọn.\n\n```sh\nflutter --version\nflutter doctor -v\nflutter devices\n```\n\n| Triệu chứng | Cách kiểm tra |\n| --- | --- |\n| Terminal không tìm thấy `flutter` | Kiểm tra PATH và mở lại terminal. |\n| Danh sách thiết bị trống | Khởi động emulator, mở simulator hoặc kiểm tra Chrome. |\n| Android SDK thiếu giấy phép | Hoàn thành thiết lập Android SDK rồi chạy `flutter doctor --android-licenses`. |\n| Hai lệnh Flutter và Dart cho kết quả bất ngờ | Kiểm tra `which flutter` và `which dart` trên macOS/Linux, hoặc `where flutter` và `where dart` trên Windows. |\n\n### Thực hành\n\nGhi vào ghi chú Studi phiên bản Flutter, phiên bản Dart và ID thiết bị. Bạn đạt yêu cầu khi `flutter devices` hiện ít nhất một đích có thể chọn. Nếu dùng DartPad để thử vài ví dụ, tiếp tục cài SDK cục bộ trước phần package và build.\n\n[Tài liệu cài Flutter](https://docs.flutter.dev/install) · [DartPad](https://dartpad.dev/)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Bạn có cần cài Dart SDK riêng để dùng Flutter không?",
+          "options": [
+            "Luôn cần",
+            "Flutter SDK đã kèm Dart",
+            "Chỉ cần khi dùng Chrome",
+            "Chỉ cần khi dùng VS Code"
+          ],
+          "answerIndex": 1,
+          "explanation": "Flutter SDK đi kèm Dart SDK tương thích."
+        },
+        {
+          "id": "q2",
+          "question": "Lệnh nào liệt kê các đích Flutter đang nhận diện?",
+          "options": [
+            "flutter analyze",
+            "flutter pub get",
+            "flutter devices",
+            "dart format"
+          ],
+          "answerIndex": 2,
+          "explanation": "flutter devices hiện các thiết bị và trình duyệt sẵn sàng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "flutter doctor -v dùng để làm gì?",
+          "back": "Kiểm tra chi tiết SDK và công cụ cần cho các nền tảng."
+        },
+        {
+          "id": "fc2",
+          "front": "Muốn chạy iOS simulator cần gì?",
+          "back": "Một máy macOS đã cài và thiết lập Xcode."
+        }
+      ]
+    },
+    {
+      "id": "flutter-01-l02",
+      "title": "Tạo và chạy ứng dụng đầu tiên",
+      "summary": "Chạy dự án lab và thay màn hình mẫu bằng một Scaffold.",
+      "minutes": 30,
+      "bodyMarkdown": "## Tạo dự án lab\n\n```sh\nflutter create flutter_lab\ncd flutter_lab\nflutter run -d chrome\n```\n\nNếu dùng đích khác, thay `chrome` bằng ID trong `flutter devices`. Dùng `flutter_lab` từ chương 1 đến chương 9. Các ví dụ ghi rõ khi một đoạn chỉ là thành phần cần đặt vào project.\n\n| Tệp | Vai trò |\n| --- | --- |\n| `lib/main.dart` | Hàm main và điểm vào UI. |\n| `pubspec.yaml` | Tên package, phụ thuộc, assets và cấu hình. |\n| `test/` | Kiểm thử tự động. |\n| `android/`, `ios/`, `web/` | Cấu hình theo nền tảng. |\n\nThay nội dung `lib/main.dart` bằng ví dụ này. Bài kiểm thử bộ đếm do mẫu tạo sẵn sẽ cần được thay bằng bài kiểm thử mới ở chương 8.\n\n```dart\nimport 'package:flutter/material.dart';\n\nvoid main() => runApp(const LabApp());\n\nclass LabApp extends StatelessWidget {\n  const LabApp({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    return MaterialApp(\n      title: 'Flutter Lab',\n      home: Scaffold(\n        appBar: AppBar(title: const Text('Flutter Lab')),\n        body: const Center(child: Text('Xin chào Flutter!')),\n      ),\n    );\n  }\n}\n```\n\n`runApp` gắn widget gốc. `MaterialApp` cung cấp cấu hình chung cho ứng dụng Material. `Scaffold` bố trí các khu vực của một màn hình. Hàm `build` trả về những gì UI cần hiển thị.\n\n### Thực hành\n\nĐổi chuỗi chào, lưu rồi nhấn `r` tại terminal đang chạy Flutter để hot reload. Thêm `Text` thứ hai bằng `Column` trong `Center`, với `mainAxisSize: MainAxisSize.min`. Kết quả là hai dòng xếp dọc quanh tâm màn hình.\n\n[Flutter learning pathway](https://docs.flutter.dev/learn/pathway)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Widget nào cung cấp các vị trí appBar và body cho một màn hình?",
+          "options": [
+            "Text",
+            "Scaffold",
+            "Center",
+            "BuildContext"
+          ],
+          "answerIndex": 1,
+          "explanation": "Scaffold định nghĩa bố cục cơ bản của một màn hình."
+        },
+        {
+          "id": "q2",
+          "question": "Sau khi sửa nội dung Text, lệnh tương tác nào thử trước?",
+          "options": [
+            "r trong flutter run",
+            "flutter clean",
+            "flutter create",
+            "dart pub cache repair"
+          ],
+          "answerIndex": 0,
+          "explanation": "Hot reload áp dụng nhiều thay đổi Dart mà vẫn giữ trạng thái đang có."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "runApp làm gì?",
+          "back": "Gắn widget gốc vào cây ứng dụng Flutter."
+        },
+        {
+          "id": "fc2",
+          "front": "Phụ thuộc và assets được khai báo ở đâu?",
+          "back": "Trong pubspec.yaml của dự án."
+        }
+      ]
+    },
+    {
+      "id": "flutter-01-l03",
+      "title": "Vòng lặp sửa mã và đọc lỗi",
+      "summary": "Phân biệt lỗi phân tích, lỗi runtime và lỗi bố cục.",
+      "minutes": 25,
+      "bodyMarkdown": "## Quy trình hằng ngày\n\n```sh\ndart format lib\nflutter analyze\nflutter run -d chrome\n```\n\nTrong `flutter run`, dùng `r` để hot reload, `R` để hot restart và `q` để thoát. Hot reload dựng lại widget với trạng thái còn sống. Hot restart chạy lại ứng dụng Dart, nên trường khởi tạo và `main` được chạy lại. Thay đổi plugin, cấu hình native hoặc tài nguyên build có thể cần dừng và chạy lại hoàn toàn.\n\n| Loại lỗi | Dấu hiệu | Bước đầu |\n| --- | --- | --- |\n| Phân tích | Tên không tồn tại, sai kiểu | Mở vị trí được chỉ ra, kiểm tra chữ ký hàm. |\n| Runtime | Exception xuất hiện khi tương tác | Tái hiện với thao tác nhỏ nhất, đọc lỗi đầu và khung stack thuộc project. |\n| Layout | Vạch báo overflow hoặc thông báo constraints | Dùng Flutter Inspector xem trục và kích thước widget cha cấp. |\n\n### Thực hành có chủ đích\n\n1. Sửa `Text('Xin chào')` thành `Text(42)`. Chạy `flutter analyze`, đọc lỗi kiểu, rồi sửa bằng `Text('${42}')`.\n2. Đặt chuỗi rất dài vào `Row` có `Icon` đứng cạnh. Thu hẹp cửa sổ để quan sát overflow. Bọc `Text` bằng `Expanded` và thử lại.\n3. Đặt breakpoint tại `build` khi chạy từ IDE. Thay đổi một thuộc tính để thấy widget được dựng lại.\n\nGhi lại ba dòng cho mỗi lỗi: cách tái hiện, nguyên nhân, cách kiểm tra bản sửa.\n\n[Tài liệu DevTools](https://docs.flutter.dev/tools/devtools)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Bạn thay giá trị khởi tạo của một trường State. Cách nào chạy lại khởi tạo một cách rõ ràng?",
+          "options": [
+            "Hot restart",
+            "Chỉ kéo cửa sổ",
+            "Chỉ đổi theme",
+            "Chỉ chạy formatter"
+          ],
+          "answerIndex": 0,
+          "explanation": "Hot restart tạo lại trạng thái Dart thay vì giữ State hiện có."
+        },
+        {
+          "id": "q2",
+          "question": "Lỗi RenderFlex overflow nên kiểm tra gì trước tiên?",
+          "options": [
+            "Chữ ký số",
+            "Tên project",
+            "Constraints và trục của Row/Column",
+            "Bản quyền font"
+          ],
+          "answerIndex": 2,
+          "explanation": "Overflow thường đến từ nội dung cần nhiều chỗ hơn kích thước cha cho phép."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "flutter analyze khác dart format thế nào?",
+          "back": "Analyze phát hiện vấn đề trong mã. Format chuẩn hóa cách trình bày."
+        },
+        {
+          "id": "fc2",
+          "front": "Hot reload có gọi lại main không?",
+          "back": "Thông thường không. Dùng hot restart để chạy lại điểm vào Dart."
+        }
+      ]
+    }
+  ]
+}

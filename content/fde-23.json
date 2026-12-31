@@ -1,0 +1,113 @@
+{
+  "packId": "fde-23",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 23
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 23 · Sẵn sàng sản xuất, accessibility và chuỗi cung ứng",
+  "description": "Dự án 2. Đưa bằng chứng kỹ thuật và UAT vào một hồ sơ có thể kiểm.",
+  "lessons": [
+    {
+      "id": "fde-23-l01",
+      "title": "Phụ thuộc, build và hồ sơ kiểm soát",
+      "summary": "Cho phép người duyệt lần lại thứ đang chạy.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nDùng lockfile nhất quán, review thay đổi phụ thuộc và xuất manifest/SBOM cho đúng artifact. Duy trì quy trình review finding của scanner theo phạm vi ảnh hưởng, owner và thời hạn. Artifact có revision, build, kiểm thử và nguồn. Security review cần dữ liệu đi đâu, quyền, retention, audit và đường liên lạc.\n\n## Áp dụng vào dự án\n\nChạy lần cài sạch rồi xuất manifest. Gắn đầu ra build/test với checklist bảo mật. Khi phát hiện thư viện cần sửa, lưu phiên bản, đường dùng và kế hoạch xử lý trong ticket riêng. Ghi rõ hồ sơ lab mô phỏng.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "SBOM cần khớp với thứ gì?",
+          "options": [
+            "Nhánh mới nhất bất kể bản phát hành",
+            "Tên dự án",
+            "Artifact và phiên bản thực sự được phát hành",
+            "Mọi máy developer"
+          ],
+          "answerIndex": 2,
+          "explanation": "Danh sách thành phần phải đúng bản đang đánh giá để triage và restore."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "SBOM cần khớp với thứ gì?",
+          "back": "Artifact và phiên bản thực sự được phát hành"
+        },
+        {
+          "id": "fc2",
+          "front": "Finding cần owner và trường nào khác?",
+          "back": "Danh sách thành phần phải đúng bản đang đánh giá để triage và restore."
+        }
+      ]
+    },
+    {
+      "id": "fde-23-l02",
+      "title": "Accessibility, UAT và phối hợp GRC",
+      "summary": "Kiểm người dùng hoàn thành tác vụ và chủ sở hữu duyệt đúng phạm vi.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nKiểm keyboard-only, thứ tự focus, accessible names, thông báo lỗi, contrast và live status. Dùng test tự động để bắt lỗi phổ biến rồi kiểm trải nghiệm thực. Phân biệt security evidence, đánh giá quy trình và quyết định pháp lý; lưu câu hỏi cần người có thẩm quyền xác minh.\n\n## Áp dụng vào dự án\n\nLuyện dùng tab vào form điều chuyển, xác nhận label, submit, đọc lỗi và quay về danh sách. Kiểm chữ trạng thái bên cạnh màu. Với retention, ghi loại dữ liệu, ai truy cập và vị trí bằng chứng xóa để GRC phản hồi.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Điều nào cần kiểm thử bằng bàn phím thật?",
+          "options": [
+            "Tên bundle",
+            "Có thể hoàn tất điều chuyển và tìm lại focus sau lỗi",
+            "Phiên bản Node trong lockfile",
+            "Tổng kích thước tarball"
+          ],
+          "answerIndex": 1,
+          "explanation": "Khả năng hoàn thành tác vụ phụ thuộc thứ tự và trạng thái focus tại runtime."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Điều nào cần kiểm thử bằng bàn phím thật?",
+          "back": "Có thể hoàn tất điều chuyển và tìm lại focus sau lỗi"
+        },
+        {
+          "id": "fc2",
+          "front": "Nêu một câu hỏi retention cần chủ dữ liệu xác nhận.",
+          "back": "Khả năng hoàn thành tác vụ phụ thuộc thứ tự và trạng thái focus tại runtime."
+        }
+      ]
+    },
+    {
+      "id": "fde-23-l03",
+      "title": "Lab · Gói bằng chứng readiness",
+      "summary": "Nộp SBOM, phiếu accessibility và bảng review có owner.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nĐội Security hỏi bản build gồm gì. Agent dùng bàn phím báo mất focus ở bước báo lỗi.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm sbom --sbom-format cyclonedx > sbom.json\nnpm test\nnpm run build\n```\n\n## Thực hiện\n\n1. Tạo SBOM nếu npm hỗ trợ và chạy build/test, ghi mã phiên bản artifact.\n2. Chạy API và web trong hai terminal, thao tác không chuột, chụp hoặc mô tả focus trước/sau.\n3. Tạo gói bằng chứng chia người duyệt kỹ thuật, nghiệp vụ, quyền riêng tư và hỗ trợ.\n\n## Bài nộp\n\nNộp SBOM, phiếu accessibility và bảng review có owner.\n\n## Điều kiện đạt\n\nMỗi phát hiện có bước tái hiện và mức tác động. Đính đường dữ liệu và quyền cho người duyệt.\n",
+      "solutionMarkdown": "Đánh dấu focus sau lỗi tới thông báo hoặc trường liên quan, giữ chữ trạng thái. Lưu SBOM cùng checksum/revision trong hồ sơ test. Người nghiệp vụ xác nhận hành trình và nhóm cần hỗ trợ.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Tại sao cần cả scanner và UAT keyboard?",
+          "options": [
+            "Chỉ để có thêm checklist",
+            "Hai cách thấy các loại vấn đề khác nhau",
+            "Để bỏ test quyền",
+            "Để bỏ manifest"
+          ],
+          "answerIndex": 1,
+          "explanation": "Kiểm tự động tìm lỗi cấu trúc. Thao tác bàn phím xác minh luồng thực."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Tại sao cần cả scanner và UAT keyboard?",
+          "back": "Hai cách thấy các loại vấn đề khác nhau"
+        },
+        {
+          "id": "fc2",
+          "front": "Thông báo lỗi nên giúp người dùng làm gì?",
+          "back": "Kiểm tự động tìm lỗi cấu trúc. Thao tác bàn phím xác minh luồng thực."
+        }
+      ]
+    }
+  ]
+}

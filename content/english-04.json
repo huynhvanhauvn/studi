@@ -1,0 +1,258 @@
+{
+  "packId": "english-04",
+  "course": {
+    "id": "english-communication",
+    "title": "Tiếng Anh giao tiếp A1–A2",
+    "chapter": 4
+  },
+  "subject": "Tiếng Anh",
+  "title": "Chương 4 · Quá khứ, kế hoạch và cuộc hẹn",
+  "description": "Kể một việc đã qua, nhắc mốc thời gian và sắp xếp việc sắp tới.",
+  "lessons": [
+    {
+      "id": "english-04-l01",
+      "title": "Quá khứ đơn và việc đã hoàn thành",
+      "summary": "Kể việc hôm qua, đặt câu hỏi và trả lời về hành động đã xong.",
+      "minutes": 25,
+      "bodyMarkdown": "## Mục tiêu\n\nNói về hai đến bốn hành động ở một thời điểm đã qua. Dùng dạng quá khứ của động từ trong câu khẳng định. Với hầu hết động từ, câu hỏi và phủ định dùng **did / didn't + nguyên mẫu**.\n\n| Câu | Mẫu |\n| --- | --- |\n| Khẳng định | I visited a friend yesterday. |\n| Bất quy tắc | We went to a museum. |\n| Câu hỏi | Did you go to the museum? |\n| Phủ định | We didn't go on Sunday. |\n\nĐộng từ **be** có **was/were** và cách hỏi riêng: *Was it busy?* / *Were they tired?* Một số dạng thường gặp: **go → went**, **see → saw**, **have → had**, **get → got**. Dùng **yesterday**, **last weekend**, **two days ago** để đặt việc vào mốc thời gian rõ.\n\n### Thực hành\n\nNghe Leo kể cuối tuần. Ghi nơi, người đi cùng và món anh ấy mua. Sau đó viết bốn câu về hôm qua: một động từ dạng **-ed**, một động từ bất quy tắc, một câu phủ định và một câu hỏi. Đọc lại, chú ý không dùng *did went*.\n\n**Mẫu** *I walked to the station. I saw a friend. We didn't take the train. Did you take the train yesterday?*\n",
+      "listening": {
+        "audioFile": "english-04-l01.mp3",
+        "lines": [
+          {
+            "speaker": "Maya",
+            "text": "What did you do last Saturday?"
+          },
+          {
+            "speaker": "Leo",
+            "text": "I went to the museum with my sister. We saw an old boat."
+          },
+          {
+            "speaker": "Maya",
+            "text": "Did you buy anything?"
+          },
+          {
+            "speaker": "Leo",
+            "text": "Yes, I bought a postcard. We didn’t buy any books."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Leo mua gì?",
+          "options": [
+            "A book",
+            "A postcard",
+            "A ticket to the beach",
+            "A model boat"
+          ],
+          "answerIndex": 1,
+          "explanation": "Bought a postcard nghĩa là đã mua một tấm bưu thiếp."
+        },
+        {
+          "id": "q2",
+          "question": "Chọn câu hỏi đúng.",
+          "options": [
+            "Did you went?",
+            "Did you go?",
+            "Went did you go?",
+            "Do you went?"
+          ],
+          "answerIndex": 1,
+          "explanation": "Sau did đặt động từ nguyên mẫu go."
+        },
+        {
+          "id": "q3",
+          "question": "Dạng quá khứ của see là gì?",
+          "options": [
+            "seeed",
+            "seen trong ví dụ đơn",
+            "saw",
+            "sees"
+          ],
+          "answerIndex": 2,
+          "explanation": "Saw là dạng quá khứ đơn của see."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "last weekend",
+          "back": "cuối tuần trước"
+        },
+        {
+          "id": "fc2",
+          "front": "go → went",
+          "back": "đi → đã đi"
+        },
+        {
+          "id": "fc3",
+          "front": "I didn't go.",
+          "back": "Tôi đã không đi."
+        }
+      ]
+    },
+    {
+      "id": "english-04-l02",
+      "title": "Kể chuyện ngắn theo thứ tự",
+      "summary": "Dùng first, then và finally để kể một sự cố đơn giản.",
+      "minutes": 27,
+      "bodyMarkdown": "## Mục tiêu\n\nKể chuyện đã xảy ra trong 45–60 giây. Người nghe cần biết bối cảnh, việc thay đổi và kết quả. Dùng vài từ nối thay vì lặp *and* cho mọi câu.\n\n| Vai trò | Mẫu |\n| --- | --- |\n| Mở đầu | Last night, I missed my bus. |\n| Trình tự | First, I called a friend. Then, I checked the timetable. |\n| Nguyên nhân | I waited inside because it was cold. |\n| Kết quả | Finally, I got home at nine. |\n\n**Because** giới thiệu nguyên nhân. **So** giới thiệu kết quả: *It was late, so I called a taxi.* Với **was/were**, dùng *was* cho *I/he/she/it* và *were* cho *you/we/they* trong quá khứ cơ bản.\n\n### Thực hành\n\n1. Nghe chuyện của Maya, ghi bốn việc theo đúng thứ tự.\n2. Đọc câu *The bus was late, so I waited inside.* Viết lại bằng *because* mà giữ cùng ý.\n3. Kể một sự cố nhỏ về chuyến đi hoặc bữa ăn. Dùng *first*, *then*, *finally*, và đúng một *because*.\n4. Viết 55–70 từ. Kiểm xem câu đầu cho thời điểm, câu cuối cho kết quả.\n\n**Gợi ý tự kiểm** Nếu đổi thứ tự hai câu giữa, người nghe có hiểu sai diễn biến không? Thêm từ nối ở điểm cần thiết.\n",
+      "listening": {
+        "audioFile": "english-04-l02.mp3",
+        "lines": [
+          {
+            "speaker": "Maya",
+            "text": "Yesterday, I missed my bus. First, I checked the timetable. Then I called my brother. I waited in a café because it was raining. Finally, he picked me up at six."
+          },
+          {
+            "speaker": "Leo",
+            "text": "So you got home by car?"
+          },
+          {
+            "speaker": "Maya",
+            "text": "Yes. I got home before seven."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Maya làm gì ngay sau khi kiểm tra lịch xe?",
+          "options": [
+            "She went home.",
+            "She called her brother.",
+            "She bought a ticket.",
+            "She took the bus."
+          ],
+          "answerIndex": 1,
+          "explanation": "Trong audio, “Then I called my brother” đứng sau việc kiểm lịch xe."
+        },
+        {
+          "id": "q2",
+          "question": "“I waited inside ___ it was cold.” Điền gì để chỉ nguyên nhân?",
+          "options": [
+            "finally",
+            "then",
+            "because",
+            "before"
+          ],
+          "answerIndex": 2,
+          "explanation": "Because đưa ra lý do chờ trong nhà."
+        },
+        {
+          "id": "q3",
+          "question": "Cụm nào dùng để đặt bước cuối?",
+          "options": [
+            "First",
+            "Finally",
+            "On Monday",
+            "Yesterday"
+          ],
+          "answerIndex": 1,
+          "explanation": "Finally báo hiệu chặng cuối của câu chuyện."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "I missed my bus.",
+          "back": "Tôi bị lỡ xe buýt."
+        },
+        {
+          "id": "fc2",
+          "front": "pick someone up",
+          "back": "đón ai bằng phương tiện"
+        },
+        {
+          "id": "fc3",
+          "front": "First → then → finally",
+          "back": "đầu tiên → sau đó → cuối cùng"
+        }
+      ]
+    },
+    {
+      "id": "english-04-l03",
+      "title": "Dự định và sắp lịch hẹn",
+      "summary": "Dùng going to, đề xuất giờ khác và xác nhận cuộc hẹn.",
+      "minutes": 25,
+      "bodyMarkdown": "## Mục tiêu\n\nNói về dự định và sắp một cuộc hẹn có ngày, giờ, địa điểm. **Be going to + động từ** nói về dự định. Khi lịch đã thu xếp, cũng thường nghe hiện tại tiếp diễn: *I'm meeting a friend at six tomorrow.*\n\n| Hành động | Mẫu |\n| --- | --- |\n| Nói dự định | I'm going to study tomorrow. |\n| Hỏi rảnh | Are you free on Thursday? |\n| Đề xuất giờ khác | Can we meet at four instead? |\n| Xác nhận | Thursday at four works for me. |\n\n**Instead** dùng khi thay một lựa chọn bằng lựa chọn khác. Khi đưa lịch, hãy đọc cả ngày lẫn giờ để tránh nhầm. Dùng **in** trước tháng và **on** trước ngày cụ thể: *in May*, *on May eighth*.\n\n### Thực hành\n\nNghe lịch ban đầu và lịch cuối. Viết một dòng xác nhận đủ ngày, giờ, nơi họp. Đổi vai A/B: A rảnh thứ Ba, B rảnh thứ Tư, tìm một giờ phù hợp. Sau đó viết tin nhắn xác nhận dưới 35 từ.\n\n**Mẫu tin nhắn** *Hi Sam, Wednesday at four works for me. Let's meet at the library entrance. See you then!*\n",
+      "listening": {
+        "audioFile": "english-04-l03.mp3",
+        "lines": [
+          {
+            "speaker": "Maya",
+            "text": "Are you free on Thursday at two?"
+          },
+          {
+            "speaker": "Leo",
+            "text": "I’m going to visit a client at two. Can we meet at four instead?"
+          },
+          {
+            "speaker": "Maya",
+            "text": "Four works for me. At the library entrance?"
+          },
+          {
+            "speaker": "Leo",
+            "text": "Yes. Thursday at four, at the library entrance. See you then."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Cuộc hẹn cuối cùng là khi nào?",
+          "options": [
+            "Thursday at two",
+            "Friday at four",
+            "Thursday at four",
+            "Tuesday at four"
+          ],
+          "answerIndex": 2,
+          "explanation": "Đề xuất hai giờ được thay bằng bốn giờ cùng thứ Năm."
+        },
+        {
+          "id": "q2",
+          "question": "Chọn câu nói dự định đúng.",
+          "options": [
+            "I going study tomorrow.",
+            "I’m going to study tomorrow.",
+            "I’m go to study tomorrow.",
+            "I’m going study to tomorrow."
+          ],
+          "answerIndex": 1,
+          "explanation": "Dùng am going to + động từ nguyên mẫu."
+        },
+        {
+          "id": "q3",
+          "question": "Cụm nào xác nhận giờ đề xuất phù hợp?",
+          "options": [
+            "That works for me.",
+            "I missed the bus.",
+            "What does it mean?",
+            "Do you have onions?"
+          ],
+          "answerIndex": 0,
+          "explanation": "That works for me dùng để đồng ý với một lựa chọn như giờ hẹn."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "instead",
+          "back": "thay vào đó"
+        },
+        {
+          "id": "fc2",
+          "front": "Are you free on Thursday?",
+          "back": "Bạn có rảnh vào thứ Năm không?"
+        },
+        {
+          "id": "fc3",
+          "front": "That works for me.",
+          "back": "Lựa chọn đó phù hợp với mình."
+        }
+      ]
+    }
+  ]
+}

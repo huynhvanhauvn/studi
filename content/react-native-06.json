@@ -1,0 +1,148 @@
+{
+  "packId": "react-native-06",
+  "course": {
+    "id": "react-native",
+    "title": "React Native thực chiến với Community CLI và TypeScript",
+    "chapter": 6
+  },
+  "subject": "React Native",
+  "title": "Chương 6 · Tầng native và trải nghiệm đa nền tảng",
+  "description": "Đọc Gradle/Xcode, hiểu TurboModule/Codegen, quyền và trợ năng.",
+  "lessons": [
+    {
+      "id": "react-native-06-l01",
+      "title": "Autolinking, Gradle, CocoaPods và SwiftPM",
+      "summary": "Theo dấu một package từ npm sang binary trên hai nền tảng.",
+      "minutes": 60,
+      "bodyMarkdown": "## Khi một thư viện chứa mã native\n\nnpm cài JavaScript/TypeScript và mã nguồn native của package. Autolinking của React Native phát hiện package support Android/iOS và bổ sung vào build hệ tương ứng. Sau một lần thay dependency native, build lại binary. Nếu dùng CocoaPods, cập nhật Pods. Với template React Native 0.89 mặc định dùng SwiftPM, chạy luồng sync package tương ứng; không trộn lệnh pod install vào một project đã tích hợp SwiftPM nếu tài liệu không hướng dẫn.\n\n```sh\nnpx react-native config\ncd android\n./gradlew :app:dependencies --configuration debugRuntimeClasspath\n```\n\n```sh\n# Dành cho project chọn CocoaPods.\ncd ios\nbundle exec pod install\n```\n\nTrong Gradle, xem `android/settings.gradle`, cấu hình React Native plugin, app/build.gradle, SDK và dependencies. Trong iOS, xem scheme, build phases và linker. Với Pods, mở .xcworkspace và đọc Podfile.lock. Với SwiftPM, mở project/target có package integration và theo tài liệu phiên bản `react-native spm` đang dùng. Nếu JS báo module null sau khi npm install, kiểm nhật ký autolink và binary đang chạy trước khi chỉnh TS types.\n\n### Thực hành\n\nCài một thư viện native nhỏ trong lab (ví dụ Safe Area Context nếu chưa có). Xem output config cho Android/iOS. Build lại trên ít nhất một đích. Tìm dependency trong Gradle hoặc danh sách Pod/SPM. Ghi lại lý do một thư viện chỉ JS không cần bước tương tự và vì sao sửa Manifest cần rebuild.\n\n[React Native native platform](https://reactnative.dev/docs/native-platform) · [React Native 0.89 SwiftPM](https://reactnative.dev/blog/2026/12/09/react-native-0.89)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "npm install đã đủ để thêm module native vào app đang cài chưa?",
+          "options": [
+            "Chưa, cần tích hợp và build lại binary",
+            "Đủ nếu Metro mở",
+            "Đủ nếu TypeScript không báo lỗi",
+            "Đủ nếu tệp được git add"
+          ],
+          "answerIndex": 0,
+          "explanation": "JavaScript có thể thấy package nhưng binary cũ chưa có implementation."
+        },
+        {
+          "id": "q2",
+          "question": "Với app dùng CocoaPods, mở gì để build trong Xcode?",
+          "options": [
+            "Workspace có Pods",
+            "Chỉ App.tsx",
+            "AndroidManifest.xml",
+            "Metro terminal"
+          ],
+          "answerIndex": 0,
+          "explanation": "Workspace chứa các target kết nối từ Pods."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Autolinking là gì?",
+          "back": "Phát hiện và đưa các thư viện native tương thích vào quy trình build."
+        },
+        {
+          "id": "fc2",
+          "front": "Nên tìm lỗi native module null từ đâu?",
+          "back": "Package có native implementation hay không, autolink, cài đặt nền tảng và binary đang chạy."
+        }
+      ]
+    },
+    {
+      "id": "react-native-06-l02",
+      "title": "New Architecture, JSI, Fabric và TurboModule",
+      "summary": "Hiểu cách khai báo hợp đồng JS–native và đọc đầu ra Codegen.",
+      "minutes": 65,
+      "bodyMarkdown": "## Các lớp liên quan\n\nHermes là JS engine thường dùng với React Native. JSI là giao diện cho runtime kết nối với phần native/C++. Fabric là renderer của New Architecture. TurboModule cung cấp API native cho JavaScript với hợp đồng được Codegen hỗ trợ. TypeScript trong app không tự tạo native module nếu thiếu implementation và đăng ký đúng tên.\n\nVí dụ sau là **phần spec** của một bài lab riêng, chưa đủ để gọi được module. Tạo `specs/NativeStudyClock.ts` trong lab.\n\n```ts\nimport type {TurboModule} from 'react-native';\nimport {TurboModuleRegistry} from 'react-native';\n\nexport interface Spec extends TurboModule {\n  getNowMillis(): number;\n}\n\nexport default TurboModuleRegistry.get<Spec>('NativeStudyClock');\n```\n\nThêm codegenConfig với `name: \"NativeStudyClockSpec\"`, `type: \"modules\"`, `jsSrcsDir: \"specs\"` và android.javaPackageName phù hợp. Dùng extension được tài liệu Codegen hỗ trợ. Generated class xác định chữ ký theo kiểu native. Không sửa file sinh tự động.\n\n```sh\ncd android\n./gradlew generateCodegenArtifactsFromSchema\n```\n\nTiếp tục dùng hướng dẫn chính thức của phiên bản RN để implement class Kotlin kế thừa class spec sinh ra, trả milliseconds từ System.currentTimeMillis, rồi đăng ký qua ReactPackage. Trên iOS implement interface native/adapter do Codegen sinh theo phiên bản, trả Date.timeIntervalSince1970 nhân 1000 và đăng ký với cùng tên. Ưu tiên công việc nhỏ, phù hợp với hợp đồng trả đồng bộ. Với thao tác lâu, dùng Promise và đưa tác vụ ra khỏi luồng quan trọng. `get` có thể trả null trước khi bạn có implementation; dùng nhánh UI giải thích trạng thái khi demo.\n\n### Thực hành\n\nSinh artifact và tìm chữ ký native. So sánh file spec với interface Kotlin/iOS tương ứng. Dùng ví dụ Turbo Native Module chính thức để nối một đích thật và build lại, rồi gọi từ một button thấy thời gian đổi. Cố tình gõ sai tên registry để quan sát null từ get, sau đó sửa tên. Phạm vi đồ án cuối dùng thư viện storage sẵn, không bắt buộc module này.\n\n[Turbo Native Modules](https://reactnative.dev/docs/turbo-native-modules-introduction) · [Using Codegen](https://reactnative.dev/docs/the-new-architecture/using-codegen)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Codegen lấy đầu vào gì?",
+          "options": [
+            "Spec có kiểu từ TypeScript/Flow theo quy ước",
+            "Chuỗi tuỳ ý trong JSX",
+            "File APK debug",
+            "Màu theme"
+          ],
+          "answerIndex": 0,
+          "explanation": "Codegen sinh lớp/hợp đồng native từ spec hợp lệ."
+        },
+        {
+          "id": "q2",
+          "question": "Registry.get có thể trả gì khi module chưa có trong binary?",
+          "options": [
+            "null",
+            "Luôn tạo implementation tự động",
+            "Một HTTP 200",
+            "Một trình bao ký"
+          ],
+          "answerIndex": 0,
+          "explanation": "get là lựa chọn cho module tùy khả năng tích hợp."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "TurboModule và Fabric khác vai trò thế nào?",
+          "back": "TurboModule cho API native không có UI; Fabric là lớp render native."
+        },
+        {
+          "id": "fc2",
+          "front": "Tại sao không chỉnh generated code?",
+          "back": "Nó được tái sinh từ spec/cấu hình và sẽ bị ghi đè."
+        }
+      ]
+    },
+    {
+      "id": "react-native-06-l03",
+      "title": "Platform, quyền, trợ năng và layout thích ứng",
+      "summary": "Phân tách khác biệt nền tảng và kiểm tra Android/iOS với cỡ chữ lớn.",
+      "minutes": 55,
+      "bodyMarkdown": "## Chọn đúng lớp xử lý khác biệt\n\nDùng Platform.select cho khác biệt nhỏ. Tách file theo platform khi cách tích hợp khác nhiều. Layout nên đọc bề rộng cửa sổ và cho chữ lớn. Quyền Android có khai báo Manifest và runtime với quyền nguy hiểm. iOS cần purpose string cho các quyền liên quan và gọi API của hệ thống/thư viện. Chỉ xin khi người dùng bắt đầu chức năng cần quyền. Từ chối quyền vẫn phải có đường tiếp tục phù hợp.\n\n```tsx\nimport {Pressable, Text, useWindowDimensions} from 'react-native';\n\nexport function DoneButton({done, toggle}: {done: boolean; toggle: () => void}) {\n  const {width, fontScale} = useWindowDimensions();\n  return (\n    <Pressable\n      accessibilityRole=\"checkbox\"\n      accessibilityLabel=\"Hoàn thành phiên học\"\n      accessibilityState={{checked: done}}\n      onPress={toggle}\n      style={{minHeight: 48, justifyContent: 'center', padding: 10}}>\n      <Text>\n        {width >= 620 && fontScale < 1.4\n          ? (done ? 'Đã hoàn thành phiên học' : 'Chưa hoàn thành phiên học')\n          : (done ? 'Đã xong' : 'Đang mở')}\n      </Text>\n    </Pressable>\n  );\n}\n```\n\nDùng accessibilityLabel cho nội dung được đọc, testID cho thao tác kiểm thử. Không dùng màu một mình để nói việc hoàn thành. Thử TalkBack, VoiceOver, chữ hệ thống lớn, bàn phím và vùng an toàn. Nếu thêm ảnh, ưu tiên picker do hệ thống cung cấp khi chỉ cần một ảnh. Nếu cần module tùy màn, thêm quy trình suy xét permission và trải nghiệm khi từ chối vào test matrix.\n\n### Thực hành\n\nChạy button trên Android/iOS. Tăng chữ, xoay máy, thử màn hẹp rộng. Dùng trình đọc để nghe cả nhãn lẫn checked state. Viết một bảng cho camera, thông báo và chọn ảnh: chức năng nào cần xin quyền, chức năng nào dùng giao diện hệ thống và trạng thái khi từ chối.\n\n[Accessibility](https://reactnative.dev/docs/accessibility) · [PermissionsAndroid](https://reactnative.dev/docs/permissionsandroid) · [Platform-specific code](https://reactnative.dev/docs/platform-specific-code)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Nên báo checkbox đã chọn cho công nghệ hỗ trợ ở đâu?",
+          "options": [
+            "accessibilityState.checked",
+            "Chỉ đổi backgroundColor",
+            "androidVersionCode",
+            "Chỉ đổi testID"
+          ],
+          "answerIndex": 0,
+          "explanation": "Accessibility state truyền trạng thái tương tác, ngoài nhãn và màu."
+        },
+        {
+          "id": "q2",
+          "question": "Thời điểm tốt để xin quyền?",
+          "options": [
+            "Khi người dùng thực hiện chức năng cần quyền và hiểu lý do",
+            "Mọi quyền ngay lần đầu",
+            "Chỉ sau khi app crash",
+            "Mỗi lần render"
+          ],
+          "answerIndex": 0,
+          "explanation": "Xin đúng ngữ cảnh giúp người dùng quyết định và giảm phạm vi."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi nào tách file theo platform?",
+          "back": "Khi implementation Android và iOS khác đáng kể, vẫn cùng hợp đồng JS."
+        },
+        {
+          "id": "fc2",
+          "front": "testID khác accessibilityLabel thế nào?",
+          "back": "testID là điểm bám kiểm thử. accessibilityLabel là tên có nghĩa để đọc."
+        }
+      ]
+    }
+  ]
+}

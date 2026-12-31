@@ -1,0 +1,113 @@
+{
+  "packId": "fde-31",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 31
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 31 · Chất lượng, latency, chi phí và phiên bản model",
+  "description": "Dự án 3. So cấu hình cùng dữ liệu và ghi rõ điều kiện phát hành.",
+  "lessons": [
+    {
+      "id": "fde-31-l01",
+      "title": "Cấu hình tái lập và độ trễ đầu cuối",
+      "summary": "Biết đóng góp của retrieval, adapter và phê duyệt.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nGhi version model, prompt, corpus, retrieval, schema và thresholds thành cấu hình chạy. Đo p50, p95 theo từng đoạn đến lúc câu trả lời đủ dùng. Tách cold/warm, concurrency, lỗi và lượt timeout. Lặp trên cùng bộ câu và môi trường; lưu thời lượng chờ người duyệt nếu đó là một phần của workflow.\n\n## Áp dụng vào dự án\n\nChấm baseline, retrieval fixture và biến thể top-k ít hơn. Lấy toàn bộ trace ở dữ liệu thử. Nếu dùng adapter model riêng, giữ credential cục bộ và ghi version, cấu hình giải mã. Ghi rõ không so p95 từ hai máy khác nhau như thí nghiệm đối chứng.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Thành phần nào cần pin khi so hai prompt?",
+          "options": [
+            "Chỉ nhãn chart",
+            "Chỉ tên file README",
+            "Model, corpus, retrieval, schema và dữ liệu test",
+            "Chỉ user agent"
+          ],
+          "answerIndex": 2,
+          "explanation": "Thay nhiều yếu tố cùng lúc làm khó quy kết khác biệt kết quả."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Thành phần nào cần pin khi so hai prompt?",
+          "back": "Model, corpus, retrieval, schema và dữ liệu test"
+        },
+        {
+          "id": "fc2",
+          "front": "p95 đầu cuối đo từ đâu tới đâu?",
+          "back": "Thay nhiều yếu tố cùng lúc làm khó quy kết khác biệt kết quả."
+        }
+      ]
+    },
+    {
+      "id": "fde-31-l02",
+      "title": "Chi phí trên kết quả hữu ích và ngưỡng release",
+      "summary": "Đưa ra release gate cho nhiều chiều.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nTử số chi phí gồm model, retrieval, retry, giám sát và người duyệt; mẫu số là công việc hoàn tất đạt chuẩn. Xem coverage cùng chất lượng để tránh ưu ái hệ thống trả lời rất ít. Guardrail không vi phạm ACL hay dùng bản hết hiệu lực cần cổng độc lập. Giữ rollout nhỏ khi lát cắt thiếu sample.\n\n## Áp dụng vào dự án\n\nVới cấu hình A chi $2, 50 ca đủ điều kiện và 25 hoàn tất đúng, chi phí $0,08/ca đúng. Nếu B chi $3 nhưng 50 ca đúng, $0,06. Cả hai cần kiểm latency, access và khối lượng review.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "B chi $3 và hoàn tất 50 ca đạt chuẩn có giá bao nhiêu mỗi ca?",
+          "options": [
+            "$0,60",
+            "$0,06",
+            "$0,15",
+            "$1,50"
+          ],
+          "answerIndex": 1,
+          "explanation": "Chia tổng ba đô cho 50 công việc hoàn tất đủ chuẩn."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "B chi $3 và hoàn tất 50 ca đạt chuẩn có giá bao nhiêu mỗi ca?",
+          "back": "$0,06"
+        },
+        {
+          "id": "fc2",
+          "front": "Chi phí nào dễ bị bỏ quên khi tính TCO AI?",
+          "back": "Chia tổng ba đô cho 50 công việc hoàn tất đủ chuẩn."
+        }
+      ]
+    },
+    {
+      "id": "fde-31-l03",
+      "title": "Lab · Ma trận chất lượng–giá–latency",
+      "summary": "Nộp bảng A/B có quality, coverage, p95, chi phí trên job và ngưỡng.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nBaseline 7/8. Retrieval mặc định 8/8. Sponsor muốn thêm cấu hình nhanh hơn.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\nTrong thư mục `package` đã giải nén, dùng Node.js 24 và chạy `npm ci` một lần.\n\n```sh\nnpm run lab -- policy\n```\n\n## Thực hiện\n\n1. Chạy hai đường có sẵn và biến thể giới hạn candidate hoặc chỉ mục, giữ cùng fixture.\n2. Lặp đủ vòng để đo thời gian lab và ghi điều kiện chạy. Ước lượng chi phí với giả định minh bạch.\n3. Viết quyết định release, rollback và cảnh báo theo từng lát cắt.\n\n## Bài nộp\n\nNộp bảng A/B có quality, coverage, p95, chi phí trên job và ngưỡng.\n\n## Điều kiện đạt\n\nBáo mẫu số và vi phạm quyền/hiệu lực riêng. Tách đo cục bộ khỏi dự báo production.\n",
+      "solutionMarkdown": "Bản retrieval fixture đáp đúng 8/8; biến thể chỉ được xét mở nếu đạt gate an toàn và mục tiêu latency. Ghi thời gian máy lab và bộ mẫu nhỏ, xem thêm ca khó trước khi rollout.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Thiếu lát cắt thu hồi quyền thì quyết định nào hợp lý?",
+          "options": [
+            "Mở mọi tenant",
+            "Giữ phạm vi test cho đến khi có bằng chứng thu hồi",
+            "Tăng cache TTL để bù",
+            "Ẩn nhóm khỏi dashboard"
+          ],
+          "answerIndex": 1,
+          "explanation": "Thiếu coverage của hành vi rủi ro cao cần gate riêng và kiểm bổ sung."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Thiếu lát cắt thu hồi quyền thì quyết định nào hợp lý?",
+          "back": "Giữ phạm vi test cho đến khi có bằng chứng thu hồi"
+        },
+        {
+          "id": "fc2",
+          "front": "Chi phí trên nhiệm vụ dùng mẫu số nào?",
+          "back": "Thiếu coverage của hành vi rủi ro cao cần gate riêng và kiểm bổ sung."
+        }
+      ]
+    }
+  ]
+}

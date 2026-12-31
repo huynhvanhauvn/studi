@@ -1,0 +1,250 @@
+{
+  "packId": "english-08",
+  "course": {
+    "id": "english-communication",
+    "title": "Tiếng Anh giao tiếp A1–A2",
+    "chapter": 8
+  },
+  "subject": "Tiếng Anh",
+  "title": "Chương 8 · Thực hành tổng hợp",
+  "description": "Kết hợp nghe, nói, đọc và viết trong tình huống gần với đời sống.",
+  "lessons": [
+    {
+      "id": "english-08-l01",
+      "title": "Tình huống tổng hợp · Một buổi gặp mặt",
+      "summary": "Đổi địa điểm, xác nhận lịch và hẹn người khác qua tin nhắn.",
+      "minutes": 29,
+      "bodyMarkdown": "## Nhiệm vụ\n\nBạn có hẹn học nhóm nhưng địa điểm ban đầu đóng cửa. Nghe lời nhắn, xác nhận **địa điểm mới, thời gian và cách đến**. Sau đó gọi lại hoặc viết tin nhắn đủ thông tin cho một người thứ ba.\n\n**Phiếu nghe** Ghi bốn ô trước khi phát: giờ cũ, giờ mới, nơi mới, dấu hiệu nhận biết. Nghe một lần tốc độ thường, một lần chậm nếu cần, rồi mới mở lời thoại.\n\n### Nói theo vai\n\n- **Vai A** báo địa điểm mới và lý do đổi, đọc rõ giờ.\n- **Vai B** hỏi lại một chi tiết và nhắc lại lịch đã thống nhất.\n- Đổi vai và dùng địa điểm khác. Dùng ít nhất hai cụm từ đã học, như *How about…?*, *Do you mean…?* hoặc *That works for me.*\n\n### Viết và tự kiểm\n\nViết 45–65 từ báo lại cho người vắng mặt. Mẫu mở đầu *Hi Alex, the library is closed today, so we're meeting at…* Tin nhắn đạt khi người đọc biết **đi đâu, lúc nào, nhìn dấu gì để nhận nơi**. Nói lại tin nhắn mà chỉ nhìn ba từ gợi ý.\n\n**Chấm nhanh** Mỗi mục đúng được một điểm: giờ mới, nơi mới, chỉ dẫn, câu xác nhận lịch sự.\n",
+      "listening": {
+        "audioFile": "english-08-l01.mp3",
+        "lines": [
+          {
+            "speaker": "Maya",
+            "text": "Hi. The library is closed, so we can’t meet there at three. Let’s meet at the café next to the bank at three thirty."
+          },
+          {
+            "speaker": "Leo",
+            "text": "Do you mean the café with the green door?"
+          },
+          {
+            "speaker": "Maya",
+            "text": "Yes, that one. Three thirty at the café."
+          },
+          {
+            "speaker": "Leo",
+            "text": "That works for me. I’ll send Alex a message."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Giờ gặp cuối cùng?",
+          "options": [
+            "3:00",
+            "3:30",
+            "4:30",
+            "2:30"
+          ],
+          "answerIndex": 1,
+          "explanation": "Họ chuyển từ ba giờ sang ba giờ rưỡi."
+        },
+        {
+          "id": "q2",
+          "question": "Dấu hiệu nhận biết quán?",
+          "options": [
+            "A blue window",
+            "A green door",
+            "A red sign",
+            "A small garden"
+          ],
+          "answerIndex": 1,
+          "explanation": "Leo hỏi về quán có cửa xanh và Maya xác nhận."
+        },
+        {
+          "id": "q3",
+          "question": "Vì sao đổi địa điểm?",
+          "options": [
+            "The café is closed.",
+            "It is raining.",
+            "The library is closed.",
+            "Alex is late."
+          ],
+          "answerIndex": 2,
+          "explanation": "Câu đầu cho biết thư viện đóng cửa."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "next to the bank",
+          "back": "ngay cạnh ngân hàng"
+        },
+        {
+          "id": "fc2",
+          "front": "the café with the green door",
+          "back": "quán cà phê có cửa màu xanh"
+        },
+        {
+          "id": "fc3",
+          "front": "We can’t meet there.",
+          "back": "Chúng ta không gặp ở đó được."
+        }
+      ]
+    },
+    {
+      "id": "english-08-l02",
+      "title": "Tình huống tổng hợp · Kể trải nghiệm và chọn kế hoạch",
+      "summary": "Trả lời phỏng vấn ngắn về quá khứ, thói quen và dự định.",
+      "minutes": 30,
+      "bodyMarkdown": "## Nhiệm vụ\n\nTrong 60–90 giây, nói về một chuyến đi đã xảy ra, một thói quen và một kế hoạch mới. Đây là bài luyện sử dụng các kiểu thời gian đã học. Bạn có thể dùng dữ liệu hư cấu để tập trung vào ngôn ngữ.\n\n### Nghe và đọc lấy ý\n\nNghe hội thoại. Ghi một việc đã làm, một việc thường làm và một dự định. Mở lời thoại để gạch chân ba cụm thời gian. Đối chiếu **last Saturday / on Sundays / next month**.\n\n### Lượt nói có khung\n\n1. Mở đầu với *Last…*. Kể hai hành động bằng quá khứ đơn.\n2. Nói một thói quen với *I usually…*.\n3. Nói một dự định với *I'm going to…*.\n4. Giải thích một lựa chọn bằng *because*, rồi trả lời câu hỏi tiếp theo của bạn học.\n\n### Viết và tự kiểm\n\nViết 65–85 từ thành hai đoạn, một về chuyện đã qua và một về dự định. Kiểm **did + nguyên mẫu**, **-s** với ngôi thứ ba và **going to + động từ**. Khi nghe lại bản nói của bạn, ưu tiên sửa câu làm người nghe nhầm thời điểm trước.\n",
+      "listening": {
+        "audioFile": "english-08-l02.mp3",
+        "lines": [
+          {
+            "speaker": "Interviewer",
+            "text": "What did you do last Saturday?"
+          },
+          {
+            "speaker": "Learner",
+            "text": "I went to a museum with my friend. We took some photos."
+          },
+          {
+            "speaker": "Interviewer",
+            "text": "What do you usually do on Sundays?"
+          },
+          {
+            "speaker": "Learner",
+            "text": "I usually study at home. Next month, I’m going to visit a new museum because I like history."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Người nói thường làm gì vào Chủ nhật?",
+          "options": [
+            "Visit a museum",
+            "Take photos at work",
+            "Study at home",
+            "Meet a client"
+          ],
+          "answerIndex": 2,
+          "explanation": "I usually study at home là thói quen vào Chủ nhật."
+        },
+        {
+          "id": "q2",
+          "question": "Dự định tháng sau là gì?",
+          "options": [
+            "Buy a camera",
+            "Visit a new museum",
+            "Move to another city",
+            "Take a class at work"
+          ],
+          "answerIndex": 1,
+          "explanation": "Người nói dự định thăm một bảo tàng mới."
+        },
+        {
+          "id": "q3",
+          "question": "Chọn câu phân biệt đúng dự định và quá khứ.",
+          "options": [
+            "Last week I went; next week I’m going to go.",
+            "Last week I go; next week I went.",
+            "Last week I going; next week I going.",
+            "Last week I did went."
+          ],
+          "answerIndex": 0,
+          "explanation": "Went diễn tả quá khứ; going to + go diễn tả dự định."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "I took some photos.",
+          "back": "Tôi đã chụp vài bức ảnh."
+        },
+        {
+          "id": "fc2",
+          "front": "I usually study at home.",
+          "back": "Tôi thường học ở nhà."
+        },
+        {
+          "id": "fc3",
+          "front": "next month",
+          "back": "tháng tới"
+        }
+      ]
+    },
+    {
+      "id": "english-08-l03",
+      "title": "Bài cuối khóa · Nghe, nói, đọc và viết",
+      "summary": "Hoàn thành bài thực hành tích hợp và tự chọn mục cần ôn lại.",
+      "minutes": 35,
+      "bodyMarkdown": "## Mục tiêu\n\nXử lý một thông báo ngắn, xác nhận bằng hội thoại và viết phản hồi. Bài này dùng để tự đánh giá các nhiệm vụ trong khóa.\n\n### Nghe\n\nNghe tin nhắn của lớp học hai lần. Ghi **buổi học dời sang ngày nào, giờ nào, cần mang gì**. Mở lời thoại sau khi trả lời. Nếu thiếu chi tiết, ghi loại thông tin đã bỏ sót.\n\n### Đọc\n\nĐọc thông báo của câu lạc bộ: *Saturday practice is at 10:30 in the small room upstairs. New members should arrive ten minutes early. Bring a pen and a printed ticket. Send a message if you cannot come.* Viết giờ người mới nên đến, vị trí phòng và hai vật cần mang. Đối chiếu: **10:20**, **phòng nhỏ ở tầng trên**, **bút và vé in**.\n\n### Nói và viết\n\n- **Nói 60–90 giây**: giới thiệu, nhắc lại lịch mới trong audio và hỏi một điều chưa rõ. Dùng *Do you mean…?* hoặc *Could you tell me…?*\n- **Viết 60–90 từ** xác nhận lịch, hỏi phòng và đề xuất cách liên hệ. Có thể mở đầu: *Hi, thanks for the update. I can come on…*\n\n### Tự chấm để quyết định ôn gì\n\n| Phần | 2 điểm khi… |\n| --- | --- |\n| Nghe | Ghi đúng ngày, giờ và vật cần mang. |\n| Đọc | Tìm đúng thời điểm, vị trí và cả hai vật dụng. |\n| Nói | Truyền được ý chính, xác nhận lịch và hỏi rõ một chi tiết. |\n| Viết | Có lời chào, phản hồi rõ và câu hỏi cụ thể. |\n\nCho 1 điểm nếu hoàn thành một phần, 0 điểm nếu chưa làm. Chọn kỹ năng thấp nhất và quay lại bài có mẫu tương ứng. Lặp lại nhiệm vụ với thông tin mới sau vài ngày, rồi so kết quả.\n",
+      "listening": {
+        "audioFile": "english-08-l03.mp3",
+        "lines": [
+          {
+            "speaker": "Teacher",
+            "text": "Hi everyone. Friday’s English lesson has moved to Tuesday at six fifteen. Please bring your notebook and a short message you wrote in English. If you can’t come, send me a message before Monday evening."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Lịch học mới là lúc nào?",
+          "options": [
+            "Friday at six fifty",
+            "Tuesday at six fifteen",
+            "Monday at six fifteen",
+            "Tuesday at five fifteen"
+          ],
+          "answerIndex": 1,
+          "explanation": "Audio nói “Tuesday at six fifteen”."
+        },
+        {
+          "id": "q2",
+          "question": "Người học cần mang gì?",
+          "options": [
+            "A notebook and a short written message",
+            "A printed ticket and a pen",
+            "Only a phone",
+            "A laptop and a charger"
+          ],
+          "answerIndex": 0,
+          "explanation": "Notebook và short message là yêu cầu trong thông báo audio."
+        },
+        {
+          "id": "q3",
+          "question": "Trong thông báo đọc, người mới nên đến lúc nào?",
+          "options": [
+            "10:40",
+            "10:30",
+            "10:20",
+            "10:10"
+          ],
+          "answerIndex": 2,
+          "explanation": "Buổi luyện bắt đầu 10:30; đến sớm 10 phút là 10:20."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "has moved to Tuesday",
+          "back": "đã được dời sang thứ Ba"
+        },
+        {
+          "id": "fc2",
+          "front": "arrive ten minutes early",
+          "back": "đến sớm mười phút"
+        },
+        {
+          "id": "fc3",
+          "front": "Thanks for the update.",
+          "back": "Cảm ơn vì đã báo thay đổi."
+        }
+      ]
+    }
+  ]
+}

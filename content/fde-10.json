@@ -1,0 +1,113 @@
+{
+  "packId": "fde-10",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 10
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 10 · SLO, quan sát và rollback",
+  "description": "Dự án 1. Thiết kế phát hành theo nhóm nhỏ và đo bằng hành trình có giá trị.",
+  "lessons": [
+    {
+      "id": "fde-10-l01",
+      "title": "SLI, SLO và error budget",
+      "summary": "Đo kết quả mà helpdesk thực sự cần.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nSLI cần xác định tập đủ điều kiện, sự kiện tốt, cửa sổ đo và nguồn. Ví dụ ticket hợp lệ xuất hiện đúng queue trong hai phút chia cho lượng ticket hợp lệ đến. Với 10.000 ticket và SLO 99,5%, ngân sách là 50 lỗi. Burn rate so mức lỗi hiện tại với mức 0,5%; kiểm cả cửa sổ ngắn và dài để giảm nhiễu.\n\n## Áp dụng vào dự án\n\nGắn request ID từ nhận event tới DB và dùng số liệu tổng hợp theo luồng. Ghi mẫu số và phân đoạn theo nguồn. Phân biệt ticket bị từ chối hợp lệ với ticket đã nhận rồi mất. Giữ nội dung ticket ngoài log mặc định.\n\nĐọc thêm [Google SRE Workbook · Implementing SLOs](https://sre.google/workbook/implementing-slos/) và [Canarying releases](https://sre.google/workbook/canarying-releases/).\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Trong 10.000 lượt, SLO 99,5% cho phép bao nhiêu lượt xấu?",
+          "options": [
+            "5",
+            "500",
+            "50",
+            "950"
+          ],
+          "answerIndex": 2,
+          "explanation": "0,5% nhân 10.000 bằng 50. Phải giữ nguyên tiêu chí tập đủ điều kiện."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Trong 10.000 lượt, SLO 99,5% cho phép bao nhiêu lượt xấu?",
+          "back": "50"
+        },
+        {
+          "id": "fc2",
+          "front": "SLI ticket đúng queue cần mẫu số nào?",
+          "back": "0,5% nhân 10.000 bằng 50. Phải giữ nguyên tiêu chí tập đủ điều kiện."
+        }
+      ]
+    },
+    {
+      "id": "fde-10-l02",
+      "title": "Canary, feature flag và rollback có trạng thái",
+      "summary": "Giới hạn tác động khi chưa có đủ tín hiệu.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nCanary dùng một nhóm đại diện, có đối chứng với đường cũ và ngưỡng dừng định trước. Nếu traffic thấp, bổ sung lượng mẫu tối thiểu và thời gian quan sát. Rollback code không tự hoàn tác dữ liệu đã ghi; runbook cần cách tắt side effect, quay lại đường đọc và đối chiếu dữ liệu của canary.\n\n## Áp dụng vào dự án\n\nChọn một queue tự nguyện và chặn tự phân luồng nếu lượng ticket vào queue sai vượt ngưỡng. Theo dõi song song latency, sai queue và lag. Giao người quyết định tăng rollout và ghi trong nhật ký phát hành.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Điều gì phải có ngoài rollback image?",
+          "options": [
+            "Cách xử lý và đối chiếu dữ liệu đã ghi",
+            "Đổi tên release",
+            "Thêm replica UI",
+            "Ảnh chụp dashboard"
+          ],
+          "answerIndex": 0,
+          "explanation": "Việc đổi phiên bản chỉ tác động phần chạy về sau; dữ liệu đã ghi cần quy trình riêng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Điều gì phải có ngoài rollback image?",
+          "back": "Cách xử lý và đối chiếu dữ liệu đã ghi"
+        },
+        {
+          "id": "fc2",
+          "front": "Vì sao đặt lượng mẫu tối thiểu cho canary?",
+          "back": "Việc đổi phiên bản chỉ tác động phần chạy về sau; dữ liệu đã ghi cần quy trình riêng."
+        }
+      ]
+    },
+    {
+      "id": "fde-10-l03",
+      "title": "Lab · Ra quyết định từ số đo canary",
+      "summary": "Nộp dashboard phác thảo, release log và runbook rollback.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nTrong 30 phút, canary có 9 lỗi trên 300 ticket. Nhóm cũ có 3 lỗi trên 600 ticket. SLO tháng là 99,5%.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\n## Thực hiện\n\n1. Tính tỷ lệ xấu từng nhóm và burn rate của canary.\n2. Soạn kế hoạch dừng với thứ tự tắt flag, kiểm lại queue và đối chiếu audit.\n3. Đặt điều kiện mở lại có thời gian, mẫu số và người duyệt. Ghi rõ số liệu trên là mô phỏng.\n\n## Bài nộp\n\nNộp dashboard phác thảo, release log và runbook rollback.\n\n## Điều kiện đạt\n\nBáo 3% so với 0,5%. Không suy thời điểm cạn ngân sách tháng chỉ từ một cửa sổ. Có lệnh hoặc thao tác xác nhận sau khi đổi flag.\n",
+      "solutionMarkdown": "Canary lỗi 3%, burn rate 6 lần. Dừng mở rộng, dùng đường cũ và đối chiếu 9 trường hợp. Chỉ thử lại khi sửa được nguyên nhân, qua UAT và đạt ngưỡng trong hai cửa sổ đủ mẫu.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Burn rate canary là bao nhiêu?",
+          "options": [
+            "0,5 lần",
+            "3 lần",
+            "6 lần",
+            "18 lần"
+          ],
+          "answerIndex": 2,
+          "explanation": "3% chia cho ngân sách lỗi 0,5% bằng 6."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Burn rate canary là bao nhiêu?",
+          "back": "6 lần"
+        },
+        {
+          "id": "fc2",
+          "front": "Cần kiểm gì sau khi tắt feature flag?",
+          "back": "3% chia cho ngân sách lỗi 0,5% bằng 6."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "packId": "react-native-02",
+  "course": {
+    "id": "react-native",
+    "title": "React Native thực chiến với Community CLI và TypeScript",
+    "chapter": 2
+  },
+  "subject": "React Native",
+  "title": "Chương 2 · TypeScript và React cho thiết bị di động",
+  "description": "Thiết kế model và state, dùng hooks đúng vòng đời, tránh lỗi dữ liệu từ biên.",
+  "lessons": [
+    {
+      "id": "react-native-02-l01",
+      "title": "TypeScript strict, unknown và mô hình dữ liệu",
+      "summary": "Mô tả phiên học và parse giá trị bên ngoài trước khi dùng.",
+      "minutes": 45,
+      "bodyMarkdown": "## Từ giá trị thô thành model\n\nTypeScript giúp phát hiện lỗi khi biên dịch nhưng kiểu biến mất ở runtime. JSON và dữ liệu nhập vẫn cần kiểm tra. Dùng `unknown` ở biên, thu hẹp bằng typeof, Array.isArray và thuộc tính hợp lệ. Dùng union để tránh trạng thái loading/success/error chồng lên nhau.\n\n```ts\ntype Session = {id: number; title: string; minutes: number; done: boolean};\n\ntype LoadState =\n  | {status: 'loading'}\n  | {status: 'ready'; items: Session[]}\n  | {status: 'error'; message: string};\n\nexport function parseMinutes(raw: string): number | undefined {\n  const trimmed = raw.trim();\n  if (!/^\\d+$/.test(trimmed)) return undefined;\n  const value = Number(trimmed);\n  return Number.isSafeInteger(value) && value >= 1 && value <= 240\n    ? value\n    : undefined;\n}\n```\n\n`Number('')` trả 0 và `parseInt('20px', 10)` trả 20, vì vậy ví dụ kiểm chuỗi nguyên trước. Ở UI, giữ text đang nhập dưới dạng string để hỗ trợ xóa và sửa. Ở tầng model, dùng number đã xác thực. Với dữ liệu mạng, TypeScript cast `as Session` không xác nhận dữ liệu thật.\n\n### Thực hành\n\nThử chuỗi rỗng, \"2.5\", \"20px\", \"0\", \"241\", \" 30 \" và số vượt miền an toàn. Chỉ \" 30 \" hợp lệ. Tạo type guard nhận `unknown` và xác minh title, id, minutes, done. Kiểm thử mảng trộn phần tử đúng và sai.\n\n[TypeScript narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "as Session có kiểm tra JSON runtime không?",
+          "options": [
+            "Không, cần validate dữ liệu",
+            "Có mọi lúc",
+            "Chỉ trên Android",
+            "Chỉ khi app có Pods"
+          ],
+          "answerIndex": 0,
+          "explanation": "Type assertion là thông tin cho compiler và không thực hiện kiểm tra khi chạy."
+        },
+        {
+          "id": "q2",
+          "question": "Điều gì giúp tránh vừa loading vừa error trong một model?",
+          "options": [
+            "Discriminated union",
+            "Ba cờ boolean đổi độc lập",
+            "Hai global biến cho một dữ liệu",
+            "Chỉ dùng any"
+          ],
+          "answerIndex": 0,
+          "explanation": "Union biểu diễn một trạng thái hợp lệ tại một thời điểm."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "unknown khác any ở đâu?",
+          "back": "unknown cần thu hẹp trước khi thao tác, any bỏ phần lớn kiểm tra."
+        },
+        {
+          "id": "fc2",
+          "front": "Vì sao giữ text input là string?",
+          "back": "Người dùng có thể xóa hoặc nhập dở trước khi giá trị được chuẩn hóa."
+        }
+      ]
+    },
+    {
+      "id": "react-native-02-l02",
+      "title": "Props, state và cập nhật bất biến",
+      "summary": "Nâng state tới cha chung và tách dữ liệu gốc khỏi tập hiển thị.",
+      "minutes": 45,
+      "bodyMarkdown": "## Quyền sở hữu và dữ liệu một chiều\n\nProps đi từ cha xuống. Callback đưa hành động từ con về cha. Khi hai view dùng chung bộ lọc, một nơi giữ giá trị. UI tính kết quả lọc từ dữ liệu gốc. Khi đổi một phần tử, dùng map tạo mảng và đối tượng mới để React thấy thay đổi.\n\n```tsx\nimport {useState} from 'react';\nimport {Button, Text, View} from 'react-native';\n\ntype Item = {id: number; title: string; done: boolean};\n\nexport function StateLab() {\n  const [items, setItems] = useState<Item[]>([\n    {id: 1, title: 'Ôn TypeScript', done: false},\n  ]);\n  const [onlyOpen, setOnlyOpen] = useState(false);\n  const visible = onlyOpen ? items.filter(item => !item.done) : items;\n\n  function toggle(id: number) {\n    setItems(current =>\n      current.map(item => item.id === id ? {...item, done: !item.done} : item),\n    );\n  }\n\n  return (\n    <View style={{padding: 16}}>\n      <Button title={onlyOpen ? 'Xem tất cả' : 'Chỉ xem việc mở'}\n              onPress={() => setOnlyOpen(value => !value)} />\n      {visible.map(item => (\n        <View key={item.id} style={{marginVertical: 8}}>\n          <Text>{item.title} · {item.done ? 'Đã xong' : 'Đang mở'}</Text>\n          <Button title=\"Đổi trạng thái\" onPress={() => toggle(item.id)} />\n        </View>\n      ))}\n    </View>\n  );\n}\n```\n\nDùng callback updater khi giá trị mới dựa trên giá trị trước. Không thêm cùng dữ liệu lọc vào một state khác. Nếu item thoát khỏi bộ lọc sau khi bấm, quay về Tất cả để kiểm nó vẫn còn.\n\n### Thực hành\n\nTách một hàng nhận Item và onToggle, thêm mục thứ hai. Viết test hoặc thao tác kiểm tra bật lọc, hoàn thành một mục và hiện lại tất cả. Xác minh ID ổn định và object gốc của mục không bị mutate.\n\n[Updating arrays in state](https://react.dev/learn/updating-arrays-in-state)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Cập nhật một mục trong React state nên dùng gì?",
+          "options": [
+            "Bản sao mảng và object thay đổi",
+            "Sửa trực tiếp rồi gán đúng cùng tham chiếu",
+            "Clone toàn bộ DOM",
+            "Đổi package name"
+          ],
+          "answerIndex": 0,
+          "explanation": "React và component danh sách có thể dùng tham chiếu để biết dữ liệu đổi."
+        },
+        {
+          "id": "q2",
+          "question": "Bộ lọc có nên ghi đè danh sách gốc không?",
+          "options": [
+            "Không, tính visible từ dữ liệu gốc",
+            "Có mỗi lần render",
+            "Có mỗi lần bấm Back",
+            "Chỉ có trên iOS"
+          ],
+          "answerIndex": 0,
+          "explanation": "Bộ lọc chỉ là state trình bày."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Khi nào gọi setState dạng updater?",
+          "back": "Khi kết quả phụ thuộc state trước đó."
+        },
+        {
+          "id": "fc2",
+          "front": "State hoisting dùng để làm gì?",
+          "back": "Đưa quyền sở hữu lên cha chung khi các component cần cùng giá trị."
+        }
+      ]
+    },
+    {
+      "id": "react-native-02-l03",
+      "title": "Hooks, effects, Promise và hủy lượt tải",
+      "summary": "Tách side effect khỏi render và tránh phản hồi cũ cập nhật màn hình.",
+      "minutes": 50,
+      "bodyMarkdown": "## Effect là nơi đồng bộ với bên ngoài\n\nDùng effect cho đăng ký listener, timer hoặc tác vụ khi component gắn với nguồn ngoài. Không dùng effect để sao chép dữ liệu dẫn xuất. Trả cleanup và đưa dependencies đúng. Trong development, Strict Mode có thể chạy thiết lập và cleanup thêm lượt để tìm lỗi vòng đời.\n\n```tsx\nimport {useEffect, useState} from 'react';\n\ntype Result = {status: 'loading'} | {status: 'ready'; body: string}\n  | {status: 'error'; message: string};\n\nexport function useResponse(url: string): Result {\n  const [result, setResult] = useState<Result>({status: 'loading'});\n\n  useEffect(() => {\n    const abort = new AbortController();\n    setResult({status: 'loading'});\n    async function read() {\n      try {\n        const response = await fetch(url, {signal: abort.signal});\n        if (!response.ok) throw new Error('HTTP ' + response.status);\n        const body = await response.text();\n        if (!abort.signal.aborted) setResult({status: 'ready', body});\n      } catch {\n        if (!abort.signal.aborted) setResult({status: 'error', message: 'Tải thất bại.'});\n      }\n    }\n    void read();\n    return () => abort.abort();\n  }, [url]);\n\n  return result;\n}\n```\n\nCleanup chạy khi url đổi hoặc màn unmount. Truyền signal đến nơi xử lý I/O hỗ trợ AbortController và kiểm tra signal trước khi áp kết quả. Với nguồn không hủy được, dùng ID lượt hoặc cờ bỏ kết quả. Không dùng `useMemo` như cơ chế phục hồi state hoặc thay thế kiểm đúng dữ liệu.\n\n### Thực hành\n\nBắt đầu với hai URL mock trả body sau thời gian khác nhau, chuyển từ cái chậm sang cái nhanh, xác nhận chỉ phản hồi mới lên UI. Thử unmount trong khi tải, kiểm tra cleanup bằng một fake fetch. Nếu bỏ kiểm tra abort, mô tả lỗi có thể thấy.\n\n[Synchronizing with effects](https://react.dev/learn/synchronizing-with-effects) · [React Native networking](https://reactnative.dev/docs/network)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Cleanup của effect có url trong dependency chạy khi nào?",
+          "options": [
+            "Khi url thay đổi và khi component unmount",
+            "Chỉ khi phát hành",
+            "Khi mở Gradle",
+            "Không bao giờ"
+          ],
+          "answerIndex": 0,
+          "explanation": "Cleanup ngắt kết nối hoặc tác vụ của lượt effect đã hết hiệu lực."
+        },
+        {
+          "id": "q2",
+          "question": "Nếu nguồn không hỗ trợ hủy thật, làm gì?",
+          "options": [
+            "Bỏ phản hồi cũ bằng cờ hoặc ID lượt",
+            "Áp kết quả chậm nhất",
+            "Xóa UI",
+            "Chờ vòng lặp vô hạn"
+          ],
+          "answerIndex": 0,
+          "explanation": "Ngăn nguồn cũ ghi đè kết quả của lượt hiện tại."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Effect khác render như thế nào?",
+          "back": "Render mô tả UI. Effect đồng bộ với nguồn bên ngoài sau commit phù hợp."
+        },
+        {
+          "id": "fc2",
+          "front": "AbortController truyền gì cho fetch?",
+          "back": "AbortSignal để yêu cầu hỗ trợ hủy và để code kiểm tra trạng thái."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "packId": "ios-07",
+  "course": {
+    "id": "ios-native",
+    "title": "Lập trình iOS native với Swift và SwiftUI",
+    "chapter": 7
+  },
+  "subject": "iOS",
+  "title": "Chương 7 · Kiểm thử và phát hành iOS",
+  "description": "Viết test nghiệp vụ, UI test và chuẩn bị bản thử qua TestFlight.",
+  "lessons": [
+    {
+      "id": "ios-07-l01",
+      "title": "Swift Testing, fake API và test dữ liệu",
+      "summary": "Kiểm tra giá trị biên, lỗi tải và việc lưu trên store cô lập.",
+      "minutes": 50,
+      "bodyMarkdown": "## Test đúng lớp\n\nSwift Testing hỗ trợ `@Test`, `#expect` và `#require` cho unit và integration tests chạy trong target thử nghiệm. Chọn Swift Testing trong Xcode hiện hành hoặc thêm unit test target. Với tương tác UI từ bên ngoài tiến trình ứng dụng, dùng XCTest/XCUITest ở bài sau.\n\nTrong target test dự án lab, cấu hình module tên IOSLab hoặc thay import theo tên target của bạn.\n\n```swift\nimport Testing\n@testable import IOSLab\n\nstruct MinutesTests {\n    @Test(arguments: [\"\", \"0\", \"-2\", \"241\", \"2.5\", \"kotlin\"])\n    func rejectsInvalidInput(_ input: String) {\n        #expect(parseMinutes(input) == nil)\n    }\n\n    @Test\n    func acceptsBoundaries() {\n        #expect(parseMinutes(\"1\") == 1)\n        #expect(parseMinutes(\" 240 \") == 240)\n    }\n}\n```\n\nDùng `#require` khi cần unwrap một kết quả để kiểm tra bước sau. Với test model tải dữ liệu async, inject fake trả kết quả ngay hoặc ném lỗi. Đừng phụ thuộc dịch vụ thật cho unit test. Test SwiftData tạo container in-memory trên actor phù hợp, sau đó lưu và mở context khác để thử đọc. Để kiểm tra persist qua khởi động hoặc migration, dùng store file tạm riêng.\n\n### Thực hành\n\nThêm ca số quá lớn. Viết fake SessionSource trả dữ liệu cố định và fake ném lỗi. Bắt đầu test từ trạng thái đã biết. Chạy bằng Product → Test. Kiểm tra báo cáo test, số ca và ca lỗi có thể tái hiện.\n\n[Swift Testing](https://developer.apple.com/documentation/testing) · [Testing in Xcode](https://developer.apple.com/documentation/xcode/testing-your-apps-in-xcode)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Dùng #require khi nào?",
+          "options": [
+            "Khi cần điều kiện hoặc giá trị có mặt để tiếp tục test",
+            "Khi muốn ký app",
+            "Để chuyển chuỗi thành UILabel",
+            "Để bắt buộc dùng máy thật"
+          ],
+          "answerIndex": 0,
+          "explanation": "Nếu require thất bại thì test dừng nhánh phụ thuộc thay vì tiếp tục trên dữ liệu thiếu."
+        },
+        {
+          "id": "q2",
+          "question": "Container in-memory có đủ để chứng minh lưu qua tắt máy và migration không?",
+          "options": [
+            "Có mọi trường hợp",
+            "Không, cần kiểm tra thêm store file và dữ liệu nâng cấp",
+            "Chỉ với iPad",
+            "Chỉ khi dùng XCUITest"
+          ],
+          "answerIndex": 1,
+          "explanation": "Store in-memory giúp thử hành vi nhưng không có vòng đời đĩa thật."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Tại sao dùng parameterized test?",
+          "back": "Dùng cùng quy tắc cho nhiều đầu vào, ví dụ các giá trị biên."
+        },
+        {
+          "id": "fc2",
+          "front": "Fake API giúp unit test có tính chất gì?",
+          "back": "Có đầu vào xác định, tách khỏi kết nối mạng và dữ liệu bên ngoài."
+        }
+      ]
+    },
+    {
+      "id": "ios-07-l02",
+      "title": "XCUITest, accessibility identifier và kiểm thử thủ công",
+      "summary": "Tự động hóa nhập liệu và xác nhận kết quả qua giao diện.",
+      "minutes": 55,
+      "bodyMarkdown": "## UI test từ góc người dùng\n\nTạo **UI Testing Bundle** trong Xcode. Mỗi test launch ứng dụng bằng XCUIApplication. Chọn element có identifier ổn định. Hạn chế delay cố định, dùng waitForExistence hoặc kỳ vọng cho chuyển trạng thái bất đồng bộ.\n\nĐoạn sau áp dụng cho đồ án chương 8. Dùng Simulator dành riêng cho test. Tên phiên ngẫu nhiên giúp tránh đụng bản ghi thử trước đó. Khi mở rộng suite, nên chuẩn bị kho in-memory cho chế độ UI test của chính app.\n\n```swift\nimport Foundation\nimport XCTest\n\nfinal class StudyJournalUITests: XCTestCase {\n    func testAddsSession() {\n        let app = XCUIApplication()\n        app.launch()\n\n        let label = \"Test \\(UUID().uuidString.prefix(8))\"\n        let title = app.textFields[\"entryTitle\"]\n        XCTAssertTrue(title.waitForExistence(timeout: 5))\n        title.tap()\n        title.typeText(label)\n\n        let minutes = app.textFields[\"entryMinutes\"]\n        minutes.tap()\n        minutes.typeText(\"25\")\n\n        let save = app.buttons[\"saveEntry\"]\n        if !save.isHittable {\n            app.swipeUp()\n        }\n        save.tap()\n        XCTAssertTrue(app.staticTexts[label].waitForExistence(timeout: 5))\n    }\n}\n```\n\nTest hành vi thành công, lỗi xác thực và hủy. Với thử nghiệm thiết bị, thêm chữ lớn, màn hẹp, VoiceOver, ứng dụng đi nền, mở lại và quyền bị từ chối khi có dùng. Quay clip hoặc ghi từng bước khi phát hiện lỗi để người khác tái hiện.\n\n### Thực hành\n\nThêm test gửi form không hợp lệ và thấy thông báo. Sau đó điền hợp lệ và xác minh danh sách xuất hiện. Nếu UI test phụ thuộc phản hồi mạng, đưa dữ liệu giả vào cấu hình test. Thêm một checklist thủ công cho persistence qua đóng/mở ứng dụng.\n\n[User interface tests](https://developer.apple.com/documentation/xctest/user-interface-tests) · [Accessibility identifier](https://developer.apple.com/documentation/swiftui/view/accessibilityidentifier(_:))\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Cách đợi phần tử được tạo sau một thao tác?",
+          "options": [
+            "waitForExistence với timeout phù hợp",
+            "Chờ cố định 60 giây mọi test",
+            "Chỉ gọi print",
+            "Ký app lại"
+          ],
+          "answerIndex": 0,
+          "explanation": "Điều kiện đợi giúp test nhanh khi UI sẵn sàng và báo lỗi khi quá hạn."
+        },
+        {
+          "id": "q2",
+          "question": "Tại sao làm UI test bằng kho cô lập khi chạy bộ lớn?",
+          "options": [
+            "Tránh dữ liệu cũ làm kết quả phụ thuộc thứ tự test",
+            "Để dùng dữ liệu cá nhân thật",
+            "Để đổi màu App Icon",
+            "Để không cần assertion"
+          ],
+          "answerIndex": 0,
+          "explanation": "Dữ liệu thử xác định giúp kết quả tái lập."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "XCUITest kiểm tra gì?",
+          "back": "Tương tác và hành vi UI ở cấp ứng dụng."
+        },
+        {
+          "id": "fc2",
+          "front": "Identifier có cần giống chữ hiển thị không?",
+          "back": "Không. Identifier ổn định để test, chữ hiển thị có thể đổi theo locale."
+        }
+      ]
+    },
+    {
+      "id": "ios-07-l03",
+      "title": "Signing, Archive, TestFlight và bàn giao",
+      "summary": "Nắm quy trình chuẩn bị bản thử, archive và kiểm tra sẵn sàng phát hành.",
+      "minutes": 55,
+      "bodyMarkdown": "## Từ bản debug đến bản thử phân phối\n\nSimulator có thể chạy bản debug để học. Bản cho thiết bị thật cần cấu hình signing đúng, theo team và Bundle Identifier. Thông thường bật Automatic Signing khi phù hợp workflow của team. Version hiển thị và build number phục vụ hai mục đích. Tăng build number khi gửi bản mới, giữ thông tin truy vết phiên bản với mã nguồn.\n\n```sh\nxcodebuild -list\nxcodebuild -scheme StudyJournal -destination 'generic/platform=iOS Simulator' build\n```\n\nLệnh trên dùng cho cấu hình dự án và build Simulator. Để phát hành, chọn đích generic iOS Device, **Product → Archive** và kiểm Organizer. Validate archive, sau đó chọn phân phối qua App Store Connect nếu có quyền và đã thiết lập team. Dùng TestFlight để chia sẻ bản thử, theo dõi phản hồi rồi mới quyết định gửi App Review. Simulator build không phải archive phân phối.\n\n| Kiểm trước bàn giao | Điều cần ghi |\n| --- | --- |\n| Cài mới và nâng cấp | Kết quả mở app, giữ dữ liệu và migration. |\n| Trợ năng và cỡ màn | Các đích đã thử, chữ lớn và trường hợp phân chia màn. |\n| Dữ liệu và quyền | Purpose strings, hành vi từ chối quyền, khai báo quyền riêng tư áp dụng cho app. |\n| Signing và phiên bản | Team, Bundle ID, version/build và kênh phân phối. |\n\n### Thực hành\n\nBuild trên Simulator, ghi scheme và phiên bản Xcode. Nếu có Apple Developer Program và team phù hợp, thử quy trình archive và chuẩn bị TestFlight trên app thử thuộc quyền của bạn. Nếu chưa có quyền phát hành, bàn giao mã nguồn và bản build Simulator kèm kết quả test. Tránh nhúng khóa riêng hoặc bí mật server vào mã nguồn.\n\n[Distribute your app](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases) · [Test your beta app](https://developer.apple.com/tutorials/develop-in-swift/test-your-beta-app)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Có thể phát hành archive tạo cho Simulator lên TestFlight không?",
+          "options": [
+            "Không, archive phân phối dùng đích thiết bị iOS và signing phù hợp",
+            "Có, không cần tài khoản",
+            "Có nếu đổi đuôi file",
+            "Chỉ sau khi đổi màu icon"
+          ],
+          "answerIndex": 0,
+          "explanation": "Simulator và đích phân phối có cấu hình build khác nhau."
+        },
+        {
+          "id": "q2",
+          "question": "TestFlight dùng chủ yếu để làm gì?",
+          "options": [
+            "Phân phối bản beta và nhận phản hồi",
+            "Viết lại mã Swift",
+            "Thay thế Swift Testing",
+            "Tự tạo schema migration"
+          ],
+          "answerIndex": 0,
+          "explanation": "TestFlight hỗ trợ thử app trước khi phát hành rộng."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Bundle Identifier dùng để làm gì?",
+          "back": "Định danh ứng dụng cho signing, cài đặt và quản lý phát hành."
+        },
+        {
+          "id": "fc2",
+          "front": "Archive khác build chạy thử như thế nào?",
+          "back": "Archive là sản phẩm đóng gói hướng tới phân phối, với cấu hình và đích phù hợp."
+        }
+      ]
+    }
+  ]
+}

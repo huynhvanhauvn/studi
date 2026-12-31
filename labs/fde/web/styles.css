@@ -1,0 +1,14 @@
+:root { font-family: system-ui, sans-serif; color: #23382c; background: #f5f7f2; }
+main { max-width: 760px; padding: 24px 16px; margin: auto; }
+section { background: #fff; border: 1px solid #dbe4d9; border-radius: 14px; padding: 18px; }
+nav, form { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+form { align-items: end; }
+label { display: inline-flex; gap: 6px; flex-direction: column; }
+label:has([type=checkbox]) { flex-direction: row; align-items: center; }
+button, input, select { font: inherit; padding: 8px 12px; border: 1px solid #9ab19c; border-radius: 7px; background: #fff; color: inherit; }
+button { cursor: pointer; }
+button[aria-pressed=true] { background: #315d44; color: #fff; }
+li { margin-bottom: 8px; }
+li button { display: block; margin-top: 4px; }
+table { border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 12px; border-bottom: 1px solid #dbe4d9; }

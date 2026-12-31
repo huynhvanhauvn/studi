@@ -1,0 +1,21 @@
+{
+  "name": "studi-fde-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "files": ["src", "sql", "test", "fixtures", "docs", "web", "vite.config.ts", "compose.yaml", "npm-shrinkwrap.json", "index.html"],
+  "scripts": {
+    "test": "node --test test/workbench.test.ts",
+    "api": "node src/server.ts",
+    "web": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "lab": "node src/lab.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.4.1",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "devDependencies": { "vite": "8.1.3" }
+}

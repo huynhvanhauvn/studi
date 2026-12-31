@@ -1,0 +1,270 @@
+{
+  "packId": "english-01",
+  "course": {
+    "id": "english-communication",
+    "title": "Tiếng Anh giao tiếp A1–A2",
+    "chapter": 1
+  },
+  "subject": "Tiếng Anh",
+  "title": "Chương 1 · Bắt đầu giao tiếp",
+  "description": "Chào hỏi, giới thiệu, đánh vần và nhờ người đối diện nói lại.",
+  "lessons": [
+    {
+      "id": "english-01-l01",
+      "title": "Chào hỏi và giới thiệu bản thân",
+      "summary": "Giới thiệu tên, nơi sống và công việc bằng ba đến bốn câu ngắn.",
+      "minutes": 22,
+      "bodyMarkdown": "## Mục tiêu\n\nGiới thiệu bản thân trong khoảng 30 giây và hỏi người khác ít nhất một thông tin. Lộ trình A1–A2 tập trung vào những cuộc trao đổi ngắn về chủ đề quen thuộc. Bạn có thể bắt đầu ngay cả khi mới học lại từ đầu. [Mô tả trình độ CEFR](https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale)\n\n### Mẫu câu\n\n| Tiếng Anh | Dùng để nói |\n| --- | --- |\n| Hi, I'm Linh. | Chào, mình là Linh. |\n| I'm from Vietnam. | Mình đến từ Việt Nam. |\n| I live in Da Nang. | Mình sống ở Đà Nẵng. |\n| I work in design. | Mình làm trong lĩnh vực thiết kế. |\n| Nice to meet you. | Rất vui được gặp bạn. |\n\nDùng **am** với **I**. Trong lời nói, **I am** thường rút thành **I'm**. Dùng **from** cho nơi xuất thân, **live in** cho nơi sống. Ví dụ *I'm from Hue, but I live in Da Nang.*\n\n### Thực hành bốn kỹ năng\n\n1. **Nghe** đoạn hội thoại và ghi thành phố nơi Maya sống. Nghe lần hai để phân biệt quê quán và nơi đang ở.\n2. **Đọc** lại bảng và gạch chân ba cụm đứng ngay sau *I*.\n3. **Nói** theo nhịp *I'm Linh / I'm from Vietnam / I live in Hue*. Sau đó thay bằng thông tin của bạn.\n4. **Viết** ba câu giới thiệu và một câu hỏi *Where are you from?* trong ghi chú.\n\n**Tự kiểm** Bạn dùng đúng *I'm* và không thêm *am* trước *live*. So sánh *I live in Hue* với *I am in Hue* (tôi đang ở Huế lúc này).\n",
+      "listening": {
+        "audioFile": "english-01-l01.mp3",
+        "lines": [
+          {
+            "speaker": "Maya",
+            "text": "Hi, I’m Maya. I’m from Canada, but I live in Da Nang."
+          },
+          {
+            "speaker": "Leo",
+            "text": "Nice to meet you, Maya. I’m Leo. I live in Da Nang, too."
+          },
+          {
+            "speaker": "Maya",
+            "text": "Nice to meet you, Leo. What do you do?"
+          },
+          {
+            "speaker": "Leo",
+            "text": "I’m a student. I study design."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Trong bài nghe, Maya sống ở đâu?",
+          "options": [
+            "Canada",
+            "Da Nang",
+            "Hue",
+            "London"
+          ],
+          "answerIndex": 1,
+          "explanation": "Maya nói “I live in Da Nang”. Canada là nơi cô đến từ."
+        },
+        {
+          "id": "q2",
+          "question": "Chọn lời giới thiệu đúng.",
+          "options": [
+            "I is Linh.",
+            "I Linh am.",
+            "I’m Linh.",
+            "I are Linh."
+          ],
+          "answerIndex": 2,
+          "explanation": "I đi với am, rút gọn là I’m."
+        },
+        {
+          "id": "q3",
+          "question": "Câu nào nói về nơi đang sinh sống?",
+          "options": [
+            "I’m from Hue.",
+            "Nice to meet you.",
+            "I live in Hanoi.",
+            "What do you do?"
+          ],
+          "answerIndex": 2,
+          "explanation": "Live in nói về nơi đang sinh sống."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Nói “Mình là Linh” bằng tiếng Anh.",
+          "back": "I'm Linh."
+        },
+        {
+          "id": "fc2",
+          "front": "Where are you from? dùng khi nào?",
+          "back": "Hỏi người đối diện đến từ đâu."
+        },
+        {
+          "id": "fc3",
+          "front": "Đáp lại “Nice to meet you.”",
+          "back": "Nice to meet you, too."
+        }
+      ]
+    },
+    {
+      "id": "english-01-l02",
+      "title": "Đánh vần, số và thông tin liên hệ",
+      "summary": "Nghe tên và số phòng, rồi kiểm tra lại thông tin bằng câu lịch sự.",
+      "minutes": 22,
+      "bodyMarkdown": "## Mục tiêu\n\nĐọc rõ từng ký tự của tên và từng chữ số. Khi nghe số liên hệ, ghi từng nhóm thay vì cố nhớ cả dãy.\n\n| Tình huống | Câu dùng được ngay |\n| --- | --- |\n| Hỏi cách đánh vần | How do you spell your name? |\n| Đánh vần tên giả định | It's L-I-N-H. |\n| Nhờ xác nhận | Did you say fifteen or fifty? |\n| Nhờ chậm lại | Could you say that more slowly? |\n\nTrong các cặp **thirteen / thirty** và **fifteen / fifty**, hãy nghe cả độ dài, phần cuối và trọng âm. Khi đọc riêng để đối chiếu, **-teen** thường nhận trọng âm chính, còn **-ty** nhận trọng âm ở phần đầu từ. Trong câu, nhịp có thể thay đổi. Nhờ người nói đọc từng chữ số nếu còn phân vân. **Zero** là cách rõ ràng để đọc 0.\n\n### Thực hành\n\n1. Nghe và ghi tên khách cùng hai số phòng được nhắc. Chọn số phòng đúng trước khi mở lời thoại.\n2. Nói tên mình thành hai lượt: tên tự nhiên, rồi từng chữ cái. Thu âm bằng công cụ ghi âm của bạn nếu muốn nghe lại.\n3. Đọc dãy giả định **094 – 512 – 786** thành ba nhóm. Sau đó tạo một dãy giả định khác rồi nhờ bạn học đọc để bạn viết lại.\n4. Viết đoạn hội thoại 4 lượt ở quầy lễ tân. Bắt buộc có một câu xác nhận số.\n\n**Mẫu kiểm** *I have room fifty. Is that right?* Người nghe có cơ hội sửa bạn ngay.\n",
+      "listening": {
+        "audioFile": "english-01-l02.mp3",
+        "lines": [
+          {
+            "speaker": "Clerk",
+            "text": "Hello. What is your name?"
+          },
+          {
+            "speaker": "Guest",
+            "text": "My name is Anna Lee. Lee is spelled L, E, E."
+          },
+          {
+            "speaker": "Clerk",
+            "text": "Thank you. Your room is fifty. That is five, zero."
+          },
+          {
+            "speaker": "Guest",
+            "text": "Did you say fifteen or fifty?"
+          },
+          {
+            "speaker": "Clerk",
+            "text": "Fifty. Five, zero."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Số phòng đúng là gì?",
+          "options": [
+            "15",
+            "5",
+            "50",
+            "55"
+          ],
+          "answerIndex": 2,
+          "explanation": "Nhân viên nói “fifty” và đọc lại “five, zero”."
+        },
+        {
+          "id": "q2",
+          "question": "Bạn muốn người đối diện đánh vần tên. Hỏi gì?",
+          "options": [
+            "What time is it?",
+            "How do you spell your name?",
+            "Where are you from?",
+            "Can I pay by card?"
+          ],
+          "answerIndex": 1,
+          "explanation": "Spell hỏi cách viết từng chữ cái."
+        },
+        {
+          "id": "q3",
+          "question": "Cách xác nhận rõ nhất khi nhầm 15 với 50?",
+          "options": [
+            "Did you say fifteen or fifty?",
+            "How much is it?",
+            "What do you do?",
+            "I live here."
+          ],
+          "answerIndex": 0,
+          "explanation": "Đưa cả hai khả năng để người nói xác nhận."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "How do you spell your name?",
+          "back": "Bạn đánh vần tên thế nào?"
+        },
+        {
+          "id": "fc2",
+          "front": "Phân biệt fifteen và fifty.",
+          "back": "fifteen = 15; fifty = 50."
+        },
+        {
+          "id": "fc3",
+          "front": "Nhờ người khác nói chậm hơn.",
+          "back": "Could you say that more slowly?"
+        }
+      ]
+    },
+    {
+      "id": "english-01-l03",
+      "title": "Hỏi lại khi chưa hiểu",
+      "summary": "Duy trì hội thoại bằng cách nhờ nhắc lại hoặc xác nhận ý.",
+      "minutes": 21,
+      "bodyMarkdown": "## Mục tiêu\n\nGiữ cuộc trò chuyện tiếp tục ngay cả khi bỏ lỡ một từ. Chọn câu theo điều bạn thực sự cần.\n\n| Bạn cần | Mẫu câu |\n| --- | --- |\n| Nghe lại cả câu | Sorry, could you say that again? |\n| Nghe chậm hơn | Could you speak more slowly, please? |\n| Hỏi nghĩa một từ | What does “entrance” mean? |\n| Xác nhận thông tin đã nghe | Do you mean the main entrance? |\n\nDùng **Sorry?** một mình có thể đủ trong tình huống thân mật, nhưng một câu đầy đủ giúp nói rõ vấn đề. **Could you + động từ nguyên mẫu** là mẫu nhờ lịch sự. **Do you mean…?** phù hợp khi bạn có một cách hiểu và muốn xác nhận.\n\n### Thực hành\n\n- **Nghe** Maya hẹn gặp. Ghi lại nơi gặp và lý do Leo hỏi thêm. Lượt hai, nhắc ngay sau từng lượt nói.\n- **Đọc** lời thoại, tìm mẫu xác nhận. Thay *main entrance* bằng *the front desk*.\n- **Nói** trong 45 giây. Nhờ bạn học nói một địa điểm và một giờ. Dùng một câu hỏi lại thay vì đoán.\n- **Viết** hai cách hỏi lại: một để nghe lại cả câu, một để kiểm một thông tin cụ thể.\n\n**Tự kiểm** Bạn hỏi được câu tiếp theo bằng tiếng Anh dù không hiểu hết câu ban đầu.\n",
+      "listening": {
+        "audioFile": "english-01-l03.mp3",
+        "lines": [
+          {
+            "speaker": "Maya",
+            "text": "Let’s meet at the main entrance at three."
+          },
+          {
+            "speaker": "Leo",
+            "text": "Sorry, could you say that again?"
+          },
+          {
+            "speaker": "Maya",
+            "text": "At three, by the main entrance."
+          },
+          {
+            "speaker": "Leo",
+            "text": "Do you mean the door near the bus stop?"
+          },
+          {
+            "speaker": "Maya",
+            "text": "Yes. I’ll see you there."
+          }
+        ]
+      },
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Họ sẽ gặp nhau ở đâu?",
+          "options": [
+            "At the bus station",
+            "In a classroom",
+            "At the main entrance",
+            "At a café"
+          ],
+          "answerIndex": 2,
+          "explanation": "Main entrance là lối vào chính, gần trạm xe buýt trong tình huống này."
+        },
+        {
+          "id": "q2",
+          "question": "Câu nào dùng để hỏi nghĩa một từ?",
+          "options": [
+            "Could you come at three?",
+            "What does “entrance” mean?",
+            "What time do you leave?",
+            "Where is my bag?"
+          ],
+          "answerIndex": 1,
+          "explanation": "What does … mean? hỏi nghĩa của một từ/cụm từ."
+        },
+        {
+          "id": "q3",
+          "question": "Chọn câu nhờ nhắc lại tự nhiên.",
+          "options": [
+            "Could you say that again?",
+            "Could you to say again?",
+            "You say that could?",
+            "Do you say again could?"
+          ],
+          "answerIndex": 0,
+          "explanation": "Sau could you là động từ nguyên mẫu say."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Sorry, could you say that again?",
+          "back": "Xin lỗi, bạn có thể nhắc lại không?"
+        },
+        {
+          "id": "fc2",
+          "front": "Do you mean…?",
+          "back": "Ý bạn là… phải không?"
+        },
+        {
+          "id": "fc3",
+          "front": "Hỏi nghĩa của “meeting point”.",
+          "back": "What does “meeting point” mean?"
+        }
+      ]
+    }
+  ]
+}

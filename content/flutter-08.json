@@ -1,0 +1,148 @@
+{
+  "packId": "flutter-08",
+  "course": {
+    "id": "flutter",
+    "title": "Flutter từ cơ bản đến thực chiến",
+    "chapter": 8
+  },
+  "subject": "Flutter từ cơ bản đến thực chiến",
+  "title": "Chương 8 · Kiểm thử Flutter",
+  "description": "Viết unit, widget và integration test để giữ hành vi qua các lần thay đổi.",
+  "lessons": [
+    {
+      "id": "flutter-08-l01",
+      "title": "Unit test cho quy tắc nghiệp vụ",
+      "summary": "Tách quy tắc thuần Dart và kiểm tra biên, dữ liệu lỗi, dữ liệu hợp lệ.",
+      "minutes": 45,
+      "bodyMarkdown": "## Test quy tắc ở mức nhỏ\n\nTrong lab, tạo `lib/task_rules.dart`. Hàm này nhận chuỗi gốc và trả tên đã chuẩn hóa nếu hợp lệ.\n\n```dart\nString? normalizeTitle(String raw) {\n  final title = raw.trim();\n  return title.isEmpty ? null : title;\n}\n```\n\nTạo `test/task_rules_test.dart`. Nếu dự án lab chưa có `flutter_test`, thêm nó vào dev dependencies từ Flutter SDK.\n\n```dart\nimport 'package:flutter_lab/task_rules.dart';\nimport 'package:flutter_test/flutter_test.dart';\n\nvoid main() {\n  group('normalizeTitle', () {\n    test('bỏ khoảng trắng đầu cuối', () {\n      expect(normalizeTitle('  Ôn Dart  '), 'Ôn Dart');\n    });\n\n    test('không chấp nhận chuỗi trống hoặc chuỗi chỉ có khoảng trắng', () {\n      for (final input in ['', '  ', '\\t']) {\n        expect(normalizeTitle(input), isNull, reason: 'Đầu vào: $input');\n      }\n    });\n  });\n}\n```\n\n```sh\nflutter test test/task_rules_test.dart\n```\n\nTổ chức test theo chuẩn bị, hành động và kỳ vọng. Với repository HTTP, dùng `MockClient`. Với quy tắc thời gian, nhận đồng hồ hoặc thời điểm qua tham số để test không phụ thuộc hôm nay. Với lỗi bất đồng bộ, dùng `await expectLater(future, throwsA(...))`.\n\n### Thực hành\n\nĐối chiếu thêm chuỗi tiếng Việt và chuỗi có khoảng trắng ở giữa. Viết test bộ lọc của chương 2 với danh sách rỗng, tất cả đã xong và trạng thái trộn. Khi thêm quy tắc mới, chạy test trước và sau thay đổi để biết test thực sự bắt được hồi quy.\n\n[Unit testing cookbook](https://docs.flutter.dev/cookbook/testing/unit/introduction)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Unit test lý tưởng cho hàm chuẩn hóa cần gì?",
+          "options": [
+            "Mở thiết bị thật",
+            "Dữ liệu đầu vào và kỳ vọng quan sát được",
+            "Gọi API công khai",
+            "Đợi đúng giờ hệ thống hiện tại"
+          ],
+          "answerIndex": 1,
+          "explanation": "Hàm thuần có thể kiểm tra trực tiếp với dữ liệu xác định."
+        },
+        {
+          "id": "q2",
+          "question": "Muốn kiểm tra Future hoàn thành với lỗi, dùng gì?",
+          "options": [
+            "Chỉ print",
+            "await expectLater cùng throwsA",
+            "Bỏ qua Future",
+            "pumpAndSettle cho mọi hàm"
+          ],
+          "answerIndex": 1,
+          "explanation": "expectLater có thể đợi matcher của lỗi bất đồng bộ."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Unit test kiểm tra đơn vị nào?",
+          "back": "Một hàm, lớp hoặc quy tắc nhỏ, với phụ thuộc được kiểm soát."
+        },
+        {
+          "id": "fc2",
+          "front": "Kiểm thử giá trị biên có ví dụ nào?",
+          "back": "Chuỗi rỗng, khoảng trắng, số ở giới hạn hoặc danh sách không có phần tử."
+        }
+      ]
+    },
+    {
+      "id": "flutter-08-l02",
+      "title": "Widget test cho thao tác người dùng",
+      "summary": "Nhập form, bấm nút và kiểm tra cả lỗi lẫn thành công.",
+      "minutes": 50,
+      "bodyMarkdown": "## Dựng cây nhỏ để kiểm tra UI\n\nLưu `TaskForm` của chương 5 vào `lib/task_form.dart`. Tạo `test/task_form_test.dart`. Nếu bạn đã thay app mẫu, bỏ hoặc viết lại bài `test/widget_test.dart` của bộ đếm mẫu để toàn bộ suite phản ánh UI của bạn.\n\n```dart\nimport 'package:flutter/material.dart';\nimport 'package:flutter_lab/task_form.dart';\nimport 'package:flutter_test/flutter_test.dart';\n\nvoid main() {\n  testWidgets('từ chối tên trống, rồi gửi tên đã trim', (tester) async {\n    final saved = <String>[];\n    await tester.pumpWidget(MaterialApp(\n      home: Scaffold(body: TaskForm(onSubmit: saved.add)),\n    ));\n\n    await tester.tap(find.text('Lưu'));\n    await tester.pumpAndSettle();\n    expect(find.text('Nhập tên việc học.'), findsOneWidget);\n    expect(saved, isEmpty);\n\n    await tester.enterText(find.byType(TextFormField), '  Ôn Dart  ');\n    await tester.tap(find.text('Lưu'));\n    await tester.pumpAndSettle();\n    expect(saved, equals(['Ôn Dart']));\n  });\n}\n```\n\n`pumpWidget` gắn cây kiểm thử. `pump` tiến một frame. `pumpAndSettle` chờ cho đến khi các frame đã lên lịch ngừng. Nếu màn có animation vô hạn như spinner, pump một frame hoặc khoảng thời gian kiểm soát được. Chọn finder theo text, loại hay key ổn định khi có nhiều điều khiển giống nhau.\n\n### Thực hành\n\nViết widget test cho nút retry xuất hiện khi tải lỗi và biến mất khi fake trả dữ liệu. Giữ runtime ngắn bằng Future do test điều khiển. Kiểm tra cả nội dung đã hiển thị và số lần fake được gọi.\n\n[Widget testing cookbook](https://docs.flutter.dev/cookbook/testing/widget/introduction)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "pumpAndSettle có thể timeout vì điều gì?",
+          "options": [
+            "Một animation chạy liên tục",
+            "Widget không có màu xanh",
+            "Repository dùng constructor",
+            "Text chứa dấu tiếng Việt"
+          ],
+          "answerIndex": 0,
+          "explanation": "Một animation vô hạn liên tục lên lịch frame mới."
+        },
+        {
+          "id": "q2",
+          "question": "Test ví dụ xác nhận nội dung form hợp lệ bằng cách nào?",
+          "options": [
+            "Đọc pixel của nút",
+            "Kiểm tra callback nhận tên đã trim",
+            "Chỉ tìm nút Lưu",
+            "Chỉ kiểm tra app khởi động"
+          ],
+          "answerIndex": 1,
+          "explanation": "Kỳ vọng kiểm tra dữ liệu thực tế rời form."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "WidgetTester làm gì?",
+          "back": "Dựng widget, mô phỏng tương tác và tiến trình frame trong test."
+        },
+        {
+          "id": "fc2",
+          "front": "Khi nào dùng ValueKey để tìm widget?",
+          "back": "Khi nhiều mục có cùng text hoặc cần định danh mục ổn định theo ID."
+        }
+      ]
+    },
+    {
+      "id": "flutter-08-l03",
+      "title": "Integration test và ma trận hồi quy",
+      "summary": "Chạy luồng quan trọng trên đích thực và báo lỗi có thể tái hiện.",
+      "minutes": 50,
+      "bodyMarkdown": "## Luồng cần được kiểm tra\n\nUnit test giữ quy tắc. Widget test giữ giao diện một màn hoặc một phần. Integration test giữ hành vi qua nhiều thành phần trên đích chạy. Giữ một tập luồng đại diện, vì test trên thiết bị tốn thời gian hơn.\n\nĐể thử với đồ án sau chương 10, trong `study_tasks/pubspec.yaml` thêm mục dưới vào `dev_dependencies` sẵn có, rồi chạy `flutter pub get`.\n\n```yaml\nintegration_test:\n  sdk: flutter\n```\n\nTạo `integration_test/app_test.dart`. Đoạn dùng model và kho giả của bài sau để mỗi lần bắt đầu rỗng. Luồng ghi đĩa thật nên có bài riêng, với dữ liệu test cô lập.\n\n```dart\nimport 'package:flutter_test/flutter_test.dart';\nimport 'package:integration_test/integration_test.dart';\nimport 'package:study_tasks/main.dart';\nimport 'package:study_tasks/task_store.dart';\n\nvoid main() {\n  IntegrationTestWidgetsFlutterBinding.ensureInitialized();\n\n  testWidgets('tạo và xem việc học', (tester) async {\n    await tester.pumpWidget(StudyTasksApp(store: MemoryTaskStore()));\n    await tester.pumpAndSettle();\n    await tester.tap(find.text('Thêm việc'));\n    await tester.pumpAndSettle();\n    await tester.enterText(find.byKey(taskTitleKey), 'Ôn tích hợp');\n    await tester.tap(find.text('Lưu'));\n    await tester.pumpAndSettle();\n    expect(find.text('Ôn tích hợp'), findsOneWidget);\n  });\n}\n```\n\n```sh\nflutter devices\nflutter test integration_test/app_test.dart -d DEVICE_ID\n```\n\nThay DEVICE_ID bằng thiết bị native đã chuẩn bị, chẳng hạn emulator Android chạy sẵn. Chế độ chạy integration trên web cần công cụ web riêng theo hướng dẫn Flutter.\n\n### Thực hành\n\nLập ma trận và ghi đích kiểm tra. Luồng 1: thêm → đánh dấu xong → lọc. Luồng 2: lưu → đóng → mở lại → dữ liệu còn. Luồng 3: thiết lập ghi lỗi → báo lỗi → thử lại. Với lỗi, ghi cách tái hiện, phiên bản, đích, kỳ vọng và kết quả thực tế.\n\n[Integration tests](https://docs.flutter.dev/testing/integration-tests)\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Trường hợp nào ưu tiên integration test?",
+          "options": [
+            "Một hàm trim đơn lẻ",
+            "Luồng thêm–lọc việc qua nhiều màn hoặc thành phần",
+            "Một hằng số",
+            "Một tên biến"
+          ],
+          "answerIndex": 1,
+          "explanation": "Integration test phù hợp với hành vi hoàn chỉnh của ứng dụng."
+        },
+        {
+          "id": "q2",
+          "question": "Tại sao cô lập dữ liệu của integration test?",
+          "options": [
+            "Để kết quả không phụ thuộc lần chạy trước",
+            "Để build luôn chạy trên web",
+            "Để bỏ mọi assertion",
+            "Để tránh phải gọi pump"
+          ],
+          "answerIndex": 0,
+          "explanation": "Dữ liệu đầu vào xác định giúp kiểm thử tái lập."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Một bộ test thực dụng nên gồm những lớp nào?",
+          "back": "Unit cho nghiệp vụ, widget cho hành vi UI và integration cho luồng chính."
+        },
+        {
+          "id": "fc2",
+          "front": "Bug report tái hiện tốt cần gì?",
+          "back": "Đích và phiên bản, các bước tái hiện, kết quả mong đợi và kết quả thấy được."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "packId": "fde-22",
+  "course": {
+    "id": "fde",
+    "title": "Forward Deployed Engineer chuyên sâu",
+    "chapter": 22
+  },
+  "subject": "Forward Deployed Engineering",
+  "title": "Tuần 22 · Mạng riêng, IaC và trách nhiệm triển khai",
+  "description": "Dự án 2. Tái lập cấu hình qua môi trường và phân công vận hành.",
+  "lessons": [
+    {
+      "id": "fde-22-l01",
+      "title": "Mạng riêng, đường kết nối và kiểm tính sẵn sàng",
+      "summary": "Đặt câu hỏi đúng cho network, dữ liệu và vận hành.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nVẽ hướng kết nối, DNS, trust TLS, endpoint, proxy, luồng egress và đường quản trị. Phân lớp lỗi resolution, connect, handshake, auth và application. Chốt nguồn nào được phép, điều gì ghi log, đường xử lý khi kết nối mất. Health endpoint cần phân biệt process sống với sẵn sàng xử lý.\n\n## Áp dụng vào dự án\n\nKho kết nối đi ra relay, API và DB không cần mở ngoài mạng lab. Nếu DNS trả tên sai, owner mạng xác nhận endpoint trước khi sửa ứng dụng. Dùng stock health và freshness để tách connected khỏi receiving data.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Nếu bắt tay TLS thành công mà quyền bị từ chối, cần kiểm tầng nào?",
+          "options": [
+            "DNS đầu tiên",
+            "Định danh và phân quyền ứng dụng",
+            "Layout UI",
+            "Chỉ số adoption"
+          ],
+          "answerIndex": 1,
+          "explanation": "Kết nối và trust truyền tải đã đi qua. Kết quả từ chối thuộc tầng tiếp theo."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Nếu bắt tay TLS thành công mà quyền bị từ chối, cần kiểm tầng nào?",
+          "back": "Định danh và phân quyền ứng dụng"
+        },
+        {
+          "id": "fc2",
+          "front": "Liveness và readiness khác nhau ra sao?",
+          "back": "Kết nối và trust truyền tải đã đi qua. Kết quả từ chối thuộc tầng tiếp theo."
+        }
+      ]
+    },
+    {
+      "id": "fde-22-l02",
+      "title": "Infrastructure as Code và cấu hình theo môi trường",
+      "summary": "Tách template tái lập, biến triển khai và bí mật.",
+      "minutes": 40,
+      "bodyMarkdown": "## Năng lực cần luyện\n\nKhai báo tài nguyên, version, network, volume, backup và quan sát trong template. Tách config dev/test, giữ giá trị nhạy cảm trong secret store được quản lý, tránh commit. Review plan và drift, gắn trạng thái hạ tầng với người chịu trách nhiệm. Đổi cấu hình qua thử, duyệt, triển khai và theo dõi.\n\n## Áp dụng vào dự án\n\nDùng PGlite cho đường lab gọn, Compose profile cho Postgres nếu có Docker. Hai môi trường dùng cổng và volume riêng, cùng dữ liệu thử. Nêu nguồn chỉ đọc nào được phép, ai xoay credential và ai duyệt ingress/egress.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Điều gì nên nằm ngoài template đã commit?",
+          "options": [
+            "Giá trị secret thực",
+            "Tên biến",
+            "Version image",
+            "Định nghĩa volume"
+          ],
+          "answerIndex": 0,
+          "explanation": "Template có thể tham chiếu secret, giá trị lưu trong hệ thống có kiểm soát truy cập."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Điều gì nên nằm ngoài template đã commit?",
+          "back": "Giá trị secret thực"
+        },
+        {
+          "id": "fc2",
+          "front": "Preflight cần kiểm xung đột nào?",
+          "back": "Template có thể tham chiếu secret, giá trị lưu trong hệ thống có kiểm soát truy cập."
+        }
+      ]
+    },
+    {
+      "id": "fde-22-network",
+      "title": "DNS, PAC, proxy, firewall, TLS và CORS",
+      "summary": "Khoanh vùng lỗi kết nối bằng bằng chứng khi chỉ có quyền đọc.",
+      "minutes": 15,
+      "bodyMarkdown": "## Cùng URL nhưng hai đường đi\n\nTrình duyệt có thể dùng PAC (Proxy Auto-Configuration) để chọn proxy theo URL. Một worker trong container có thể dùng DNS, proxy và kho chứng thư khác. Khi kết quả khác nhau, ghi môi trường, hostname, thời gian có múi giờ, origin trang, phương thức HTTP và mã tương quan. Gửi thông tin đã lược bỏ định danh nhạy cảm cho đúng owner.\n\n## Đọc triệu chứng theo thứ tự\n\n| Tín hiệu | Kiểm tra tiếp | Nhóm phối hợp |\n|---|---|---|\n| Tên nội bộ không phân giải | So kết quả DNS từ runtime được phép và tài liệu endpoint | Network |\n| Kết nối hết giờ | Kiểm tuyến đi, proxy mà PAC chọn, chính sách egress và log firewall tại mốc lỗi | Network |\n| Proxy trả 407 | Kiểm cách xác thực proxy dành cho dịch vụ | IT |\n| TLS báo sai tên | Đối chiếu hostname cấu hình, chứng thư được cấp và trust store | Platform |\n| API trả 403 | Đọc quyết định cấp quyền theo request ID | Chủ API |\n| Browser báo CORS | Kiểm origin, preflight OPTIONS và header phản hồi | Đội web và API |\n\nTimeout có thể do dịch vụ chậm hoặc mất kết nối. Chỉ kết luận firewall chặn khi có log hoặc xác nhận tương ứng.\n\n## Tái hiện trên localhost\n\nChạy API và web theo README. Mở Network của DevTools khi chuyển sang Tồn kho. UI gửi /api/stock qua Vite proxy cùng origin. So với gọi trực tiếp cổng 4179 từ trang ở cổng khác. Scheme, host hoặc port khác làm thay đổi origin. Với request cần preflight, kiểm Allow-Origin, Allow-Methods và Allow-Headers theo nguồn được phê duyệt. Với cookie cần cấu hình credentials phù hợp. CORS do trình duyệt thực thi, server vẫn cần phân quyền.\n\n## Tự thực hành\n\nMô phỏng tình huống health trả 200 từ terminal và trình duyệt chặn đọc phản hồi khác origin. So sánh URL, phương thức và header bằng DevTools. Viết yêu cầu hỗ trợ thứ hai cho trường hợp worker hết giờ sau khi đổi PAC.\n\n## Tài liệu gốc\n\n[MDN CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)\n",
+      "solutionMarkdown": "Health 200 chỉ xác nhận đường terminal. Kiểm đúng endpoint nghiệp vụ, proxy cùng origin và preflight. Với worker, xác minh runtime có thực sự dùng PAC hay không rồi yêu cầu log kết nối theo thời điểm. Giữ kiểm tra TLS và ranh giới mạng hoạt động.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Vì sao terminal thành công nhưng browser vẫn báo lỗi CORS?",
+          "options": [
+            "Terminal luôn dùng cùng PAC",
+            "Trình duyệt kiểm quyền đọc phản hồi khác origin",
+            "CORS là lỗi mật khẩu",
+            "API chắc chắn ngừng chạy"
+          ],
+          "answerIndex": 1,
+          "explanation": "CORS thuộc cơ chế kiểm soát truy cập của trình duyệt."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Vì sao terminal thành công nhưng browser vẫn báo lỗi CORS?",
+          "back": "Trình duyệt kiểm quyền đọc phản hồi khác origin"
+        },
+        {
+          "id": "fc2",
+          "front": "HTTP 407 xuất phát từ đâu?",
+          "back": "Proxy yêu cầu xác thực."
+        }
+      ]
+    },
+    {
+      "id": "fde-22-containers",
+      "title": "Linux, Docker và Kubernetes từ manifest đến rollout",
+      "summary": "Dựng workload thử, kiểm readiness và tập quay lại phiên bản trước.",
+      "minutes": 15,
+      "bodyMarkdown": "## Kiểm máy chạy trước khi đổi cấu hình\n\nTrong máy Linux thử, xác định user chạy tiến trình, thư mục làm việc, dung lượng volume và cổng lắng nghe. Một tiến trình bind loopback trong container có thể chạy bình thường bên trong nhưng không nhận kết nối từ Service. API workbench chủ ý dùng loopback. Ví dụ cluster dùng web server thử riêng.\n\n```sh\nid\npwd\ndf -h .\nss -ltn\ndocker compose config --services\ndocker compose up -d postgres\ndocker compose ps\ndocker compose exec -T postgres pg_isready -U fde_lab -d fde_lab\n```\n\nChạy nhóm lệnh Docker từ thư mục workbench khi có Docker. Postgres này dùng volume riêng, độc lập với PGlite. Process running, DB nhận kết nối và dữ liệu đúng là ba kiểm tra khác nhau.\n\n## Từ container đến Kubernetes\n\nTrong cluster học tập do bạn quản lý, lưu mẫu thành web.yaml. Deployment quản lý replica qua selector và pod template. Readiness loại pod chưa sẵn sàng khỏi danh sách endpoint phục vụ của Service. Kiểm tra dưới đây chỉ đọc trang gốc.\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: fde-demo\nspec:\n  replicas: 2\n  selector:\n    matchLabels: {app: fde-demo}\n  template:\n    metadata:\n      labels: {app: fde-demo}\n    spec:\n      containers:\n        - name: web\n          image: nginx:alpine\n          ports: [{containerPort: 80}]\n          readinessProbe:\n            httpGet: {path: /, port: 80}\n            periodSeconds: 5\n          resources:\n            requests: {cpu: 50m, memory: 32Mi}\n            limits: {cpu: 250m, memory: 128Mi}\n```\n\n```sh\nkubectl config current-context\nkubectl create namespace fde-lab\nkubectl -n fde-lab apply -f web.yaml\nkubectl -n fde-lab rollout status deployment/fde-demo --timeout=90s\nkubectl -n fde-lab get pods -l app=fde-demo\nkubectl -n fde-lab expose deployment fde-demo --port=80\nkubectl -n fde-lab get endpointslices\n```\n\nTrong CI, kiểm manifest, build và test image, pin digest đã duyệt, thử staging rồi quảng bá đúng digest. Tag trong mẫu phục vụ thử nhanh. Kiểm liveness ở mức tiến trình, tránh gây khởi động lại hàng loạt khi downstream chậm.\n\n## Tự thực hành\n\nTrong namespace thử đã xác nhận, đổi đường readiness sang /missing và apply lại. Đọc rollout status và describe pod. Phục hồi bằng kubectl -n fde-lab rollout undo deployment/fde-demo rồi kiểm lại số pod Ready và endpoint. Nếu thiếu cluster, lập bảng dự đoán, đánh dấu chưa chạy.\n\n## Tài liệu gốc\n\n[Kubernetes Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)\n",
+      "solutionMarkdown": "Pod mới có thể Running nhưng chưa Ready nếu probe trả 404. Với rolling update, pod cũ có thể tiếp tục phục vụ. Sau undo, xác minh rollout hoàn tất và endpoint hữu dụng. Rollback Deployment không phục hồi dữ liệu DB.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Pod Running nhưng không có traffic, kiểm gì trước?",
+          "options": [
+            "Readiness và selector của Service",
+            "Số lượng commit",
+            "Tên repository",
+            "Lịch họp release"
+          ],
+          "answerIndex": 0,
+          "explanation": "Process chạy chưa đảm bảo pod được chọn và đủ điều kiện nhận traffic."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Pod Running nhưng không có traffic, kiểm gì trước?",
+          "back": "Readiness và selector của Service"
+        },
+        {
+          "id": "fc2",
+          "front": "requests dùng cho việc gì?",
+          "back": "Scheduler xét nhu cầu tài nguyên đã khai báo khi xếp pod."
+        }
+      ]
+    },
+    {
+      "id": "fde-22-offline",
+      "title": "Cloud, on-premise và triển khai air-gapped",
+      "summary": "Chuẩn bị gói chuyển giao khi máy đích không có Internet.",
+      "minutes": 15,
+      "bodyMarkdown": "## Đọc ràng buộc trước khi chọn dịch vụ\n\nNorthline có kho dùng cloud và kho vận hành tách mạng. Hỏi dữ liệu nào được rời site, ai vận hành registry, có DNS và đồng hồ nội bộ không, ai duyệt chuyển gói và mốc nào có thể rollback. On-premise mô tả nơi đặt hạ tầng. Air-gapped mô tả mức cô lập kết nối. Một máy tại chỗ vẫn có thể truy cập Internet.\n\n| Chức năng | AWS | GCP | Azure | Site cô lập |\n|---|---|---|---|---|\n| Cluster quản lý | EKS | GKE | AKS | Cluster nội bộ do đội site vận hành |\n| Registry | ECR | Artifact Registry | Azure Container Registry | Registry nội bộ |\n| Lưu object | S3 | Cloud Storage | Blob Storage | Kho object nội bộ |\n\nĐây là ánh xạ theo chức năng. Khi chọn, so ranh giới IAM, vùng dữ liệu, backup, egress, chi phí và trách nhiệm nâng cấp theo môi trường cụ thể.\n\n## Tạo gói release có thể tái lập\n\n1. Trên máy build được duyệt, xác định OS và kiến trúc CPU đích. Khóa dependencies, build image và frontend, chạy test. Đưa migration, bản rollback, SBOM và tài liệu cùng phiên bản vào gói.\n2. Kiểm dependency ẩn gồm font CDN, npm install lúc boot, telemetry, DNS, thời gian, license và endpoint IdP. Cung cấp nguồn nội bộ được duyệt cho từng phần cần thiết.\n3. Chuyển gói qua quy trình của site. Chủ site kiểm nguồn gốc và tính toàn vẹn theo công cụ tổ chức, nạp image vào registry nội bộ rồi cấp cấu hình và secret tại đích.\n4. Dùng môi trường sạch không có Internet để thử cài đặt, restart, đọc ghi và phục hồi. Giữ log ở site và chỉ xuất phần đã duyệt.\n\n## Thử với một image mẫu\n\n```sh\ndocker image save nginx:alpine -o fde-web.tar\ndocker image load -i fde-web.tar\ndocker run --pull=never --rm --network none nginx:alpine nginx -t\n```\n\nMáy chuẩn bị phải có image đúng kiến trúc. Lệnh cuối kiểm cấu hình Nginx trong container tách mạng. Cần thêm test đường nội bộ, quyền và dữ liệu trước khi kết luận sẵn sàng.\n\n## Tự thực hành\n\nViết manifest cho ứng dụng, DB, cấu hình, image, phiên bản cũ và runbook. Giả sử máy đích không có npm cache và không truy cập registry công cộng. Chọn bước phải chuyển về máy build và cách chứng minh rollback.\n",
+      "solutionMarkdown": "Chuyển cài dependencies và build sang môi trường được phép, cung cấp artifact và image đã kiểm. Chạy thử từ đích sạch. Đối chiếu dữ liệu sau khôi phục, ghi version và người trực. Chỉ có file mã nguồn .tgz của workbench chưa đủ cài offline.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Vì sao npm ci trên máy build thành công nhưng site cô lập vẫn lỗi?",
+          "options": [
+            "Site luôn có cache",
+            "Máy build có thể dùng cache hoặc registry ngoài",
+            "Mọi tệp lock đều chứa package",
+            "Docker luôn mang theo npm registry"
+          ],
+          "answerIndex": 1,
+          "explanation": "Lockfile mô tả phiên bản, gói cài đặt phải sẵn có ở đích hoặc được build trước."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Vì sao npm ci trên máy build thành công nhưng site cô lập vẫn lỗi?",
+          "back": "Máy build có thể dùng cache hoặc registry ngoài"
+        },
+        {
+          "id": "fc2",
+          "front": "On-premise có đồng nghĩa air-gapped?",
+          "back": "Không. Một khái niệm chỉ nơi đặt, một khái niệm chỉ sự cô lập mạng."
+        }
+      ]
+    },
+    {
+      "id": "fde-22-l03",
+      "title": "Lab · Dựng môi trường thứ hai",
+      "summary": "Nộp diff cấu hình, bảng trách nhiệm và bằng chứng hai môi trường.",
+      "minutes": 30,
+      "bodyMarkdown": "## Bối cảnh\n\nKhách hàng cần staging riêng chạy trước pilot mạng nội bộ.\n\n## Chuẩn bị\n\n[Tải bộ lab FDE](./labs/studi-fde-workbench-1.0.0.tgz) · Xem hồ sơ trong `docs/field-briefs.md` và mẫu bài nộp trong `docs/delivery-notes.md`.\n\n## Thực hiện\n\n1. Chạy API hai môi trường với cổng và đường DB khác nhau hoặc dùng Compose theo README.\n2. Dùng hostname/port nội bộ giả lập, vẽ đường egress và tạo bảng ai sở hữu DNS, DB, backup, secrets, release.\n3. Cố tình dùng cấu hình test sai hợp lệ trong lab, phân loại lỗi, khôi phục config và kiểm API lại.\n\n## Bài nộp\n\nNộp diff cấu hình, bảng trách nhiệm và bằng chứng hai môi trường.\n\n## Điều kiện đạt\n\nTách volume, cổng và dữ liệu. Không đưa secret thật vào log. Nêu lớp lỗi bằng quan sát.\n",
+      "solutionMarkdown": "Ở đường PGlite chọn hai STUDI_FDE_DB_PATH riêng và STUDI_FDE_API_PORT riêng. Dùng /api/health theo README hoặc tệp server để xác nhận endpoint, rồi gọi luồng tồn kho để xác nhận workload.\n",
+      "quizzes": [
+        {
+          "id": "q1",
+          "question": "Điều kiện nào chứng minh staging riêng?",
+          "options": [
+            "Cùng volume với nhãn khác",
+            "Khác tab trình duyệt",
+            "Dữ liệu và cấu hình tách, hai đường API được kiểm",
+            "Khác tên CSS"
+          ],
+          "answerIndex": 2,
+          "explanation": "Ranh giới dữ liệu và runtime phải tách để test lỗi an toàn."
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "front": "Điều kiện nào chứng minh staging riêng?",
+          "back": "Dữ liệu và cấu hình tách, hai đường API được kiểm"
+        },
+        {
+          "id": "fc2",
+          "front": "Trong runbook, ai giữ trách nhiệm khôi phục DB?",
+          "back": "Ranh giới dữ liệu và runtime phải tách để test lỗi an toàn."
+        }
+      ]
+    }
+  ]
+}
