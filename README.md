@@ -32,7 +32,7 @@ npm run preview
 
 ## GitHub Pages
 
-Website [Studi](https://huynhvanhauvn.github.io/studi/) đang dùng nhánh gh-pages. Sau khi đẩy mã lên main, chạy `npm run deploy` để build từ origin/main trong thư mục tạm và cập nhật gh-pages. Để chuyển sang tự động, cấp quyền workflow, chuyển `docs/deploy.yml` về `.github/workflows/deploy.yml`, chọn GitHub Actions trong Settings → Pages và đẩy thay đổi lên main.
+Mỗi lần đẩy lên `main`, [GitHub Actions](https://github.com/huynhvanhauvn/studi/actions/workflows/deploy.yml) đóng gói học liệu, build và xuất bản [Studi](https://huynhvanhauvn.github.io/studi/). Để chạy lại thủ công, mở **Actions → Deploy Studi to GitHub Pages → Run workflow** và chọn `main`. Trong **Settings → Pages**, giữ nguồn là **GitHub Actions**. Lệnh `npm run deploy` chỉ dành cho cách triển khai cũ qua nhánh `gh-pages`.
 
 ## Cập nhật học liệu
 
